@@ -57,6 +57,33 @@ public sealed class HandlerTests
     }
 
     [Fact]
+    public async Task Payment_methods_are_off_until_enabled_and_each_change_is_audited_once()
+    {
+        Guid merchantId = await RegisterMerchantAsync();
+        Merchant merchant = _store.Merchants[0];
+        Assert.Empty(merchant.PaymentMethods);
+
+        await ChangeMethodAsync(merchantId, "MPESA", true);
+        await ChangeMethodAsync(merchantId, "MPESA", true);
+        await ChangeMethodAsync(merchantId, "EMOLA", true);
+        await ChangeMethodAsync(merchantId, "MPESA", false);
+        Result unknown = await ChangeMethodAsync(merchantId, "CASH", true);
+        Result nobody = await ChangeMethodAsync(Guid.NewGuid(), "MPESA", true);
+
+        Assert.Equal(["EMOLA"], merchant.PaymentMethods);
+        Assert.Equal(
+            ["merchant.payment-method-enabled:MPESA", "merchant.payment-method-enabled:EMOLA",
+             "merchant.payment-method-disabled:MPESA"],
+            _store.Audit.Skip(1).Select(audit => audit.Action));
+        Assert.Equal(MerchantErrors.UnknownPaymentMethod, unknown.Error);
+        Assert.Equal(MerchantErrors.MerchantNotFound, nobody.Error);
+    }
+
+    private Task<Result> ChangeMethodAsync(Guid merchantId, string method, bool isEnabled) =>
+        new ChangePaymentMethodHandler(_store, TimeProvider.System).HandleAsync(
+            new ChangePaymentMethod(merchantId, method, isEnabled, Operator), Cancellation);
+
+    [Fact]
     public async Task Suspending_twice_is_audited_once()
     {
         Guid merchantId = await RegisterMerchantAsync();

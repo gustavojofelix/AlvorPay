@@ -36,6 +36,8 @@ public sealed class AdminCommands(IServiceScopeFactory scopeFactory, IOptions<Ap
           register-merchant <name>                      Create a merchant and print its ID
           suspend-merchant <merchant ID>                Block new payments
           activate-merchant <merchant ID>               Allow payments again
+          enable-payment-method <merchant ID> <method>  Allow MPESA, EMOLA, VISA or MASTERCARD
+          disable-payment-method <merchant ID> <method> Refuse new payments; existing ones continue
           register-application <merchant ID> <name>     Create an application and print its ID
           issue-credential <application ID>             Create an API key and show it once
           revoke-credential <application ID> <credential ID>
@@ -67,6 +69,11 @@ public sealed class AdminCommands(IServiceScopeFactory scopeFactory, IOptions<Ap
                 await ChangeStatusAsync(services, merchantId, MerchantStatus.Suspended, cancellationToken),
             ["activate-merchant", var id] when Guid.TryParse(id, out Guid merchantId) =>
                 await ChangeStatusAsync(services, merchantId, MerchantStatus.Active, cancellationToken),
+            [("enable-payment-method" or "disable-payment-method") and var command, var id, var method]
+                when Guid.TryParse(id, out Guid merchantId) =>
+                Done(await services.GetRequiredService<ChangePaymentMethodHandler>().HandleAsync(
+                    new ChangePaymentMethod(merchantId, method, command == "enable-payment-method", Operator),
+                    cancellationToken)),
             ["register-application", var id, var name] when Guid.TryParse(id, out Guid merchantId) =>
                 Text(await services.GetRequiredService<RegisterApplicationHandler>()
                     .HandleAsync(new RegisterApplication(merchantId, name, Operator), cancellationToken)),

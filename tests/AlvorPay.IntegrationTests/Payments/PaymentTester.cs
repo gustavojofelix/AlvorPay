@@ -43,7 +43,9 @@ public sealed class PaymentTester : IAsyncDisposable
     public static async Task<PaymentTester> StartAsync(Containers containers)
     {
         PlatformHarness harness = await PlatformHarness.StartAsync(containers);
-        return new PaymentTester(harness, await harness.CreateMerchantAsync("Merchant"));
+        TestMerchant merchant = await harness.CreateMerchantAsync("Merchant");
+        await harness.EnablePaymentMethodsAsync(merchant);
+        return new PaymentTester(harness, merchant);
     }
 
     public static Dictionary<string, object?> Body(MockScenario scenario = MockScenario.Success) => new()

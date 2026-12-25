@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Text.Json;
 using AlvorPay.BuildingBlocks.Domain.Results;
+using AlvorPay.Modules.Merchants.Contracts;
 using AlvorPay.Modules.Payments.Domain;
 using AlvorPay.Modules.Providers.Contracts;
 
@@ -13,6 +14,7 @@ namespace AlvorPay.Modules.Payments.Application.Creation;
 public sealed class CreatePaymentHandler(
     IPaymentStore store,
     IPaymentProviders providers,
+    IMerchantPaymentMethods merchantMethods,
     PaymentOptions options,
     TimeProvider timeProvider)
 {
@@ -48,10 +50,16 @@ public sealed class CreatePaymentHandler(
             return Result.Failure<CreatedPayment>(PaymentErrors.MerchantSuspended);
         }
 
-        ProviderDescription? provider = providers.FindForMethod(request.Method.ToString().ToUpperInvariant());
+        string method = request.Method.ToString().ToUpperInvariant();
+        ProviderDescription? provider = providers.FindForMethod(method);
         if (provider is null)
         {
             return Result.Failure<CreatedPayment>(PaymentErrors.MethodNotAvailable);
+        }
+
+        if (!await merchantMethods.IsEnabledAsync(request.MerchantId, method, cancellationToken))
+        {
+            return Result.Failure<CreatedPayment>(PaymentErrors.MethodNotEnabled);
         }
 
         Payment payment = Payment.Create(

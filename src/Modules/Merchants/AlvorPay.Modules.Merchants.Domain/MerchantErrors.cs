@@ -21,6 +21,11 @@ public static class MerchantErrors
         $"An application can have {Application.MaxActiveCredentials} active credentials. Revoke one first.",
         ErrorType.BusinessRule);
 
+    public static readonly Error UnknownPaymentMethod = new(
+        "UNKNOWN_PAYMENT_METHOD",
+        $"Use one of {string.Join(", ", PaymentMethods.All)}.",
+        ErrorType.Validation);
+
     public static readonly Error ConcurrentChange =
         new("CONCURRENT_CHANGE", "The data changed at the same time. Try again.", ErrorType.Conflict);
 }

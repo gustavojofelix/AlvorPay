@@ -4,6 +4,8 @@ using System.Text;
 using System.Text.Json;
 using AlvorPay.IntegrationTests.Platform;
 using AlvorPay.IntegrationTests.Support;
+using AlvorPay.Modules.Merchants.Domain;
+using AlvorPay.Modules.Payments.Domain;
 using AlvorPay.Modules.Payments.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -143,6 +145,37 @@ public sealed class PaymentApiTests(Containers containers)
     }
 
     [Fact]
+    public async Task A_method_works_only_while_it_is_enabled_for_the_merchant()
+    {
+        await using PaymentTester tester = await PaymentTester.StartAsync(containers);
+        TestMerchant newcomer = await tester.Harness.CreateMerchantAsync("Newcomer");
+        using HttpClient newcomerClient = PlatformHarness.CreateClient(tester.Api, newcomer.Credential.Key);
+        Guid existing = await tester.CreateAsync();
+
+        // Another merchant's methods do not count.
+        await AssertProblemAsync(
+            newcomerClient, PaymentTester.Body(), "key-1", HttpStatusCode.UnprocessableEntity, "PAYMENT_METHOD_NOT_ENABLED");
+        await tester.Harness.RunAsync("disable-payment-method", tester.Merchant.Id.ToString(), "MPESA");
+        await AssertProblemAsync(
+            tester.Client, PaymentTester.Body(), "key-1", HttpStatusCode.UnprocessableEntity, "PAYMENT_METHOD_NOT_ENABLED");
+        await tester.ProcessAsync();
+        JsonElement application =
+            await tester.Client.GetFromJsonAsync<JsonElement>("/api/v1/applications/current", Cancellation);
+        await tester.Harness.RunAsync("enable-payment-method", tester.Merchant.Id.ToString(), "MPESA");
+        using HttpResponseMessage retried = await PaymentTester.PostAsync(tester.Client, PaymentTester.Body(), "key-1");
+
+        Assert.Equal(PaymentStatus.Succeeded, (await tester.LoadAsync(existing)).Status);
+        Assert.Equal("EMOLA", Assert.Single(application.GetProperty("merchant").GetProperty("paymentMethods")
+            .EnumerateArray()).GetString());
+        Assert.Equal(HttpStatusCode.Created, retried.StatusCode);
+    }
+
+    [Fact]
+    public void Merchants_and_payments_know_the_same_methods() => Assert.Equal(
+        Enum.GetNames<PaymentMethod>().Select(name => name.ToUpperInvariant()),
+        PaymentMethods.All);
+
+    [Fact]
     public async Task Repeating_a_request_returns_the_original_answer()
     {
         await using PaymentTester tester = await PaymentTester.StartAsync(containers);
@@ -224,6 +257,7 @@ public sealed class PaymentApiTests(Containers containers)
     {
         await using PaymentTester tester = await PaymentTester.StartAsync(containers);
         TestMerchant other = await tester.Harness.CreateMerchantAsync("Other");
+        await tester.Harness.EnablePaymentMethodsAsync(other);
         using HttpClient otherClient = PlatformHarness.CreateClient(tester.Api, other.Credential.Key);
 
         using HttpResponseMessage first = await PaymentTester.PostAsync(tester.Client, PaymentTester.Body(), "key-1");

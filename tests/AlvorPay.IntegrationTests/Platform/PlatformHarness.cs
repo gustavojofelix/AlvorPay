@@ -131,6 +131,13 @@ public sealed class PlatformHarness : IAsyncDisposable
         return new TestMerchant(Guid.Parse(merchantId), Guid.Parse(applicationId), credential);
     }
 
+    /// <summary>Allows a merchant to use the methods that the mock provider supports.</summary>
+    public async Task EnablePaymentMethodsAsync(TestMerchant merchant)
+    {
+        await RunAsync("enable-payment-method", merchant.Id.ToString(), "MPESA");
+        await RunAsync("enable-payment-method", merchant.Id.ToString(), "EMOLA");
+    }
+
     public async Task<TestCredential> IssueAsync(string applicationId)
     {
         string[] lines = (await RunAsync("issue-credential", applicationId)).Split('\n', StringSplitOptions.TrimEntries);

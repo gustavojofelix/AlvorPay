@@ -13,6 +13,11 @@ public static class PaymentErrors
     public static readonly Error MethodNotAvailable = new(
         "PAYMENT_METHOD_NOT_AVAILABLE", "This payment method is not available.", ErrorType.BusinessRule);
 
+    public static readonly Error MethodNotEnabled = new(
+        "PAYMENT_METHOD_NOT_ENABLED",
+        "This payment method is not enabled for the merchant. Ask Alvor to enable it.",
+        ErrorType.BusinessRule);
+
     public static readonly Error KeyInProgress = new(
         "IDEMPOTENCY_KEY_IN_PROGRESS",
         "A request with this idempotency key is still running. Try again shortly.",

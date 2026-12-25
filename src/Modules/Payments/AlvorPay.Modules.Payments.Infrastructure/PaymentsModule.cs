@@ -17,7 +17,7 @@ public static class PaymentsModule
     // Twice the longest provider timeout, so no payment is checked while its submission is still running.
     private static readonly TimeSpan MinWorkLease = 2 * IPaymentProviders.MaxTimeout;
 
-    /// <summary>Adds the module. The host must also add the Providers module.</summary>
+    /// <summary>Adds the module. The host must also add the Merchants and Providers modules.</summary>
     public static IServiceCollection AddPaymentsModule(
         this IServiceCollection services,
         IConfiguration configuration)

@@ -24,7 +24,7 @@ See [ADR-005](../decisions/ADR/ADR-005.md).
 
 | Method and path | Purpose | Available |
 |---|---|---|
-| `GET /api/v1/applications/current` | Check an API key and see its application | Yes |
+| `GET /api/v1/applications/current` | Check an API key and see its application, merchant and enabled payment methods | Yes |
 | `POST /api/v1/payments` | Create a payment | Yes |
 | `GET /api/v1/payments/{id}` | Read a payment | Yes |
 | `GET /api/v1/payments` | List payments | Yes |
@@ -98,7 +98,7 @@ Errors use the standard problem details format (RFC 9457) with a stable `code` a
 | 429 | Rate limit exceeded |
 | 500, 503 | Fault inside AlvorPay |
 
-Codes specific to payments are `MERCHANT_SUSPENDED` (403), `PAYMENT_METHOD_NOT_AVAILABLE` (422) and the two idempotency codes above.
+Codes specific to payments are `MERCHANT_SUSPENDED` (403), `PAYMENT_METHOD_NOT_AVAILABLE` (422, not offered by AlvorPay at the moment), `PAYMENT_METHOD_NOT_ENABLED` (422, not enabled for your merchant) and the two idempotency codes above.
 
 Client code should branch on `code`, not on the text. Errors never expose exceptions, SQL or raw provider responses.
 

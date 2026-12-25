@@ -34,7 +34,10 @@ public sealed class GetCurrentApplication(MerchantsDbContext context)
                 row.Id,
                 row.Name,
                 new CurrentMerchantResponse(
-                    row.Merchant.Id, row.Merchant.Name, row.Merchant.Status.ToString().ToUpperInvariant())))
+                    row.Merchant.Id,
+                    row.Merchant.Name,
+                    row.Merchant.Status.ToString().ToUpperInvariant(),
+                    row.Merchant.PaymentMethods)))
             .SingleOrDefaultAsync(ct);
 
         if (response is null)

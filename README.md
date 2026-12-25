@@ -92,6 +92,7 @@ Each command prints the ID that the next one needs:
 
 ```shell
 dotnet run --project src/Hosts/AlvorPay.Admin -- register-merchant "My merchant"
+dotnet run --project src/Hosts/AlvorPay.Admin -- enable-payment-method <merchant ID> MPESA
 dotnet run --project src/Hosts/AlvorPay.Admin -- register-application <merchant ID> "My application"
 dotnet run --project src/Hosts/AlvorPay.Admin -- issue-credential <application ID>
 curl -H "Authorization: Bearer <API key>" http://localhost:5080/api/v1/applications/current

@@ -22,6 +22,9 @@ public sealed class Merchant : IMerchantOwned
 
     public MerchantStatus Status { get; private set; }
 
+    /// <summary>Methods the merchant may use for new payments. None until staff enable them.</summary>
+    public IReadOnlyList<string> PaymentMethods { get; private set; } = [];
+
     public DateTimeOffset CreatedAt { get; }
 
     public DateTimeOffset UpdatedAt { get; private set; }
@@ -43,6 +46,26 @@ public sealed class Merchant : IMerchantOwned
         }
 
         Status = status;
+        UpdatedAt = now;
+        return true;
+    }
+
+    /// <returns>False when nothing changed.</returns>
+    public bool ChangePaymentMethod(string method, bool isEnabled, DateTimeOffset now)
+    {
+        if (!Domain.PaymentMethods.All.Contains(method))
+        {
+            throw new ArgumentException("Unknown payment method.", nameof(method));
+        }
+
+        if (PaymentMethods.Contains(method) == isEnabled)
+        {
+            return false;
+        }
+
+        PaymentMethods = isEnabled
+            ? [.. PaymentMethods, method]
+            : [.. PaymentMethods.Where(enabled => enabled != method)];
         UpdatedAt = now;
         return true;
     }

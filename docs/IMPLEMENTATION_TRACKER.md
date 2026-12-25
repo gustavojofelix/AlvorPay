@@ -1,7 +1,7 @@
 # Implementation tracker
 
-**Current phase:** 3, Payment core (payment methods for each merchant)
-**Next phase:** 5, M-Pesa sandbox
+**Current phase:** none in progress
+**Next phase:** 5, M-Pesa sandbox, blocked by OD-P1, OD-P4 and OD-P5
 **Last updated:** 25 December 2026
 
 Phase order and entry conditions are in the [roadmap](product/scope-and-roadmap.md). Decision IDs refer to [open decisions](decisions/open-decisions.md).
@@ -13,7 +13,7 @@ Mark an item done only when it meets the Definition of Done in [CLAUDE.md](../CL
 | 0. Initialisation | Done |
 | 1. Foundation | Built; repository hosting, first CI run and legal request remain |
 | 2. Merchants and access | Built except row-level security, database roles and onboarding |
-| 3. Payment core | Built with the mock provider; one follow-up remains |
+| 3. Payment core | Done, with the mock provider |
 | 4. Merchant webhooks | Done |
 | 5 to 10 | Not started |
 
@@ -66,7 +66,7 @@ Needs: OD-R5 for onboarding design.
 - [x] Status checks, expiry and manual review queue
 - [x] Clean-up of old outbox and inbox rows
 - [x] ADR-011 (payment work driven by the database) approved by the project owner
-- [ ] Payment methods enabled for each merchant. Until then, every merchant can use every configured method
+- [x] Payment methods enabled for each merchant
 - [x] Closing a review, with an audit record. Only possible once the payment has a final status
 
 ## Phase 4: Merchant webhooks

@@ -18,6 +18,7 @@ public sealed class HandlerTests
         new Money(15000, Currency.Mzn), PaymentMethod.Mpesa, "258841234567", TraceId: null);
 
     private readonly FakePaymentStore _store = new();
+    private readonly FakeMerchantPaymentMethods _methods = new();
 
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
 
@@ -73,6 +74,8 @@ public sealed class HandlerTests
             PaymentErrors.MerchantSuspended, (await CreateAsync(Request with { CanStartPayments = false })).Error);
         Assert.Equal(
             PaymentErrors.MethodNotAvailable, (await CreateAsync(Request with { Method = PaymentMethod.Visa })).Error);
+        _methods.IsEnabled = false;
+        Assert.Equal(PaymentErrors.MethodNotEnabled, (await CreateAsync(Request)).Error);
         _store.IsBusy = true;
         Assert.Equal(PaymentErrors.KeyInProgress, (await CreateAsync(Request)).Error);
 
@@ -168,6 +171,6 @@ public sealed class HandlerTests
         new RecordProviderResultHandler(_store, TimeProvider.System).HandleAsync(work, result, null, Cancellation);
 
     private Task<Result<CreatedPayment>> CreateAsync(CreatePayment request) =>
-        new CreatePaymentHandler(_store, new FakePaymentProviders(), new PaymentOptions(), TimeProvider.System)
+        new CreatePaymentHandler(_store, new FakePaymentProviders(), _methods, new PaymentOptions(), TimeProvider.System)
             .HandleAsync(request, Cancellation);
 }

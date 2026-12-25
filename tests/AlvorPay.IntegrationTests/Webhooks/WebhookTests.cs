@@ -259,6 +259,7 @@ public sealed class WebhookTests(Containers containers)
     public async Task The_worker_announces_a_payment_and_audits_the_webhook_by_itself()
     {
         await using WebhookTester tester = await WebhookTester.StartAsync(containers);
+        await tester.Harness.EnablePaymentMethodsAsync(tester.Merchant);
         await tester.Harness.StartWorkerAsync();
         using HttpClient client =
             PlatformHarness.CreateClient(tester.Harness.StartApi(), tester.Merchant.Credential.Key);

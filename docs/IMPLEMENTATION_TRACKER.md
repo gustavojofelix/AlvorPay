@@ -1,7 +1,7 @@
 # Implementation tracker
 
-**Current phase:** 2, Merchants and access (in progress)
-**Next phase:** 3, Payment core
+**Current phase:** none in progress
+**Next phase:** 5, M-Pesa sandbox, blocked by OD-P1, OD-P4 and OD-P5
 **Last updated:** 25 December 2026
 
 Phase order and entry conditions are in the [roadmap](product/scope-and-roadmap.md). Decision IDs refer to [open decisions](decisions/open-decisions.md).
@@ -13,7 +13,9 @@ Mark an item done only when it meets the Definition of Done in [CLAUDE.md](../CL
 | 0. Initialisation | Done |
 | 1. Foundation | Built; repository hosting, first CI run and legal request remain |
 | 2. Merchants and access | Built except row-level security, database roles and onboarding |
-| 3 to 10 | Not started |
+| 3. Payment core | Done, with the mock provider |
+| 4. Merchant webhooks | Done |
+| 5 to 10 | Not started |
 
 ## Phase 0: Initialisation
 
@@ -55,22 +57,25 @@ Needs: OD-R5 for onboarding design.
 
 ## Phase 3: Payment core
 
-Needs: OD-T5 (retention), OD-T7, OD-T11.
-
-- [ ] Payment aggregate, transitions and history
-- [ ] Create, read and list endpoints, with validation errors in the documented format
-- [ ] Suspended merchants refused when starting payments
-- [ ] Idempotency, including concurrent requests
-- [ ] Provider contract, capabilities and mock provider
-- [ ] Submission that never charges twice after a crash or redelivery
-- [ ] Status checks, expiry and manual review queue
-- [ ] Clean-up of old outbox and inbox rows
+- [x] Payment aggregate, transitions and history
+- [x] Create, read and list endpoints, with validation errors in the documented format
+- [x] Suspended merchants refused when starting payments
+- [x] Idempotency, including concurrent requests
+- [x] Provider contract, capabilities and mock provider
+- [x] Submission that never charges twice after a crash or redelivery
+- [x] Status checks, expiry and manual review queue
+- [x] Clean-up of old outbox and inbox rows
+- [x] ADR-011 (payment work driven by the database) approved by the project owner
+- [x] Payment methods enabled for each merchant
+- [x] Closing a review, with an audit record. Only possible once the payment has a final status
 
 ## Phase 4: Merchant webhooks
 
-- [ ] Endpoint registration with address checks
-- [ ] Signing and secret rotation
-- [ ] Delivery, retries, attempt history and dead letters
+- [x] Payment events published by Payments
+- [x] Endpoint registration with address checks
+- [x] Signing and secret rotation
+- [x] Delivery, retries, attempt history and dead letters
+- [x] ADR-012 (webhook delivery, secrets and address checks) approved by the project owner
 
 ## Phase 5: M-Pesa sandbox
 
@@ -104,7 +109,8 @@ Needs: OD-T9.
 - [ ] Nx workspace, design tokens, themes and translations
 - [ ] Sign-in and route guards
 - [ ] Transactions, payment details and refunds
-- [ ] Applications, credentials and webhooks
+- [ ] Applications, credentials and webhooks, including sending a dead delivery again
+- [ ] Correcting a payment that stays unresolved, with a second approver
 - [ ] Administration, onboarding and discrepancies
 
 ## Phase 9: e-Mola and cards

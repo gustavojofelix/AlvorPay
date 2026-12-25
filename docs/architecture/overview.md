@@ -19,14 +19,12 @@ The provider links show intent. Actual interaction depends on each provider's co
 ## How a payment moves through the system
 
 1. The API authenticates the application, validates the request and checks the idempotency key.
-2. Payments stores the payment, its first transition and an outbox message in one transaction.
-3. A consumer records a payment attempt, then asks Providers to submit it.
+2. Payments stores the payment, its first transitions and the idempotency key in one transaction. The API returns `PENDING`.
+3. The worker claims the payment, saves a payment attempt, then asks Providers to submit it. [ADR-011](../decisions/ADR/ADR-011.md) explains why no message is involved.
 4. The adapter calls the provider and returns a normalised result. An unclear outcome is reported as unknown.
 5. A provider response, verified callback or status query supplies evidence of the final outcome.
-6. Payments applies the transition and writes an event to the outbox.
+6. Payments applies the transition. When the payment finishes, it also writes an event to the outbox.
 7. Webhooks notifies the merchant. Reconciliation later compares the payment with provider records.
-
-Whether step 3 runs in the background or within the API request is open (OD-T11 in [open decisions](../decisions/open-decisions.md)).
 
 ## Principles that shape the design
 

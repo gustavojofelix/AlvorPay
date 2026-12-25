@@ -19,7 +19,7 @@ Architecture tests enforce rules 1 and 3 to 6 through project references. For ru
 |---|---|---|
 | Identity | Audit | Record access changes |
 | Merchants | Identity, Audit | Check membership and record changes |
-| Payments | Merchants, Providers | Check what an application may do and submit to a provider |
+| Payments | Merchants, Providers, Audit | Check what an application may do, submit to a provider and record how a review was closed |
 | Providers | Merchants | Find the merchant's provider configuration |
 | Webhooks | Payments, Merchants, Audit | Consume payment events and find the owning application |
 | Reconciliation | Payments, Providers, Audit | Compare records and report discrepancies |

@@ -19,6 +19,8 @@ public static class MerchantsModule
         services.TryAddSingleton(TimeProvider.System);
         services.AddModuleDbContext<MerchantsDbContext>(MerchantsDbContext.SchemaName);
         services.TryAddScoped<IMerchantStore, MerchantStore>();
+        services.TryAddScoped<IApplicationDirectory, ApplicationDirectory>();
+        services.TryAddScoped<IMerchantPaymentMethods, MerchantPaymentMethods>();
         return services;
     }
 
@@ -35,6 +37,7 @@ public static class MerchantsModule
         services.AddSingleton<IApplicationAuthenticator, ScopedApplicationAuthenticator>();
         services.AddScoped<RegisterMerchantHandler>();
         services.AddScoped<ChangeMerchantStatusHandler>();
+        services.AddScoped<ChangePaymentMethodHandler>();
         services.AddScoped<RegisterApplicationHandler>();
         services.AddScoped<IssueCredentialHandler>();
         services.AddScoped<RevokeCredentialHandler>();

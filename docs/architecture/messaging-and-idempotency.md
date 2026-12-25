@@ -17,14 +17,15 @@ A change and the messages it causes are saved in one database transaction. A dis
 
 ## Provider submission is the dangerous case
 
-An inbox cannot protect a call to an external system: the process can crash after the provider receives the request but before the result is saved. The submission handler therefore:
+An inbox cannot protect a call to an external system: the process can crash after the provider receives the request but before the result is saved. The worker therefore:
 
-1. Saves a payment attempt with a stable, unique reference.
-2. Marks the attempt as started and commits.
-3. Calls the provider with that reference.
-4. Saves the normalised result.
+1. Claims a due payment, saves an attempt with a stable, unique reference, and commits.
+2. Calls the provider with that reference.
+3. Saves the normalised result.
 
-If the message is redelivered while the attempt is marked as started, the handler does **not** call the submission operation again. It checks the status or sends the payment for review. HTTP retry policies must follow the same rule: retry status queries freely, but retry a submission only when it certainly never left AlvorPay or the provider documents safe repetition.
+If the worker picks up a payment that already has an attempt, it does **not** call the submission operation again. It checks the status, and opens a review if the outcome stays unclear. This work is driven by the database, not by messages ([ADR-011](../decisions/ADR/ADR-011.md)). HTTP retry policies must follow the same rule: retry status queries freely, but retry a submission only when it certainly never left AlvorPay or the provider documents safe repetition.
+
+Webhooks work the same way, except that sending one again is harmless. An attempt cut short by a crash is therefore repeated.
 
 ## Consumer rules
 
@@ -61,4 +62,4 @@ Behaviour to know when writing or operating a consumer:
 
 Alert on `alvorpay.outbox.oldest_pending_age`, on `alvorpay.consumer.messages` with the outcome `dead_lettered`, and on any message in `alvorpay.unrouted`.
 
-Published outbox rows and inbox records are not yet cleaned up. That job is in the [implementation tracker](../IMPLEMENTATION_TRACKER.md).
+The worker removes published outbox rows after 30 days and inbox records after 90. A message sent again after its inbox record is gone looks new, so do not replay dead letters older than that without checking their effect.

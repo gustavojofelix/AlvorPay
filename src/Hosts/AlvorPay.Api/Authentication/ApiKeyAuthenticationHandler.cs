@@ -45,7 +45,7 @@ internal sealed class ApiKeyAuthenticationHandler(
                 new Claim(ApplicationClaims.MerchantId, application.MerchantId.ToString()),
                 new Claim(ApplicationClaims.ApplicationId, application.ApplicationId.ToString()),
                 new Claim(
-                    ApplicationClaims.CanStartPayments,
+                    ApplicationClaims.CanStartPaymentsClaim,
                     application.CanStartPayments ? "true" : "false",
                     ClaimValueTypes.Boolean),
             ],

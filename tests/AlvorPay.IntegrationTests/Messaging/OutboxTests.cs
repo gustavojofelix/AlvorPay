@@ -1,9 +1,12 @@
 using System.Diagnostics;
 using System.Text;
 using System.Text.Json;
+using AlvorPay.BuildingBlocks.Infrastructure.Messaging;
+using AlvorPay.BuildingBlocks.Infrastructure.Messaging.Inbox;
 using AlvorPay.BuildingBlocks.Infrastructure.Messaging.Outbox;
 using AlvorPay.BuildingBlocks.Infrastructure.Messaging.RabbitMq;
 using AlvorPay.IntegrationTests.Support;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.DependencyInjection;
 using RabbitMQ.Client;
@@ -58,6 +61,43 @@ public sealed class OutboxTests(Containers containers)
             JsonSerializer.Deserialize<ThingHappened>(message.Body.Span, JsonSerializerOptions.Web);
         Assert.Equal(integrationEvent.Amount, received?.Amount);
         Assert.Equal(integrationEvent.MerchantId, received?.MerchantId);
+    }
+
+    [Fact]
+    public async Task Clean_up_removes_old_records_but_never_an_unpublished_event()
+    {
+        await using MessagingHarness harness = await MessagingHarness.StartAsync(containers);
+        DateTimeOffset now = DateTimeOffset.UtcNow;
+        await harness.AddToOutboxAsync(ThingHappened.Create(1), ThingHappened.Create(2));
+        await Processor(harness).ProcessBatchAsync(Cancellation);
+        await harness.AddToOutboxAsync(ThingHappened.Create(3));
+        await harness.QueryAsync(async context =>
+        {
+            Guid old = await context.Set<OutboxMessage>().Where(message => message.PublishedAt != null)
+                .Select(message => message.Id).FirstAsync(Cancellation);
+            await context.Set<OutboxMessage>().Where(message => message.Id == old)
+                .ExecuteUpdateAsync(set => set.SetProperty(message => message.PublishedAt, now.AddDays(-31)), Cancellation);
+            foreach (int age in new[] { 89, 91 })
+            {
+                context.Add(new InboxMessage
+                {
+                    Consumer = $"{age}",
+                    MessageId = Guid.NewGuid(),
+                    ProcessedAt = now.AddDays(-age),
+                });
+            }
+
+            return await context.SaveChangesAsync(Cancellation);
+        });
+        using MessagingCleanup<TestDbContext> cleanup =
+            ActivatorUtilities.CreateInstance<MessagingCleanup<TestDbContext>>(harness.Services);
+
+        await cleanup.RunOnceAsync(Cancellation);
+
+        Assert.Equal(2, (await harness.ReadOutboxAsync()).Count);
+        Assert.Single(await harness.ReadOutboxAsync(), message => message.PublishedAt is null);
+        Assert.Equal("89", (await harness.QueryAsync(
+            context => context.Set<InboxMessage>().SingleAsync(Cancellation))).Consumer);
     }
 
     [Fact]

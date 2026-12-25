@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="..\..\..\..\tests\Test.props" />
+  <ItemGroup>
+    <ProjectReference Include="..\AlvorPay.Modules.Payments.Application\AlvorPay.Modules.Payments.Application.csproj" />
+  </ItemGroup>
+</Project>

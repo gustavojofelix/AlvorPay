@@ -2,7 +2,7 @@
 
 AlvorPay is a payment gateway and orchestration platform by Alvor Software Development. It gives applications one API for collecting payments through M-Pesa, e-Mola, Visa and Mastercard, starting in Mozambique.
 
-> **Status: merchants and API keys only.** Nothing here can process a payment. See the [implementation tracker](docs/IMPLEMENTATION_TRACKER.md).
+> **Status: payments with a mock provider only.** Nothing here can collect real money. See the [implementation tracker](docs/IMPLEMENTATION_TRACKER.md).
 
 AlvorPay connects merchants to licensed payment partners. It must not hold or settle customer funds unless the required authorisation and contracts are in place. Whether the platform itself needs authorisation is an [open decision](docs/decisions/open-decisions.md) that blocks production use.
 
@@ -61,7 +61,13 @@ You need the .NET 10 SDK and Docker.
    set -a; . ./.env; set +a
    ```
 
-4. Create or update the database:
+4. Create an encryption key for webhook secrets. Put it in `.env` as `Webhooks__EncryptionKeys__local`, then load `.env` again:
+
+   ```shell
+   dotnet run --project src/Hosts/AlvorPay.Admin -- generate-encryption-key
+   ```
+
+5. Create or update the database:
 
    ```shell
    dotnet run --project src/Hosts/AlvorPay.Admin -- migrate
@@ -69,14 +75,14 @@ You need the .NET 10 SDK and Docker.
 
    On a new database, EF Core logs two `fail` messages about `__ef_migrations_history`. They are harmless: it looks for the table before creating it. The command succeeded if it ends with `Done`.
 
-5. Run the API, and the worker in a second shell with `.env` loaded:
+6. Run the API, and the worker in a second shell with `.env` loaded:
 
    ```shell
    dotnet run --project src/Hosts/AlvorPay.Api
    dotnet run --project src/Hosts/AlvorPay.Worker
    ```
 
-6. Check <http://localhost:5080/health/ready> and <http://localhost:5081/health/ready>. Both should answer `Healthy`.
+7. Check <http://localhost:5080/health/ready> and <http://localhost:5081/health/ready>. Both should answer `Healthy`.
 
 The RabbitMQ console is at <http://localhost:15672>, and the API description at <http://localhost:5080/openapi/v1.json>.
 
@@ -86,10 +92,32 @@ Each command prints the ID that the next one needs:
 
 ```shell
 dotnet run --project src/Hosts/AlvorPay.Admin -- register-merchant "My merchant"
+dotnet run --project src/Hosts/AlvorPay.Admin -- enable-payment-method <merchant ID> MPESA
 dotnet run --project src/Hosts/AlvorPay.Admin -- register-application <merchant ID> "My application"
 dotnet run --project src/Hosts/AlvorPay.Admin -- issue-credential <application ID>
 curl -H "Authorization: Bearer <API key>" http://localhost:5080/api/v1/applications/current
 ```
+
+### Create a payment
+
+The settings in `.env.example` send M-Pesa and e-Mola payments to a mock provider:
+
+```shell
+curl -i http://localhost:5080/api/v1/payments -H "Authorization: Bearer <API key>" -H "Idempotency-Key: test-1" -H "Content-Type: application/json" -d '{"merchantReference":"ORDER-1","amount":15000,"currency":"MZN","method":"MPESA","customerPhoneNumber":"258841234567"}'
+curl -H "Authorization: Bearer <API key>" http://localhost:5080/api/v1/payments/<payment ID>
+```
+
+The first answer is `PENDING`. With the worker running, the second is `SUCCEEDED` after about a second. The [phone number](src/Modules/Providers/README.md#mock-provider) chooses other outcomes.
+
+### Receive webhooks
+
+Register a public https address, and AlvorPay announces finished payments there. It never contacts private addresses, so testing on your own computer needs a public tunnel.
+
+```shell
+dotnet run --project src/Hosts/AlvorPay.Admin -- register-webhook <application ID> https://example.com/hooks
+```
+
+[Merchant webhooks](docs/api/webhooks.md) explains the content and how to check the signature.
 
 Run the admin program without arguments to list every command.
 

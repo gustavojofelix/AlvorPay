@@ -78,7 +78,12 @@ public sealed class ApiAccessTests(Containers containers)
         await using PlatformHarness harness = await PlatformHarness.StartAsync(containers);
         TestMerchant merchant = await harness.CreateMerchantAsync("Merchant");
         using HttpClient client = PlatformHarness.CreateClient(
-            harness.StartApi(("ApiCredentials:Environment", "Live")), merchant.Credential.Key);
+            harness.StartApi(
+                ("ApiCredentials:Environment", "Live"),
+                ("Providers:EnableMock", "false"),
+                ("Providers:Routes:MPESA", ""),
+                ("Providers:Routes:EMOLA", "")),
+            merchant.Credential.Key);
 
         using HttpResponseMessage response = await client.GetAsync(Path, Cancellation);
 

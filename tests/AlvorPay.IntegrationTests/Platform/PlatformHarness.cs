@@ -4,14 +4,24 @@ extern alias worker;
 using System.Net.Http.Headers;
 using AlvorPay.Admin;
 using AlvorPay.BuildingBlocks.Contracts.Tenancy;
+using AlvorPay.BuildingBlocks.Infrastructure.Messaging.Inbox;
 using AlvorPay.BuildingBlocks.Infrastructure.Persistence;
 using AlvorPay.IntegrationTests.Support;
+using AlvorPay.IntegrationTests.Webhooks;
 using AlvorPay.Modules.Audit.Infrastructure;
 using AlvorPay.Modules.Merchants.Infrastructure;
+using AlvorPay.Modules.Payments.Contracts;
+using AlvorPay.Modules.Payments.Infrastructure;
+using AlvorPay.Modules.Providers.Infrastructure;
+using AlvorPay.Modules.Webhooks.Application.Delivery;
+using AlvorPay.Modules.Webhooks.Infrastructure;
+using AlvorPay.Modules.Webhooks.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting.Internal;
 using Npgsql;
 using RabbitMQ.Client;
 
@@ -24,6 +34,16 @@ public sealed class PlatformHarness : IAsyncDisposable
     private readonly string _name;
     private readonly string _connectionString;
     private readonly List<IDisposable> _factories = [];
+
+    private static readonly Dictionary<string, string?> TestSettings = new()
+    {
+        ["Providers:EnableMock"] = "true",
+        ["Providers:Routes:MPESA"] = "MOCK",
+        ["Providers:Routes:EMOLA"] = "MOCK",
+        ["Webhooks:ActiveEncryptionKey"] = "test",
+        ["Webhooks:EncryptionKeys:test"] = AesSecretProtector.GenerateKey(),
+        ["Webhooks:Timeout"] = "00:00:03",
+    };
 
     private PlatformHarness(Containers containers)
     {
@@ -39,12 +59,20 @@ public sealed class PlatformHarness : IAsyncDisposable
             {
                 ["ConnectionStrings:AlvorPay"] = _connectionString,
                 ["ApiCredentials:Environment"] = "Sandbox",
-            })
+            }.Concat(TestSettings))
             .Build();
         ServiceCollection services = new();
         services.AddLogging();
+        services.AddSingleton<TimeProvider>(Time);
         services.AddPostgres(configuration);
         services.AddMerchantsModule(configuration);
+        services.AddProvidersModule(configuration, new HostingEnvironment { EnvironmentName = "Test" });
+        services.AddPaymentsModule(configuration);
+        services.AddWebhooksModule(configuration);
+        services.AddWebhookSending(configuration);
+        services.AddSingleton(WebhookReceiver.CreateSender);
+        services.AddScoped<QueuePaymentWebhook>();
+        services.AddSingleton<InboxProcessor<WebhooksDbContext, PaymentFinished, QueuePaymentWebhook>>();
         services.AddAuditModule();
         services.AddSingleton<AdminCommands>();
         Services = services.BuildServiceProvider(validateScopes: true);
@@ -52,11 +80,29 @@ public sealed class PlatformHarness : IAsyncDisposable
 
     public ServiceProvider Services { get; }
 
+    /// <summary>The clock used by <see cref="Services"/>. The API and worker hosts use the real time.</summary>
+    public AdjustableTime Time { get; } = new();
+
     public static async Task<PlatformHarness> StartAsync(Containers containers)
     {
         PlatformHarness harness = new(containers);
-        await harness.RunAsync("migrate");
+        await using NpgsqlConnection connection = new(containers.Postgres.GetConnectionString());
+        await connection.OpenAsync();
+
+        // Copying a migrated database takes a fraction of the time that applying every migration does.
+        await using NpgsqlCommand copy = connection.CreateCommand();
+        copy.CommandText =
+            $"CREATE DATABASE {harness._name} TEMPLATE {await containers.GetMigratedDatabaseAsync(MigrateAsync)}";
+        await copy.ExecuteNonQueryAsync();
         return harness;
+    }
+
+    private static async Task<string> MigrateAsync(Containers containers)
+    {
+        await using PlatformHarness harness = new(containers);
+        await harness.RunAsync("migrate");
+        NpgsqlConnection.ClearAllPools();
+        return harness._name;
     }
 
     /// <summary>Runs an administrative command and returns its output.</summary>
@@ -85,6 +131,13 @@ public sealed class PlatformHarness : IAsyncDisposable
         return new TestMerchant(Guid.Parse(merchantId), Guid.Parse(applicationId), credential);
     }
 
+    /// <summary>Allows a merchant to use the methods that the mock provider supports.</summary>
+    public async Task EnablePaymentMethodsAsync(TestMerchant merchant)
+    {
+        await RunAsync("enable-payment-method", merchant.Id.ToString(), "MPESA");
+        await RunAsync("enable-payment-method", merchant.Id.ToString(), "EMOLA");
+    }
+
     public async Task<TestCredential> IssueAsync(string applicationId)
     {
         string[] lines = (await RunAsync("issue-credential", applicationId)).Split('\n', StringSplitOptions.TrimEntries);
@@ -98,6 +151,11 @@ public sealed class PlatformHarness : IAsyncDisposable
             {
                 builder.UseSetting("ConnectionStrings:AlvorPay", _connectionString);
                 builder.UseSetting("ApiCredentials:Environment", "Sandbox");
+                foreach ((string key, string? value) in TestSettings)
+                {
+                    builder.UseSetting(key, value);
+                }
+
                 foreach ((string key, string value) in settings)
                 {
                     builder.UseSetting(key, value);
@@ -122,13 +180,15 @@ public sealed class PlatformHarness : IAsyncDisposable
         await MessagingHarness.RunAsync(
             _containers.RabbitMq, "rabbitmqctl", "set_permissions", "-p", _name, broker.UserName, ".*", ".*", ".*");
         WebApplicationFactory<worker::Program> factory = new WebApplicationFactory<worker::Program>()
-            .WithWebHostBuilder(builder => builder
+            .WithWebHostBuilder(builder => TestSettings
+                .Aggregate(builder, (host, setting) => host.UseSetting(setting.Key, setting.Value))
                 .UseSetting("ConnectionStrings:AlvorPay", _connectionString)
                 .UseSetting("RabbitMq:HostName", broker.HostName)
                 .UseSetting("RabbitMq:Port", broker.Port.ToString(System.Globalization.CultureInfo.InvariantCulture))
                 .UseSetting("RabbitMq:VirtualHost", _name)
                 .UseSetting("RabbitMq:UserName", broker.UserName)
-                .UseSetting("RabbitMq:Password", broker.Password));
+                .UseSetting("RabbitMq:Password", broker.Password)
+                .ConfigureTestServices(services => services.AddSingleton(WebhookReceiver.CreateSender)));
         _factories.Add(factory);
         factory.CreateClient().Dispose();
     }

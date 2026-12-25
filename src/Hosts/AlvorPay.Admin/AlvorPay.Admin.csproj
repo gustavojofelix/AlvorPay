@@ -10,5 +10,7 @@
     <ProjectReference Include="..\..\BuildingBlocks\AlvorPay.BuildingBlocks.Infrastructure\AlvorPay.BuildingBlocks.Infrastructure.csproj" />
     <ProjectReference Include="..\..\Modules\Audit\AlvorPay.Modules.Audit.Infrastructure\AlvorPay.Modules.Audit.Infrastructure.csproj" />
     <ProjectReference Include="..\..\Modules\Merchants\AlvorPay.Modules.Merchants.Infrastructure\AlvorPay.Modules.Merchants.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\Modules\Payments\AlvorPay.Modules.Payments.Infrastructure\AlvorPay.Modules.Payments.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\Modules\Webhooks\AlvorPay.Modules.Webhooks.Infrastructure\AlvorPay.Modules.Webhooks.Infrastructure.csproj" />
   </ItemGroup>
 </Project>

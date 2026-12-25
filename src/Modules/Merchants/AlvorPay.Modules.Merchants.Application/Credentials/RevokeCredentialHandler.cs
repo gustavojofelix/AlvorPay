@@ -1,4 +1,5 @@
 using AlvorPay.BuildingBlocks.Domain.Results;
+using AlvorPay.Modules.Audit.Contracts;
 using AlvorPay.Modules.Merchants.Domain;
 using ApplicationEntity = AlvorPay.Modules.Merchants.Domain.Application;
 

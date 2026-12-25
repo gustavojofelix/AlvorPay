@@ -12,6 +12,6 @@
 
 ## Recording an action
 
-Add an `AdministrativeActionPerformed` event to your module's outbox in the same transaction as the action. The worker stores it, so the entry appears shortly afterwards.
+Call `Outbox.Record` from the Contracts project in the same transaction as the action. The worker must run an outbox dispatcher for your module. The worker stores it, so the entry appears shortly afterwards.
 
 The entries have no automatic tenant filter, because some platform actions have no merchant. Any code that shows them to a merchant must filter by merchant itself.

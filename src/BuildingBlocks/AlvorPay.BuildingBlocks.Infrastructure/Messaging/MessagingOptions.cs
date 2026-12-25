@@ -18,6 +18,12 @@ public sealed class MessagingOptions
     /// <summary>Wait before reconnecting after the broker becomes unavailable.</summary>
     public TimeSpan ReconnectDelay { get; set; } = TimeSpan.FromSeconds(5);
 
+    /// <summary>How long published events are kept. Events not yet published are never removed.</summary>
+    public TimeSpan OutboxRetention { get; set; } = TimeSpan.FromDays(30);
+
+    /// <summary>How long processed messages are remembered. An older message sent again would look new.</summary>
+    public TimeSpan InboxRetention { get; set; } = TimeSpan.FromDays(90);
+
     [Range(1, 1000)]
     public ushort ConsumerPrefetch { get; set; } = 10;
 

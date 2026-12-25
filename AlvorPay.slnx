@@ -23,10 +23,29 @@
     <Project Path="src/Modules/Merchants/AlvorPay.Modules.Merchants.Infrastructure/AlvorPay.Modules.Merchants.Infrastructure.csproj" />
     <Project Path="src/Modules/Merchants/AlvorPay.Modules.Merchants.Tests/AlvorPay.Modules.Merchants.Tests.csproj" />
   </Folder>
+  <Folder Name="/src/Modules/Payments/">
+    <Project Path="src/Modules/Payments/AlvorPay.Modules.Payments.Application/AlvorPay.Modules.Payments.Application.csproj" />
+    <Project Path="src/Modules/Payments/AlvorPay.Modules.Payments.Contracts/AlvorPay.Modules.Payments.Contracts.csproj" />
+    <Project Path="src/Modules/Payments/AlvorPay.Modules.Payments.Domain/AlvorPay.Modules.Payments.Domain.csproj" />
+    <Project Path="src/Modules/Payments/AlvorPay.Modules.Payments.Infrastructure/AlvorPay.Modules.Payments.Infrastructure.csproj" />
+    <Project Path="src/Modules/Payments/AlvorPay.Modules.Payments.Tests/AlvorPay.Modules.Payments.Tests.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Providers/">
+    <Project Path="src/Modules/Providers/AlvorPay.Modules.Providers.Application/AlvorPay.Modules.Providers.Application.csproj" />
+    <Project Path="src/Modules/Providers/AlvorPay.Modules.Providers.Contracts/AlvorPay.Modules.Providers.Contracts.csproj" />
+    <Project Path="src/Modules/Providers/AlvorPay.Modules.Providers.Infrastructure/AlvorPay.Modules.Providers.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Webhooks/">
+    <Project Path="src/Modules/Webhooks/AlvorPay.Modules.Webhooks.Application/AlvorPay.Modules.Webhooks.Application.csproj" />
+    <Project Path="src/Modules/Webhooks/AlvorPay.Modules.Webhooks.Domain/AlvorPay.Modules.Webhooks.Domain.csproj" />
+    <Project Path="src/Modules/Webhooks/AlvorPay.Modules.Webhooks.Infrastructure/AlvorPay.Modules.Webhooks.Infrastructure.csproj" />
+    <Project Path="src/Modules/Webhooks/AlvorPay.Modules.Webhooks.Tests/AlvorPay.Modules.Webhooks.Tests.csproj" />
+  </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/AlvorPay.ArchitectureTests/AlvorPay.ArchitectureTests.csproj" />
     <Project Path="tests/AlvorPay.BuildingBlocks.Tests/AlvorPay.BuildingBlocks.Tests.csproj" />
     <Project Path="tests/AlvorPay.HostTests/AlvorPay.HostTests.csproj" />
     <Project Path="tests/AlvorPay.IntegrationTests/AlvorPay.IntegrationTests.csproj" />
+    <Project Path="tests/AlvorPay.ProviderContractTests/AlvorPay.ProviderContractTests.csproj" />
   </Folder>
 </Solution>

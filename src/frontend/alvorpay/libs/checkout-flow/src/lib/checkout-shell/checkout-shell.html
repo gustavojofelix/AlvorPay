@@ -1,0 +1,49 @@
+<sh-demonstration-notice />
+<header class="header">
+  <ds-logo />
+  <div class="preferences"><sh-preferences-menu /></div>
+</header>
+<main class="sheet">
+  @if (checkout.session(); as session) {
+  <section class="order" [attr.aria-label]="text().order">
+    <p class="merchant">{{ session.merchantName }}</p>
+    <p class="amount">{{ format.money(session.amount) }}</p>
+    @if (session.description; as description) {
+    <p>{{ description }}</p>
+    }
+    <p class="reference">{{ text().reference }} <span>{{ session.merchantReference }}</span></p>
+    <svg class="horizon" viewBox="0 0 400 200" aria-hidden="true">
+      <path class="sun" d="M110 120a90 90 0 0 1 180 0Z" />
+      <path class="line" d="M0 140h400M60 160h280M130 180h140" />
+    </svg>
+  </section>
+  <div class="step">
+    @if (closed()) {
+    <h1 class="hidden">{{ text().titles.pay }}</h1>
+    <ds-empty-state
+      icon="expired"
+      [heading]="text().closed"
+      [description]="text().closedDescription"
+    />
+    } @else if (ready()) {
+    <router-outlet />
+    } @if (returnUrl(); as url) {
+    <a dsButton block class="return" rel="noreferrer" [href]="url">
+      {{ text().back(session.merchantName) }}
+    </a>
+    }
+  </div>
+  } @else if (checkout.error(); as error) {
+  <div class="step alone">
+    <h1 class="hidden">{{ text().titles.pay }}</h1>
+    <sh-error-state [error]="error" (retried)="checkout.reload()" />
+  </div>
+  } @else {
+  <div class="order"></div>
+  <div class="step" role="status" [attr.aria-label]="text().loading">
+    <ds-skeleton class="line-placeholder" />
+    <ds-skeleton class="block-placeholder" />
+    <ds-skeleton class="block-placeholder" />
+  </div>
+  }
+</main>

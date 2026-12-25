@@ -1,0 +1,37 @@
+:host {
+  display: grid;
+  justify-items: start;
+  gap: var(--ap-space-3);
+}
+
+.mark {
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+}
+
+:host(.success) .mark {
+  color: var(--ap-success-text);
+  background: var(--ap-success-surface);
+}
+
+:host(.danger) .mark {
+  color: var(--ap-danger-text);
+  background: var(--ap-danger-surface);
+}
+
+:host(.info) .mark {
+  color: var(--ap-info-text);
+  background: var(--ap-info-surface);
+}
+
+.heading {
+  font-size: var(--ap-text-xl);
+
+  // It takes the focus only for screen readers. Nobody can act on it.
+  &:focus {
+    outline: none;
+  }
+}

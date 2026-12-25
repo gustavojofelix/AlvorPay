@@ -1,6 +1,6 @@
 # Backend dependencies of the frontend
 
-The portals need these before they can show real data. Nothing here is an agreed contract: names, paths and shapes are for the backend to decide.
+The applications need these before they can show real data. Nothing here is an agreed contract: names, paths and shapes are for the backend to decide.
 
 | Need | Used by | Today | Blocked by |
 |---|---|---|---|
@@ -29,6 +29,8 @@ The portals need these before they can show real data. Nothing here is an agreed
 | Reconciliation | Planned page | Planned for Phase 7 | Provider statement access |
 | Billing | Planned page | None. Nothing says what AlvorPay charges | A business decision |
 | Staff and merchant users | Planned page | None | ADR-016 |
+| Checkout sessions: a merchant's server creates one with an API key; a customer's browser reads it and pays it without a key | Checkout | None. `POST /api/v1/payments` needs an API key, which must not reach a browser | A decision on the contract, and an ADR |
+| Card payment on the page of an acquirer, and the way back | Checkout | None. No acquirer is selected | OD-P3 |
 | Refunds | Later pages | Planned for Phase 6 | Verified provider capability |
 
 ## Questions for the backend
@@ -43,8 +45,22 @@ The portals need these before they can show real data. Nothing here is an agreed
 8. **Second approver.** The security design asks for one on sensitive actions. Does that include suspending a merchant or enabling a payment method? The admin commands need only one person, and so do the pages.
 9. **Who acted.** The audit log stores the computer's user name today. What will it store for someone in the portal?
 
+## What checkout sessions must guarantee
+
+The pages rely on these. Without them a customer could be charged twice or misled.
+
+1. A session has at most one payment without a final result. A second one is refused, even with another key or phone number.
+2. Repeating a request with the same `Idempotency-Key` returns the same payment.
+3. The merchant's server sets the amount, currency, methods and return address. The browser cannot change them.
+4. The session lists only methods that the merchant has enabled and a provider handles.
+5. The ID cannot be guessed, the session expires, and reading and paying have rate limits. Paying sends a request to a phone, so it can be used to annoy someone.
+6. The answer leaves out the customer's phone number and anything else about the merchant, because anyone with the address can read it.
+7. The session can still be read for some time after it ends, because a result can take hours.
+
+Open questions: may a failed payment be followed by another in the same session, with the same merchant reference? How long does a session live? Do merchants need to approve return addresses in advance?
+
 ## Connecting a backend
 
 1. Write an HTTP class that extends the gateway, and a contract test for it.
-2. Provide it in `src/environments/environment.ts` of each portal that uses it, instead of the unavailable one.
+2. Provide it in `src/environments/environment.ts` of each application that uses it, instead of the unavailable one.
 3. Remove the row from this page.

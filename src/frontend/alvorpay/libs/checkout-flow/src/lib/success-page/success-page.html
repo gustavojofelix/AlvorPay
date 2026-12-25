@@ -1,0 +1,19 @@
+@if (session(); as session) { @if (session.payment; as payment) {
+<chk-outcome icon="check" tone="success" [heading]="text().heading">
+  <p>{{ text().description(format.money(session.amount), session.merchantName) }}</p>
+  <dl class="facts">
+    <div>
+      <dt>{{ text().method }}</dt>
+      <dd>{{ methodNames[payment.method] }}</dd>
+    </div>
+    <div>
+      <dt>{{ text().date }}</dt>
+      <dd>{{ format.dateTime(payment.updatedAt) }}</dd>
+    </div>
+    <div class="wide">
+      <dt>{{ text().id }}</dt>
+      <dd class="id">{{ payment.id }}</dd>
+    </div>
+  </dl>
+</chk-outcome>
+} }

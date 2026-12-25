@@ -12,6 +12,7 @@
     "start": "node tools/nx.mjs serve merchant-portal",
     "start:developer": "node tools/nx.mjs serve developer-portal",
     "start:admin": "node tools/nx.mjs serve admin-portal",
+    "start:checkout": "node tools/nx.mjs serve checkout",
     "build": "node tools/nx.mjs run-many -t build",
     "test": "node tools/nx.mjs run-many -t test",
     "lint": "node tools/nx.mjs run-many -t lint",

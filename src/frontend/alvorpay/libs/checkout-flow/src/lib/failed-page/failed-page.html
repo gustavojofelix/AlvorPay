@@ -1,0 +1,17 @@
+<chk-outcome icon="close" tone="danger" [heading]="text().heading">
+  <p>{{ reason() }}</p>
+  @if (checkout.session()?.acceptsPayment) {
+  <button
+    dsButton
+    block
+    class="retry"
+    type="button"
+    variant="primary"
+    (click)="checkout.tryAgain()"
+  >
+    {{ text().retry }}
+  </button>
+  } @else {
+  <p>{{ text().newLink }}</p>
+  }
+</chk-outcome>

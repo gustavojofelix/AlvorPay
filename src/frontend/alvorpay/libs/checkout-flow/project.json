@@ -1,0 +1,18 @@
+{
+  "name": "checkout-flow",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/checkout-flow/src",
+  "prefix": "chk",
+  "projectType": "library",
+  "tags": ["type:feature", "scope:checkout"],
+  "targets": {
+    "test": {
+      "executor": "@angular/build:unit-test",
+      "options": {
+        "buildTarget": "checkout:build:development",
+        "tsConfig": "libs/checkout-flow/tsconfig.spec.json",
+        "watch": false
+      }
+    }
+  }
+}

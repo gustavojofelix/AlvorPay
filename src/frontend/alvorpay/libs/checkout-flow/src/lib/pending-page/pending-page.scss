@@ -1,0 +1,34 @@
+.progress {
+  position: relative;
+  width: 100%;
+  height: 0.25rem;
+  overflow: hidden;
+  background: var(--ap-surface-sunken);
+  border-radius: var(--ap-radius-sm);
+
+  &::after {
+    position: absolute;
+    inset: 0 60% 0 0;
+    background: var(--ap-primary);
+    border-radius: inherit;
+    animation: pass 1.8s ease-in-out infinite alternate;
+    content: '';
+  }
+}
+
+@keyframes pass {
+  to {
+    transform: translateX(150%);
+  }
+}
+
+.note {
+  color: var(--ap-text-muted);
+  font-size: var(--ap-text-sm);
+}
+
+.messages {
+  display: grid;
+  gap: var(--ap-space-3);
+  width: 100%;
+}

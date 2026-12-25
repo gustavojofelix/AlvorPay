@@ -1,0 +1,134 @@
+@use 'tokens';
+
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.header,
+.sheet {
+  width: min(100%, 60rem);
+  margin-inline: auto;
+}
+
+.header,
+.preferences {
+  display: flex;
+  align-items: center;
+}
+
+.header {
+  justify-content: space-between;
+  padding: var(--ap-space-3) var(--ap-space-4);
+}
+
+.sheet {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  flex: 1;
+  background: var(--ap-surface);
+
+  @include tokens.from-tablet {
+    flex: none;
+    grid-template-rows: none;
+    grid-template-columns: 2fr 3fr;
+    min-height: 32rem;
+    margin-block: var(--ap-space-6) var(--ap-space-10);
+    overflow: hidden;
+    border: 1px solid var(--ap-border);
+    border-radius: var(--ap-radius-lg);
+    box-shadow: var(--ap-shadow-card);
+  }
+}
+
+.order {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ap-space-1);
+  min-width: 0;
+  padding: var(--ap-space-5) var(--ap-space-4);
+  color: var(--ap-brand-text-secondary);
+  overflow-wrap: anywhere;
+  background: var(--ap-brand-surface);
+
+  @include tokens.from-tablet {
+    padding: var(--ap-space-8);
+  }
+}
+
+.merchant {
+  color: var(--ap-brand-text);
+  font-weight: var(--ap-weight-medium);
+}
+
+.amount {
+  color: var(--ap-brand-text);
+  font-size: var(--ap-text-2xl);
+  font-weight: var(--ap-weight-semibold);
+  line-height: var(--ap-leading-tight);
+  letter-spacing: -0.02em;
+}
+
+.reference {
+  font-size: var(--ap-text-sm);
+}
+
+.horizon {
+  display: none;
+  width: 100%;
+  margin-top: auto;
+
+  @include tokens.from-tablet {
+    display: block;
+  }
+}
+
+.sun {
+  fill: var(--ap-brand-accent);
+}
+
+.line {
+  fill: none;
+  stroke: var(--ap-brand-text-muted);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ap-space-4);
+  min-width: 0;
+  padding: var(--ap-space-6) var(--ap-space-4);
+
+  @include tokens.from-tablet {
+    padding: var(--ap-space-8);
+  }
+}
+
+// It stays in the page beside the component it opens, and would take a gap.
+router-outlet {
+  display: none;
+}
+
+.alone {
+  grid-column: 1 / -1;
+  justify-content: center;
+}
+
+.return {
+  margin-top: auto;
+}
+
+.hidden {
+  @include tokens.visually-hidden;
+}
+
+.line-placeholder {
+  width: 50%;
+}
+
+.block-placeholder {
+  height: 4rem;
+}

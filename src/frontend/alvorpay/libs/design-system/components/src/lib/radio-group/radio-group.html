@@ -1,4 +1,4 @@
-<fieldset class="group">
+<fieldset class="group" [class.boxed]="boxed()">
   <legend class="legend">{{ legend() }}</legend>
   @for (option of options(); track option.value) {
   <label class="choice">

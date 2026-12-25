@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, model } from '@angular/core';
+import { ChangeDetectionStrategy, Component, booleanAttribute, input, model } from '@angular/core';
 import { Option } from '../forms/option';
 import { ValueControl, provideValueControl } from '../forms/value-control';
 
@@ -16,5 +16,7 @@ export class RadioGroup extends ValueControl<string> {
   protected override readonly emptyValue = '';
   readonly legend = input.required<string>();
   readonly options = input.required<readonly Option[]>();
+  /** A box around each option, for a choice that is the main thing on the page. */
+  readonly boxed = input(false, { transform: booleanAttribute });
   protected readonly name = `ds-radio-${nextName++}`;
 }

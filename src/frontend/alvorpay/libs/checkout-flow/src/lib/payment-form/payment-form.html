@@ -1,0 +1,34 @@
+<h1 class="heading">{{ text().heading }}</h1>
+@if (options().length === 0) {
+<ds-alert tone="warning">{{ text().noMethods }}</ds-alert>
+} @else {
+<form class="form" novalidate [formGroup]="form" (ngSubmit)="pay()">
+  <ds-radio-group
+    boxed
+    [legend]="text().method"
+    [options]="options()"
+    [value]="method()"
+    (valueChange)="choose($event)"
+  />
+  @if (byCard()) {
+  <ds-alert icon="planned" [heading]="text().cardHeading">{{ text().cardDescription }}</ds-alert>
+  } @else {
+  <ds-field
+    [label]="text().phone(methodName())"
+    [hint]="text().phoneHint"
+    [error]="
+      form.controls.phone.touched && form.controls.phone.invalid ? text().phoneError : null
+    "
+  >
+    <ds-input type="tel" autocomplete="tel" formControlName="phone" />
+  </ds-field>
+  @if (problem(); as message) {
+  <ds-alert tone="danger">{{ message }}</ds-alert>
+  }
+  <button dsButton block variant="primary" type="submit" [loading]="checkout.busy()">
+    {{ text().pay(amount()) }}
+  </button>
+  <p class="note">{{ text().pin }}</p>
+  }
+</form>
+}

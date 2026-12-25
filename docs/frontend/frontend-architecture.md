@@ -9,7 +9,7 @@ The workspace is in [src/frontend/alvorpay](../../src/frontend/alvorpay/README.m
 | `merchant-portal` | 4200 | Sign-in pages, shell, dashboard, transactions, payment details, API keys, webhooks and settings. Other pages say that they are in development |
 | `developer-portal` | 4201 | Documentation and API reference, open to everyone; sandbox, request log, API keys and webhooks after signing in |
 | `admin-portal` | 4202 | For Alvor staff, without registration. Dashboard, merchants, applications, transactions, payment reviews, providers, audit log and settings. Reconciliation, billing and users say what they wait for |
-| `checkout` | 4203 | Starting point only |
+| `checkout` | 4203 | For customers, without sign-in. Method selection, waiting, success and failure at `/checkout/:sessionId`. The backend has no checkout sessions, so production says that it is not connected |
 
 ## Libraries
 
@@ -34,6 +34,7 @@ The workspace is in [src/frontend/alvorpay](../../src/frontend/alvorpay/README.m
 | `operations` | feature | Staff dashboard, transactions of every merchant, reviews, providers and audit log |
 | `merchant-management` | feature | Merchants, their payment methods and applications, for staff |
 | `documentation` | feature | Articles and API reference, in both languages |
+| `checkout-flow` | feature | The pages of `checkout`, their gateway and demo sessions. Nx does not allow it the name of the application |
 
 A library may use its own type and those above it in this list: model, util, service, design, ui, domain, platform. Features cannot import other features. ESLint enforces this in `eslint.config.mjs`.
 
@@ -67,6 +68,15 @@ The pages offer the merchant, application and review commands of `AlvorPay.Admin
 - **Provider health.** The providers page shows results of payments. It does not say whether a provider is up, because nothing measures it.
 
 A signed-in person is not necessarily staff. The portal cannot tell, so the server must refuse everyone else.
+
+## Checkout
+
+- **The server decides the page.** Success, waiting and failure come from the status of the payment. An address that says otherwise is corrected, so opening `/success` proves nothing.
+- **One payment.** Repeating the same request keeps its `Idempotency-Key`. When an answer is lost, the page reads the session before it offers another try. While a payment has no final result there is no way to pay again.
+- **Waiting.** The page asks every 3 seconds, then every 10 and 30. It keeps the last known state when the connection drops.
+- **Methods.** Only those of the session appear. A card shows that it is not available: there are no card fields, and the hand-over to an acquirer waits for OD-P3 ([ADR-008](../decisions/ADR/ADR-008.md)).
+- **Small.** It uses no portal library, and its pages are not lazy. A customer who loses the connection after paying must still be able to see the result.
+- **Return link.** The merchant chooses it, so only an `https` address becomes a link.
 
 ## Rules worth knowing
 

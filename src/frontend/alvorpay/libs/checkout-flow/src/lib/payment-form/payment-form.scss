@@ -1,0 +1,14 @@
+.heading {
+  margin-bottom: var(--ap-space-4);
+  font-size: var(--ap-text-xl);
+}
+
+.form {
+  display: grid;
+  gap: var(--ap-space-5);
+}
+
+.note {
+  color: var(--ap-text-muted);
+  font-size: var(--ap-text-sm);
+}

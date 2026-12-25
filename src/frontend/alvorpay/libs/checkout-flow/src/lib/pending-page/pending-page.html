@@ -1,0 +1,12 @@
+<chk-outcome icon="waiting" tone="info" [heading]="heading()">
+  <p>{{ text().confirm(method()) }}</p>
+  <div class="progress" aria-hidden="true"></div>
+  <p class="note">{{ text().automatic }}</p>
+  <div class="messages" aria-live="polite">
+    @if (slow()) {
+    <ds-alert tone="warning" [heading]="text().slow">{{ text().slowDescription }}</ds-alert>
+    } @if (disconnected()) {
+    <ds-alert tone="neutral" icon="offline">{{ text().disconnected }}</ds-alert>
+    }
+  </div>
+</chk-outcome>

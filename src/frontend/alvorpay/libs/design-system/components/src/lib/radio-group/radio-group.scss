@@ -35,3 +35,23 @@
   color: var(--ap-text-muted);
   font-size: var(--ap-text-sm);
 }
+
+.boxed {
+  gap: var(--ap-space-2);
+
+  .choice {
+    gap: var(--ap-space-3);
+    padding: var(--ap-space-3) var(--ap-space-4);
+    border: 1px solid var(--ap-control-border);
+    border-radius: var(--ap-radius-md);
+
+    &:hover {
+      background: var(--ap-surface-hover);
+    }
+
+    &:has(:checked) {
+      background: var(--ap-primary-soft);
+      border-color: var(--ap-primary);
+    }
+  }
+}

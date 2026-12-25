@@ -1,12 +1,5 @@
 import { Routes } from '@angular/router';
-import { defineTranslations } from '@alvorpay/shared/services';
-import { PlannedPage } from '@alvorpay/shared/ui';
+import { CHECKOUT_ROUTES } from '@alvorpay/checkout-flow';
+import { AddressPage } from './address-page/address-page';
 
-/** The pages arrive in a later phase. See docs/frontend/frontend-architecture.md. */
-export const appRoutes: Routes = [
-  {
-    path: '**',
-    component: PlannedPage,
-    data: { text: defineTranslations({ pt: { title: 'Pagamento' }, en: { title: 'Checkout' } }) },
-  },
-];
+export const appRoutes: Routes = [...CHECKOUT_ROUTES, { path: '**', component: AddressPage }];

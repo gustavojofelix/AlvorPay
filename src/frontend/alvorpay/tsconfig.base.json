@@ -38,6 +38,8 @@
       "@alvorpay/administration/demo": ["./libs/administration/src/demo.ts"],
       "@alvorpay/operations": ["./libs/operations/src/index.ts"],
       "@alvorpay/merchant-management": ["./libs/merchant-management/src/index.ts"],
+      "@alvorpay/checkout-flow": ["./libs/checkout-flow/src/index.ts"],
+      "@alvorpay/checkout-flow/demo": ["./libs/checkout-flow/src/demo.ts"],
       "@alvorpay/documentation": ["./libs/documentation/src/index.ts"],
       "@alvorpay/developer-tools/demo": ["./libs/developer-tools/src/demo.ts"],
       "@alvorpay/webhooks/demo": ["./libs/webhooks/src/demo.ts"],

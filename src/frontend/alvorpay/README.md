@@ -15,6 +15,8 @@ The developer portal starts with `npm run start:developer`, at <http://localhost
 
 The admin portal starts with `npm run start:admin`, at <http://localhost:4202>.
 
+The checkout starts with `npm run start:checkout`, at <http://localhost:4203/checkout/demo>. The last digits of the phone number choose the result: `001` too little money, `003` lost answer, `005` no result, `007` expired, and any others success. Other sessions open one state directly: `demo-single`, `demo-none`, `demo-closed`, `demo-pending`, `demo-paid`, `demo-failed` and `demo-expired`.
+
 | Command                   | Does                                               |
 | ------------------------- | -------------------------------------------------- |
 | `npm run build`           | Builds the four applications for production        |

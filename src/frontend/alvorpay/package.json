@@ -44,7 +44,7 @@
     "@nx/playwright": "24.2.1",
     "@playwright/test": "~1.66.1",
     "@schematics/angular": "~22.3.2",
-    "@swc-node/register": "1.11.1",
+    "@swc-node/register": "1.12.1",
     "@swc/core": "1.15.8",
     "@swc/helpers": "0.5.18",
     "@types/node": "^24.0.0",

@@ -1,0 +1,16 @@
+<aside class="brand">
+  <ds-logo [onBrand]="true" />
+  <p class="statement">{{ statement() }}</p>
+  <svg class="horizon" viewBox="0 0 400 200" aria-hidden="true">
+    <path class="sun" d="M110 120a90 90 0 0 1 180 0Z" />
+    <path class="line" d="M0 140h400M60 160h280M130 180h140" />
+  </svg>
+  <p class="company">{{ company() }}</p>
+</aside>
+<main class="main">
+  <div class="preferences"><ng-content select="[dsPreferences]" /></div>
+  <div class="form">
+    <ds-logo class="compact-logo" />
+    <ng-content />
+  </div>
+</main>

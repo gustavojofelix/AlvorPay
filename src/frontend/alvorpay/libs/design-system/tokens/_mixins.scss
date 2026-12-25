@@ -1,0 +1,60 @@
+@mixin focus-ring($offset: 2px) {
+  outline: 2px solid var(--ap-focus);
+  outline-offset: $offset;
+}
+
+@mixin visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/// The box shared by text inputs, selects and date pickers.
+@mixin control {
+  width: 100%;
+  min-height: var(--ap-control-height);
+  padding: 0 var(--ap-space-3);
+  color: var(--ap-text);
+  font: inherit;
+  background: var(--ap-surface);
+  border: 1px solid var(--ap-control-border);
+  border-radius: var(--ap-radius-sm);
+  transition: border-color var(--ap-transition-fast);
+
+  &::placeholder {
+    color: var(--ap-text-muted);
+    opacity: 1;
+  }
+
+  &:hover:not(:disabled) {
+    border-color: var(--ap-text-muted);
+  }
+
+  &:focus-visible {
+    @include focus-ring(0);
+  }
+
+  &[aria-invalid='true'] {
+    border-color: var(--ap-danger-text);
+  }
+
+  &:disabled {
+    color: var(--ap-text-muted);
+    background: var(--ap-surface-sunken);
+    cursor: not-allowed;
+  }
+}
+
+/// A panel that floats above the page.
+@mixin floating {
+  background: var(--ap-surface-raised);
+  border: 1px solid var(--ap-border);
+  border-radius: var(--ap-radius-md);
+  box-shadow: var(--ap-shadow-overlay);
+}

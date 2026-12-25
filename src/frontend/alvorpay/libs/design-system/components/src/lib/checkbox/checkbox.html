@@ -1,0 +1,12 @@
+<label class="choice">
+  <input
+    #control
+    class="box"
+    type="checkbox"
+    [checked]="value()"
+    [disabled]="disabled()"
+    (change)="change(control.checked)"
+    (blur)="onTouched()"
+  />
+  <span><ng-content /></span>
+</label>

@@ -1,0 +1,10 @@
+<button
+  class="menu"
+  dsIconButton
+  type="button"
+  icon="menu"
+  [label]="menuLabel()"
+  (click)="menuOpened.emit()"
+></button>
+<div class="start"><ng-content /></div>
+<div class="tools"><ng-content select="[dsTools]" /></div>

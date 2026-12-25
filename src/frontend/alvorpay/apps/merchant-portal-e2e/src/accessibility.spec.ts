@@ -1,0 +1,32 @@
+import { AxeBuilder } from '@axe-core/playwright';
+import { Page, expect, test } from '@playwright/test';
+import { signIn } from './sign-in';
+
+const RULES = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
+
+async function expectNoViolations(page: Page): Promise<void> {
+  const { violations } = await new AxeBuilder({ page }).withTags(RULES).analyze();
+  expect(
+    violations.map(({ id, nodes }) => `${id}: ${nodes.map((node) => node.html).join(' | ')}`),
+  ).toEqual([]);
+}
+
+for (const theme of ['light', 'dark'] as const) {
+  test.describe(`${theme} theme`, () => {
+    test.use({ colorScheme: theme });
+
+    for (const path of ['/login', '/register', '/design-system']) {
+      test(`${path} has no violations`, async ({ page }) => {
+        await page.goto(path);
+        await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+        await expectNoViolations(page);
+      });
+    }
+
+    test('the dashboard has no violations', async ({ page }) => {
+      await signIn(page);
+      await expect(page.getByRole('slider')).toBeVisible();
+      await expectNoViolations(page);
+    });
+  });
+}

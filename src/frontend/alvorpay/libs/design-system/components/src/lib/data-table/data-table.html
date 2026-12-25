@@ -1,0 +1,34 @@
+<!-- The roles repeat what the elements mean, because some browsers drop it when CSS changes their display. -->
+<table class="table" role="table" [attr.aria-busy]="loading()">
+  <caption class="ap-visually-hidden">
+    {{ caption() }}
+  </caption>
+  <thead class="head" role="rowgroup">
+    <tr role="row">
+      @for (column of columns(); track column.key) {
+      <th role="columnheader" scope="col" [class.numeric]="column.numeric">{{ column.heading }}</th>
+      }
+    </tr>
+  </thead>
+  <tbody role="rowgroup">
+    @if (loading()) { @for (placeholder of placeholders; track placeholder) {
+    <tr class="row" role="row">
+      @for (column of columns(); track column.key) {
+      <td role="cell"><ds-skeleton /></td>
+      }
+    </tr>
+    } } @else { @for (row of rows(); track row.id) {
+    <tr class="row" role="row">
+      @for (column of columns(); track column.key) {
+      <td role="cell" [class.numeric]="column.numeric">
+        <span class="label" aria-hidden="true">{{ column.heading }}</span>
+        <ng-container
+          [ngTemplateOutlet]="templates().get(column.key) ?? null"
+          [ngTemplateOutletContext]="{ $implicit: row }"
+        />
+      </td>
+      }
+    </tr>
+    } }
+  </tbody>
+</table>

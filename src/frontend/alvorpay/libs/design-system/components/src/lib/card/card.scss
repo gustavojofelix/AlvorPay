@@ -1,0 +1,31 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.card {
+  height: 100%;
+  padding: var(--ap-space-5);
+  background: var(--ap-surface);
+  border: 1px solid var(--ap-border);
+  border-radius: var(--ap-radius-lg);
+  box-shadow: var(--ap-shadow-card);
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--ap-space-4);
+  margin-bottom: var(--ap-space-4);
+}
+
+.heading {
+  font-size: var(--ap-text-lg);
+}
+
+.description {
+  margin-top: var(--ap-space-1);
+  color: var(--ap-text-muted);
+  font-size: var(--ap-text-sm);
+}

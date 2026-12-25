@@ -1,0 +1,52 @@
+<div
+  #frame
+  class="frame"
+  role="slider"
+  tabindex="0"
+  aria-valuemin="0"
+  [attr.aria-label]="text().volume + '. ' + text().chartHelp"
+  [attr.aria-valuemax]="points().length - 1"
+  [attr.aria-valuenow]="activeIndex() ?? points().length - 1"
+  [attr.aria-valuetext]="description()"
+  (pointermove)="follow($event)"
+  (pointerdown)="follow($event)"
+  (pointerleave)="activeIndex.set(null)"
+  (blur)="activeIndex.set(null)"
+  (focus)="showLatest()"
+  (keydown)="handleKey($event)"
+>
+  <svg class="chart" aria-hidden="true" [attr.width]="width()" [attr.height]="height">
+    @for (line of lines(); track $index) {
+    <line
+      class="grid"
+      [attr.x1]="margin.left"
+      [attr.x2]="right()"
+      [attr.y1]="line.y"
+      [attr.y2]="line.y"
+    />
+    <text class="label amount" [attr.x]="margin.left - 10" [attr.y]="line.y">{{ line.label }}</text>
+    } @for (day of days(); track day.day) {
+    <text class="label day" [attr.x]="day.x" [attr.y]="height - 6">{{ format.day(day.day) }}</text>
+    }
+    <path class="area" [attr.d]="area()" />
+    <path class="line" [attr.d]="line()" />
+    @if (active(); as point) {
+    <line
+      class="cursor"
+      [attr.x1]="point.x"
+      [attr.x2]="point.x"
+      [attr.y1]="margin.top"
+      [attr.y2]="baseline"
+    />
+    } @if (marker(); as point) {
+    <circle class="point" r="5" [attr.cx]="point.x" [attr.cy]="point.y" />
+    }
+  </svg>
+  @if (active(); as point) {
+  <div class="tooltip" [class.left]="point.x > width() / 2" [style.left.px]="point.x">
+    <strong>{{ format.money(point.collected) }}</strong>
+    <span class="detail">{{ text().paidCount(format.number(point.succeeded)) }}</span>
+    <span class="detail">{{ format.day(point.day, 'long') }}</span>
+  </div>
+  }
+</div>

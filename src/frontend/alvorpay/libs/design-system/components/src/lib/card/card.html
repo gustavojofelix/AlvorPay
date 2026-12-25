@@ -1,0 +1,14 @@
+<section class="card" [attr.aria-labelledby]="heading() ? headingId : null">
+  @if (heading(); as text) {
+  <header class="header">
+    <div>
+      <h2 class="heading" [id]="headingId">{{ text }}</h2>
+      @if (description(); as more) {
+      <p class="description">{{ more }}</p>
+      }
+    </div>
+    <ng-content select="[dsCardActions]" />
+  </header>
+  }
+  <ng-content />
+</section>

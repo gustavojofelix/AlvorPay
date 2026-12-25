@@ -1,0 +1,32 @@
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ap-space-3);
+}
+
+.stack {
+  display: grid;
+  gap: var(--ap-space-3);
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: var(--ap-space-5);
+}
+
+.colours {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+  gap: var(--ap-space-3);
+  font-size: var(--ap-text-sm);
+}
+
+.swatch {
+  display: block;
+  height: 3rem;
+  margin-bottom: var(--ap-space-1);
+  border: 1px solid var(--ap-border);
+  border-radius: var(--ap-radius-sm);
+}

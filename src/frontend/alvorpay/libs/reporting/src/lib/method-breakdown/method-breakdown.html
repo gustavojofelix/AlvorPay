@@ -1,0 +1,12 @@
+<ul class="list">
+  @for (bar of bars(); track bar.method) {
+  <li>
+    <div class="labels">
+      <span>{{ names[bar.method] }}</span>
+      <span class="count">{{ text().paidCount(format.number(bar.succeeded)) }}</span>
+      <span class="amount">{{ format.money(bar.collected) }}</span>
+    </div>
+    <div class="track"><span class="bar" [style.width.%]="bar.width"></span></div>
+  </li>
+  }
+</ul>

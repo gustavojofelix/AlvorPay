@@ -1,0 +1,16 @@
+/// The layout of a form on the sign-in pages.
+@mixin styles {
+  :host {
+    display: block;
+  }
+
+  .form {
+    display: grid;
+    gap: var(--ap-space-3);
+  }
+
+  .aside {
+    color: var(--ap-text-secondary);
+    text-align: center;
+  }
+}

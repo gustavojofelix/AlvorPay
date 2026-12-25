@@ -1,0 +1,34 @@
+<ds-card [heading]="text().volume">
+  <div dsCardActions class="views" role="group" [attr.aria-label]="text().view">
+    @for (choice of views; track choice) {
+    <button
+      class="view"
+      type="button"
+      [attr.aria-pressed]="view() === choice"
+      (click)="view.set(choice)"
+    >
+      {{ text()[choice] }}
+    </button>
+    }
+  </div>
+  @if (summary(); as data) {
+  <p class="figure">{{ format.money(data.collected) }}</p>
+  <p class="comparison">{{ comparison() }}</p>
+  @if (view() === 'chart') {
+  <rp-volume-chart [daily]="data.daily" />
+  } @else {
+  <div class="scroll" role="region" tabindex="0" [attr.aria-label]="text().volume">
+    <ds-data-table [caption]="text().volume" [columns]="columns()" [rows]="rows()">
+      <ng-template dsCell="day" [dsCellOf]="rows()" let-row>{{ format.day(row.day) }}</ng-template>
+      <ng-template dsCell="paid" [dsCellOf]="rows()" let-row
+        >{{ format.number(row.succeeded) }}</ng-template
+      >
+      <ng-template dsCell="amount" [dsCellOf]="rows()" let-row
+        >{{ format.money(row.collected) }}</ng-template
+      >
+    </ds-data-table>
+  </div>
+  } } @else {
+  <ds-skeleton class="placeholder" />
+  }
+</ds-card>

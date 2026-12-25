@@ -1,0 +1,14 @@
+.stack {
+  display: grid;
+  gap: var(--ap-space-5);
+}
+
+.heading {
+  font-size: var(--ap-text-2xl);
+  letter-spacing: -0.02em;
+}
+
+.description {
+  margin-top: var(--ap-space-2);
+  color: var(--ap-text-secondary);
+}

@@ -1,0 +1,10 @@
+.muted {
+  color: var(--ap-text-muted);
+}
+
+.merchant {
+  overflow: hidden;
+  font-weight: var(--ap-weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

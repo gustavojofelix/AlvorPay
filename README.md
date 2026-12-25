@@ -30,8 +30,8 @@ AlvorPay connects merchants to licensed payment partners. It must not hold or se
 | Folder | Contents |
 |---|---|
 | [src](src/README.md) | Backend: hosts, building blocks and modules |
+| [src/frontend/alvorpay](src/frontend/alvorpay/README.md) | Angular and Nx workspace |
 | [tests](tests/README.md) | Tests that span modules |
-| [frontend](frontend/README.md) | Angular and Nx workspace |
 | [deploy](deploy/README.md) | Container and environment definitions |
 | [docs](docs/README.md) | Product, architecture, API, operations and decisions |
 

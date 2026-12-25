@@ -1,0 +1,12 @@
+@if (breadcrumbs().length > 0) {
+<ds-breadcrumbs [items]="breadcrumbs()" />
+}
+<div class="row">
+  <div>
+    <h1 class="heading">{{ heading() }}</h1>
+    @if (description(); as text) {
+    <p class="description">{{ text }}</p>
+    }
+  </div>
+  <div class="actions"><ng-content /></div>
+</div>

@@ -1,0 +1,27 @@
+<ds-menu [label]="text().language + ': ' + languageNames[i18n.language()] + ', ' + i18n.language()">
+  <span dsMenuTrigger class="language">{{ i18n.language() }}</span>
+  @for (language of languages; track language) {
+  <button
+    dsMenuItem
+    type="button"
+    [checked]="language === i18n.language()"
+    (click)="i18n.choose(language)"
+  >
+    {{ languageNames[language] }}
+  </button>
+  }
+</ds-menu>
+<ds-menu [label]="text().theme">
+  <ds-icon dsMenuTrigger [name]="themeIcon()" />
+  @for (choice of themes; track choice) {
+  <button
+    dsMenuItem
+    type="button"
+    [icon]="themeIcons[choice]"
+    [checked]="choice === theme.preference()"
+    (click)="theme.choose(choice)"
+  >
+    {{ text().themes[choice] }}
+  </button>
+  }
+</ds-menu>

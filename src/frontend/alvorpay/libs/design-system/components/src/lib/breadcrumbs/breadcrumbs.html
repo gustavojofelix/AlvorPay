@@ -1,0 +1,15 @@
+<nav [attr.aria-label]="text().breadcrumbs">
+  <ol class="list">
+    @for (item of items(); track item.label; let last = $last) {
+    <li class="item">
+      @if (item.link; as link) {
+      <a class="link" [routerLink]="link">{{ item.label }}</a>
+      } @else {
+      <span [attr.aria-current]="last ? 'page' : null">{{ item.label }}</span>
+      } @if (!last) {
+      <ds-icon name="chevronRight" size="sm" />
+      }
+    </li>
+    }
+  </ol>
+</nav>

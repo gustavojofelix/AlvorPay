@@ -1,0 +1,85 @@
+import { Component } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Router, provideRouter } from '@angular/router';
+import { of, throwError } from 'rxjs';
+import { AuthenticationGateway, Session, SessionStore } from '@alvorpay/authentication';
+import { Toaster } from '@alvorpay/design-system/components';
+import { ApiError } from '@alvorpay/shared/models';
+import { APP_CONFIG } from '@alvorpay/shared/services';
+import { PortalShell } from './portal-shell';
+
+@Component({ template: '' })
+class Page {}
+
+const SESSION: Session = {
+  user: { id: 'u', name: 'Ana Macuácua', email: 'ana@exemplo.co.mz' },
+  merchants: [
+    { id: 'a', name: 'Loja A', status: 'ACTIVE' },
+    { id: 'b', name: 'Loja B', status: 'ACTIVE' },
+  ],
+};
+
+describe('PortalShell', () => {
+  const gateway = { signIn: () => of(SESSION), signOut: vi.fn() };
+  let fixture: ComponentFixture<PortalShell>;
+  let shell: HTMLElement;
+
+  beforeEach(async () => {
+    localStorage.clear();
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([
+          { path: 'dashboard', component: Page },
+          { path: 'login', component: Page },
+        ]),
+        { provide: AuthenticationGateway, useValue: gateway },
+        {
+          provide: APP_CONFIG,
+          useValue: { environment: 'testing', apiBaseUrl: '/api/v1', demonstration: true },
+        },
+      ],
+    });
+    await TestBed.inject(SessionStore).signIn({ email: '', password: '' });
+    fixture = TestBed.createComponent(PortalShell);
+    fixture.componentRef.setInput('sections', [
+      { items: [{ label: 'Painel', icon: 'dashboard', link: '/dashboard' }] },
+    ]);
+    shell = fixture.nativeElement;
+    await TestBed.inject(Router).navigateByUrl('/dashboard');
+    await fixture.whenStable();
+  });
+
+  const button = (text: string) =>
+    Array.from(shell.querySelectorAll('button')).find((candidate) =>
+      `${candidate.getAttribute('aria-label')} ${candidate.textContent}`.includes(text),
+    ) as HTMLButtonElement;
+
+  it('marks the current page in the menu', () => {
+    expect(shell.querySelector('nav a[aria-current=page]')?.textContent).toContain('Painel');
+  });
+
+  it('always says when data is invented', () => {
+    expect(shell.textContent).toContain('os dados são fictícios');
+  });
+
+  it('changes merchant', async () => {
+    button('Loja B').click();
+    await fixture.whenStable();
+    expect(TestBed.inject(SessionStore).merchant()?.id).toBe('b');
+  });
+
+  it('returns to the sign-in page after signing out', async () => {
+    gateway.signOut.mockReturnValue(of(undefined));
+    button('Terminar sessão').click();
+    await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/login'));
+  });
+
+  it('says so when signing out fails', async () => {
+    gateway.signOut.mockReturnValue(throwError(() => new ApiError('offline')));
+    button('Terminar sessão').click();
+    await vi.waitFor(() =>
+      expect(TestBed.inject(Toaster).toasts()[0]?.message).toContain('Continua com a sessão'),
+    );
+    expect(TestBed.inject(Router).url).toBe('/dashboard');
+  });
+});

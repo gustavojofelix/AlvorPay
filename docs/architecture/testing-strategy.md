@@ -10,8 +10,8 @@ Tests concentrate on the places where a defect loses money, charges twice or exp
 | Database | Mappings, constraints, concurrency and scoping | Testcontainers with PostgreSQL |
 | API | HTTP contract, authentication, errors and idempotency | ASP.NET Core test host; Testcontainers when data is involved |
 | Provider contract | Every adapter honours the shared contract | Recorded or simulated official responses |
-| Frontend | Components, state and forms | Nx workspace default |
-| End to end | Critical journeys with the mock provider | Chosen in Phase 8 |
+| Frontend | Components, state and forms | Vitest, through the Angular test builder |
+| End to end | Critical journeys and accessibility, with demo data until portals have a backend | Playwright and axe |
 
 Use real PostgreSQL for database behaviour. An in-memory substitute does not reproduce its constraints, locking or concurrency.
 

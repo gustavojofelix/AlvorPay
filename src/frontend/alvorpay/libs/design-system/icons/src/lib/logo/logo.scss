@@ -1,0 +1,32 @@
+:host {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ap-space-2);
+  color: var(--ap-text);
+}
+
+:host(.on-brand) {
+  color: var(--ap-brand-text);
+}
+
+.mark {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.sun {
+  fill: var(--ap-secondary);
+}
+
+.line {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2.25;
+  stroke-linecap: round;
+}
+
+.name {
+  font-size: 1.1875rem;
+  font-weight: var(--ap-weight-semibold);
+  letter-spacing: -0.02em;
+}

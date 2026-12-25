@@ -1,0 +1,19 @@
+:host {
+  display: block;
+  min-height: 1em;
+}
+
+.bar {
+  display: block;
+  height: 100%;
+  min-height: inherit;
+  background: var(--ap-surface-sunken);
+  border-radius: var(--ap-radius-sm);
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.5;
+  }
+}

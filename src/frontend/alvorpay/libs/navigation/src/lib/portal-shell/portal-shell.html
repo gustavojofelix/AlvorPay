@@ -1,0 +1,60 @@
+<ds-app-shell [skipLabel]="text().skip" [closeLabel]="text().closeMenu" [(drawerOpen)]="drawerOpen">
+  <ds-sidebar
+    dsShellSidebar
+    [label]="text().navigation"
+    [sections]="sections()"
+    (navigated)="drawerOpen.set(false)"
+  />
+  <ng-container ngProjectAs="[dsShellTopBar]">
+    <sh-demonstration-notice />
+    <ds-top-bar [menuLabel]="text().openMenu" (menuOpened)="drawerOpen.set(true)">
+      @if (session.merchant(); as merchant) { @if (session.merchants().length > 1) {
+      <ds-menu align="start" [label]="text().merchant(merchant.name)">
+        <ng-container ngProjectAs="[dsMenuTrigger]">
+          <ds-icon class="muted" name="account" />
+          <span class="merchant">{{ merchant.name }}</span>
+          <ds-icon class="muted" name="chevronDown" size="sm" />
+        </ng-container>
+        @for (choice of session.merchants(); track choice.id) {
+        <button
+          dsMenuItem
+          type="button"
+          [checked]="choice.id === merchant.id"
+          (click)="chooseMerchant(choice)"
+        >
+          {{ choice.name }}
+        </button>
+        }
+      </ds-menu>
+      } @else {
+      <span class="merchant">{{ merchant.name }}</span>
+      } }
+      <ng-container ngProjectAs="[dsTools]">
+        <sh-preferences-menu />
+        <button
+          dsIconButton
+          type="button"
+          icon="notifications"
+          [label]="text().notifications"
+          (click)="notificationsOpen.set(true)"
+        ></button>
+        @if (session.user(); as user) {
+        <ds-menu [label]="text().account(user.name, initials(user.name))">
+          <ds-avatar dsMenuTrigger [name]="user.name" />
+          <button dsMenuItem type="button" icon="signOut" (click)="signOut()">
+            {{ text().signOut }}
+          </button>
+        </ds-menu>
+        }
+      </ng-container>
+    </ds-top-bar>
+  </ng-container>
+  <router-outlet />
+</ds-app-shell>
+<ds-dialog [heading]="text().notifications" [(open)]="notificationsOpen">
+  <ds-empty-state
+    icon="notifications"
+    [heading]="text().noNotifications"
+    [description]="text().notificationsPlanned"
+  />
+</ds-dialog>

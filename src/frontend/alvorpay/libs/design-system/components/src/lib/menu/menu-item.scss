@@ -1,0 +1,33 @@
+:host {
+  display: flex;
+  align-items: center;
+  gap: var(--ap-space-3);
+  width: 100%;
+  min-height: var(--ap-control-height);
+  padding: var(--ap-space-2) var(--ap-space-3);
+  color: var(--ap-text);
+  font-size: var(--ap-text-md);
+  text-align: start;
+  text-decoration: none;
+  background: transparent;
+  border: 0;
+  border-radius: var(--ap-radius-sm);
+  cursor: pointer;
+}
+
+:host(:hover),
+:host(:focus-visible) {
+  background: var(--ap-surface-hover);
+}
+
+:host(:focus-visible) {
+  outline-offset: -2px;
+}
+
+.label {
+  flex: 1;
+}
+
+.check {
+  color: var(--ap-primary);
+}

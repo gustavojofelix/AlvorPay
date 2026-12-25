@@ -1,0 +1,10 @@
+.notice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ap-space-2);
+  padding: var(--ap-space-1) var(--ap-space-4);
+  color: var(--ap-warning-text);
+  font-size: var(--ap-text-sm);
+  background: var(--ap-warning-surface);
+}

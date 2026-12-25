@@ -1,0 +1,37 @@
+:host {
+  display: block;
+  flex: 1 1 8rem; // In a row of cards, one left alone on the last line fills it.
+  min-width: 0;
+  padding: var(--ap-space-4) var(--ap-space-5);
+  background: var(--ap-surface);
+  border: 1px solid var(--ap-border);
+  border-radius: var(--ap-radius-lg);
+  box-shadow: var(--ap-shadow-card);
+}
+
+.label {
+  color: var(--ap-text-secondary);
+  font-size: var(--ap-text-sm);
+}
+
+.value {
+  margin-top: var(--ap-space-1);
+  font-size: var(--ap-text-2xl);
+  font-weight: var(--ap-weight-semibold);
+  line-height: var(--ap-leading-tight);
+  letter-spacing: -0.015em;
+}
+
+.placeholder {
+  width: 60%;
+}
+
+.note {
+  margin-top: var(--ap-space-1);
+  color: var(--ap-text-muted);
+  font-size: var(--ap-text-sm);
+
+  &:empty {
+    display: none;
+  }
+}

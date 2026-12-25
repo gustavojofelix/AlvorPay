@@ -1,0 +1,70 @@
+@use 'tokens';
+
+:host {
+  display: block;
+  min-height: 100dvh;
+
+  @include tokens.from-desktop {
+    padding-left: var(--ap-sidebar-width);
+  }
+}
+
+.skip {
+  position: fixed;
+  top: var(--ap-space-2);
+  left: var(--ap-space-2);
+  z-index: var(--ap-layer-toast);
+  padding: var(--ap-space-2) var(--ap-space-4);
+  background: var(--ap-surface-raised);
+  border-radius: var(--ap-radius-sm);
+
+  &:not(:focus) {
+    @include tokens.visually-hidden;
+  }
+}
+
+.sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: var(--ap-layer-drawer);
+  width: min(var(--ap-sidebar-width), 85vw);
+  outline: none;
+  // Hidden from the keyboard and screen readers too, not only moved away.
+  visibility: hidden;
+  transform: translateX(-100%);
+  transition:
+    transform var(--ap-transition-base),
+    visibility var(--ap-transition-base);
+
+  &.open {
+    visibility: visible;
+    transform: none;
+  }
+
+  @include tokens.from-desktop {
+    visibility: visible;
+    transform: none;
+  }
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--ap-layer-drawer);
+  background: var(--ap-backdrop);
+  border: 0;
+
+  @include tokens.from-desktop {
+    display: none;
+  }
+}
+
+.top {
+  position: sticky;
+  top: 0;
+  z-index: var(--ap-layer-sticky);
+}
+
+main {
+  outline: none;
+}

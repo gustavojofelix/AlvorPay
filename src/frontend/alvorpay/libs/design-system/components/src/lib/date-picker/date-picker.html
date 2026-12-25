@@ -1,0 +1,14 @@
+<input
+  #control
+  class="control"
+  type="date"
+  [id]="field?.controlId ?? ''"
+  [value]="value()"
+  [disabled]="disabled()"
+  [attr.min]="min()"
+  [attr.max]="max()"
+  [attr.aria-invalid]="field?.invalid() || null"
+  [attr.aria-describedby]="field?.describedBy()"
+  (change)="change(control.value)"
+  (blur)="onTouched()"
+/>

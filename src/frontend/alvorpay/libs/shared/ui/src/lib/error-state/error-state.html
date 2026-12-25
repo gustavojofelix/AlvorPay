@@ -1,0 +1,11 @@
+<ds-empty-state
+  [icon]="icon()"
+  [heading]="text().heading"
+  [description]="text().kinds[details().kind]"
+>
+  @if (canRetry()) {
+  <button dsButton type="button" (click)="retried.emit()">{{ text().retry }}</button>
+  } @if (details().traceId; as id) {
+  <p class="trace">{{ text().traceId(id) }}</p>
+  }
+</ds-empty-state>

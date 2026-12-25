@@ -1,0 +1,18 @@
+{
+  "name": "payments",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/payments/src",
+  "prefix": "pay",
+  "projectType": "library",
+  "tags": ["type:domain", "scope:payments"],
+  "targets": {
+    "test": {
+      "executor": "@angular/build:unit-test",
+      "options": {
+        "buildTarget": "merchant-portal:build:development",
+        "tsConfig": "libs/payments/tsconfig.spec.json",
+        "watch": false
+      }
+    }
+  }
+}

@@ -1,0 +1,15 @@
+@use 'tokens';
+
+:host {
+  display: block;
+  min-width: 13rem;
+}
+
+.dates {
+  display: grid;
+  gap: var(--ap-space-3);
+
+  @include tokens.from-tablet {
+    grid-template-columns: 1fr 1fr;
+  }
+}

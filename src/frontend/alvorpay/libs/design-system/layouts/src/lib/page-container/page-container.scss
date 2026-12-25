@@ -1,0 +1,15 @@
+@use 'tokens';
+
+:host {
+  display: grid;
+  // Lets wide content scroll inside itself instead of widening the page.
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ap-space-6);
+  max-width: var(--ap-content-width);
+  margin: 0 auto;
+  padding: var(--ap-space-5) var(--ap-space-4) var(--ap-space-12);
+
+  @include tokens.from-tablet {
+    padding: var(--ap-space-8) var(--ap-space-8) var(--ap-space-16);
+  }
+}

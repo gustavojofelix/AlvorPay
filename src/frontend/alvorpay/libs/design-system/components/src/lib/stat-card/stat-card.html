@@ -1,0 +1,9 @@
+<dl class="stat">
+  <dt class="label">{{ label() }}</dt>
+  <dd class="value">
+    @if (value(); as text) { {{ text }} } @else {
+    <ds-skeleton class="placeholder" />
+    }
+  </dd>
+  <dd class="note"><ng-content /></dd>
+</dl>

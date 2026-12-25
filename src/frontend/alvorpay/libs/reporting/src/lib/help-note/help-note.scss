@@ -1,0 +1,12 @@
+.note {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ap-space-1);
+  min-height: 1.5rem;
+  padding: 0;
+  color: var(--ap-text-muted);
+  background: none;
+  border: 0;
+  border-radius: var(--ap-radius-sm);
+  cursor: help;
+}

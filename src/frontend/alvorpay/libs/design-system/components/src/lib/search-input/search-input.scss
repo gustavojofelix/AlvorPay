@@ -1,0 +1,31 @@
+@use 'tokens';
+
+:host {
+  position: relative;
+  display: block;
+}
+
+.symbol {
+  position: absolute;
+  top: calc(var(--ap-control-height) / 2);
+  left: var(--ap-space-3);
+  color: var(--ap-text-muted);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.control {
+  @include tokens.control;
+
+  padding: 0 calc(var(--ap-control-height) + var(--ap-space-1)) 0 var(--ap-space-10);
+
+  &::-webkit-search-cancel-button {
+    display: none;
+  }
+}
+
+.clear {
+  position: absolute;
+  top: 0;
+  right: 0;
+}

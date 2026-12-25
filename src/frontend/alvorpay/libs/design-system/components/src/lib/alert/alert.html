@@ -1,0 +1,7 @@
+<ds-icon class="icon" [name]="shownIcon()" />
+<div class="content">
+  @if (heading(); as text) {
+  <p class="heading">{{ text }}</p>
+  }
+  <ng-content />
+</div>

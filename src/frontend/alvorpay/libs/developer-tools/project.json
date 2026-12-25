@@ -1,0 +1,9 @@
+{
+  "name": "developer-tools",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/developer-tools/src",
+  "prefix": "dt",
+  "projectType": "library",
+  "tags": ["type:feature", "scope:developer-tools"],
+  "targets": {}
+}

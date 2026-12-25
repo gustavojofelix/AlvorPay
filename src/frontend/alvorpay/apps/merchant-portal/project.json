@@ -1,0 +1,103 @@
+{
+  "name": "merchant-portal",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "prefix": "mp",
+  "sourceRoot": "apps/merchant-portal/src",
+  "tags": ["type:app", "scope:merchant-portal"],
+  "targets": {
+    "build": {
+      "executor": "@angular/build:application",
+      "outputs": ["{options.outputPath}"],
+      "defaultConfiguration": "production",
+      "options": {
+        "outputPath": "dist/apps/merchant-portal",
+        "browser": "apps/merchant-portal/src/main.ts",
+        "tsConfig": "apps/merchant-portal/tsconfig.app.json",
+        "inlineStyleLanguage": "scss",
+        "assets": [
+          {
+            "glob": "**/*",
+            "input": "libs/design-system/tokens/public"
+          }
+        ],
+        "styles": [
+          "node_modules/@fontsource-variable/hanken-grotesk/wght.css",
+          "apps/merchant-portal/src/styles.scss"
+        ],
+        "stylePreprocessorOptions": {
+          "includePaths": ["libs/design-system"]
+        }
+      },
+      "configurations": {
+        "production": {
+          "budgets": [
+            {
+              "type": "initial",
+              "maximumWarning": "500kb",
+              "maximumError": "1mb"
+            },
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "4kb",
+              "maximumError": "8kb"
+            }
+          ],
+          "outputHashing": "all"
+        },
+        "development": {
+          "optimization": false,
+          "extractLicenses": false,
+          "sourceMap": true,
+          "fileReplacements": [
+            {
+              "replace": "apps/merchant-portal/src/environments/environment.ts",
+              "with": "apps/merchant-portal/src/environments/environment.development.ts"
+            }
+          ]
+        },
+        "testing": {
+          "optimization": false,
+          "extractLicenses": false,
+          "sourceMap": true,
+          "fileReplacements": [
+            {
+              "replace": "apps/merchant-portal/src/environments/environment.ts",
+              "with": "apps/merchant-portal/src/environments/environment.testing.ts"
+            }
+          ]
+        }
+      }
+    },
+    "serve": {
+      "continuous": true,
+      "readyWhen": {
+        "signal": true
+      },
+      "executor": "@angular/build:dev-server",
+      "defaultConfiguration": "development",
+      "options": {
+        "port": 4200
+      },
+      "configurations": {
+        "production": {
+          "buildTarget": "merchant-portal:build:production"
+        },
+        "development": {
+          "buildTarget": "merchant-portal:build:development"
+        },
+        "testing": {
+          "buildTarget": "merchant-portal:build:testing"
+        }
+      }
+    },
+    "test": {
+      "executor": "@angular/build:unit-test",
+      "options": {
+        "watch": false,
+        "buildTarget": "merchant-portal:build:development"
+      }
+    }
+  },
+  "implicitDependencies": ["design-system-tokens", "design-system-typography"]
+}

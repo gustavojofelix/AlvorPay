@@ -1,0 +1,26 @@
+<ds-logo class="logo" [onBrand]="true" />
+<nav class="nav" [attr.aria-label]="label()">
+  @for (section of sections(); track $index) {
+  <div>
+    @if (section.heading; as text) {
+    <p class="heading">{{ text }}</p>
+    }
+    <ul>
+      @for (item of section.items; track item.link) {
+      <li>
+        <a
+          class="link"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          [routerLink]="item.link"
+          (click)="navigated.emit()"
+        >
+          <ds-icon [name]="item.icon" />{{ item.label }}
+        </a>
+      </li>
+      }
+    </ul>
+  </div>
+  }
+</nav>
+<div class="footer"><ng-content /></div>

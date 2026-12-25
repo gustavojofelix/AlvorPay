@@ -1,0 +1,22 @@
+:host {
+  display: grid;
+  justify-items: center;
+  gap: var(--ap-space-2);
+  padding: var(--ap-space-10) var(--ap-space-4);
+  text-align: center;
+}
+
+.icon {
+  margin-bottom: var(--ap-space-1);
+  color: var(--ap-text-muted);
+}
+
+.heading {
+  font-weight: var(--ap-weight-semibold);
+}
+
+.description {
+  max-width: 28rem;
+  margin-bottom: var(--ap-space-2);
+  color: var(--ap-text-secondary);
+}

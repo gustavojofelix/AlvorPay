@@ -1,0 +1,9 @@
+{
+  "name": "webhooks",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/webhooks/src",
+  "prefix": "wh",
+  "projectType": "library",
+  "tags": ["type:feature", "scope:webhooks"],
+  "targets": {}
+}

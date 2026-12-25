@@ -1,0 +1,84 @@
+<ds-page-container>
+  <ds-page-header [heading]="text().title" [description]="text().description">
+    <rp-range-picker [(range)]="store.range" />
+  </ds-page-header>
+
+  @if (store.summaryError(); as error) {
+  <ds-card><sh-error-state [error]="error" (retried)="store.reloadSummary()" /></ds-card>
+  } @else if (isEmpty()) {
+  <ds-card>
+    <ds-empty-state [heading]="text().empty" [description]="text().emptyDescription" />
+  </ds-card>
+  } @else {
+  <ds-dashboard-layout
+    [class.refreshing]="store.summaryLoading() && store.summary()"
+    [attr.aria-busy]="store.summaryLoading()"
+  >
+    <ng-container ngProjectAs="[dsStats]">
+      <ds-stat-card [label]="text().total" [value]="figures()?.total ?? null" />
+      <ds-stat-card [label]="text().succeeded" [value]="figures()?.succeeded ?? null" />
+      <ds-stat-card [label]="text().failed" [value]="figures()?.failed ?? null" />
+      <ds-stat-card [label]="text().open" [value]="figures()?.open ?? null">
+        <rp-help-note [label]="text().whatIsThis" [text]="text().openHelp" />
+      </ds-stat-card>
+      <ds-stat-card [label]="text().successRate" [value]="figures()?.successRate ?? null">
+        <rp-help-note [label]="text().whatIsThis" [text]="text().successRateHelp" />
+      </ds-stat-card>
+    </ng-container>
+    <rp-volume-card dsMain [summary]="store.summary()" />
+    <ng-container ngProjectAs="[dsAside]">
+      <ds-card [heading]="text().statuses">
+        @if (store.summary(); as summary) {
+        <rp-status-distribution [summary]="summary" />
+        } @else {
+        <ds-skeleton class="placeholder" />
+        }
+      </ds-card>
+      <ds-card [heading]="text().methods" [description]="text().methodsDescription">
+        @if (store.summary(); as summary) {
+        <rp-method-breakdown [methods]="summary.methods" />
+        } @else {
+        <ds-skeleton class="placeholder" />
+        }
+      </ds-card>
+    </ng-container>
+  </ds-dashboard-layout>
+  }
+
+  <ds-card [heading]="text().recent" [description]="text().recentDescription">
+    <a dsButton small dsCardActions routerLink="/transactions">{{ text().seeAll }}</a>
+    @if (store.recentError(); as error) {
+    <sh-error-state [error]="error" (retried)="store.reloadRecent()" />
+    } @else if (!store.recentLoading() && store.recent().length === 0) {
+    <ds-empty-state [heading]="text().noneYet" />
+    } @else {
+    <ds-data-table
+      [caption]="text().recent"
+      [columns]="columns()"
+      [rows]="store.recent()"
+      [loading]="store.recentLoading()"
+    >
+      <ng-template dsCell="reference" [dsCellOf]="store.recent()" let-payment>
+        <span class="reference">{{ payment.merchantReference }}</span>
+      </ng-template>
+      <ng-template dsCell="method" [dsCellOf]="store.recent()" let-payment
+        ><span class="method">{{ methodNames[payment.method] }}</span></ng-template
+      >
+      <ng-template dsCell="customer" [dsCellOf]="store.recent()" let-payment>
+        <span class="secondary">{{ payment.customerPhoneNumber }}</span>
+      </ng-template>
+      <ng-template dsCell="status" [dsCellOf]="store.recent()" let-payment>
+        <pay-status-badge [status]="payment.status" />
+      </ng-template>
+      <ng-template dsCell="date" [dsCellOf]="store.recent()" let-payment>
+        <time class="secondary" [attr.datetime]="payment.createdAt">
+          {{ format.dateTime(payment.createdAt) }}
+        </time>
+      </ng-template>
+      <ng-template dsCell="amount" [dsCellOf]="store.recent()" let-payment>
+        <strong class="amount">{{ format.money(payment.amount) }}</strong>
+      </ng-template>
+    </ds-data-table>
+    }
+  </ds-card>
+</ds-page-container>

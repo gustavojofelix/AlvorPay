@@ -1,0 +1,19 @@
+<nav class="bar" [attr.aria-label]="text().pagination">
+  <span class="summary">{{ summary() }}</span>
+  <button
+    dsIconButton
+    type="button"
+    icon="chevronLeft"
+    [label]="text().previousPage"
+    [disabled]="!hasPrevious()"
+    (click)="previous.emit()"
+  ></button>
+  <button
+    dsIconButton
+    type="button"
+    icon="chevronRight"
+    [label]="text().nextPage"
+    [disabled]="!hasNext()"
+    (click)="next.emit()"
+  ></button>
+</nav>

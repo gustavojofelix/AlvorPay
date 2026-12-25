@@ -1,0 +1,39 @@
+<auth-page
+  [heading]="text().register.title"
+  [description]="text().register.description"
+  [error]="submission.error()"
+>
+  @if (submission.done()) {
+  <ds-alert tone="success" [heading]="text().register.doneTitle"
+    >{{ text().register.done }}</ds-alert
+  >
+  } @else {
+  <form class="form" novalidate [formGroup]="form" (ngSubmit)="register()">
+    <ds-field [label]="text().fields.name" [error]="submission.fieldError(form.controls.name)">
+      <ds-input autocomplete="name" formControlName="name" />
+    </ds-field>
+    <ds-field
+      [label]="text().fields.businessName"
+      [error]="submission.fieldError(form.controls.businessName)"
+    >
+      <ds-input autocomplete="organization" formControlName="businessName" />
+    </ds-field>
+    <ds-field [label]="text().fields.email" [error]="submission.fieldError(form.controls.email)">
+      <ds-input type="email" autocomplete="username" formControlName="email" />
+    </ds-field>
+    <ds-field
+      [label]="text().fields.password"
+      [hint]="text().fields.newPasswordHint(passwordLength)"
+      [error]="submission.fieldError(form.controls.password)"
+    >
+      <ds-password-input autocomplete="new-password" formControlName="password" />
+    </ds-field>
+    <button dsButton block type="submit" variant="primary" [loading]="submission.sending()">
+      {{ text().register.submit }}
+    </button>
+  </form>
+  }
+  <p class="aside">
+    {{ text().register.haveAccount }} <a routerLink="/login">{{ text().login.title }}</a>
+  </p>
+</auth-page>

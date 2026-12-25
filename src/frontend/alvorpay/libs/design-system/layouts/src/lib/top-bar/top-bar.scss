@@ -1,0 +1,31 @@
+@use 'tokens';
+
+:host {
+  display: flex;
+  align-items: center;
+  gap: var(--ap-space-2);
+  height: var(--ap-topbar-height);
+  padding: 0 var(--ap-space-3);
+  background: var(--ap-surface);
+  border-bottom: 1px solid var(--ap-border);
+
+  @include tokens.from-desktop {
+    padding: 0 var(--ap-space-8);
+  }
+}
+
+.menu {
+  @include tokens.from-desktop {
+    display: none;
+  }
+}
+
+.start {
+  flex: 1;
+  min-width: 0;
+}
+
+.tools {
+  display: flex;
+  align-items: center;
+}

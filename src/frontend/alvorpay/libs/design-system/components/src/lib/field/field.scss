@@ -1,0 +1,25 @@
+:host {
+  display: grid;
+  align-content: start;
+  gap: var(--ap-space-1);
+}
+
+.label {
+  font-size: var(--ap-text-sm);
+  font-weight: var(--ap-weight-medium);
+}
+
+.message {
+  font-size: var(--ap-text-sm);
+}
+
+.hint {
+  color: var(--ap-text-muted);
+}
+
+.error {
+  display: flex;
+  align-items: center;
+  gap: var(--ap-space-1);
+  color: var(--ap-danger-text);
+}

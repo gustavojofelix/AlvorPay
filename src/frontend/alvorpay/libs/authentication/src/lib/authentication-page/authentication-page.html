@@ -1,0 +1,15 @@
+<ds-authentication-layout [statement]="text().statement" [company]="text().company">
+  <sh-preferences-menu dsPreferences />
+  <div class="stack">
+    <header>
+      <h1 class="heading">{{ heading() }}</h1>
+      <p class="description">{{ description() }}</p>
+    </header>
+    @if (demonstration) {
+    <ds-alert tone="warning" icon="demonstration">{{ text().demonstration }}</ds-alert>
+    } @if (error(); as message) {
+    <ds-alert tone="danger">{{ message }}</ds-alert>
+    }
+    <ng-content />
+  </div>
+</ds-authentication-layout>

@@ -1,0 +1,64 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow-y: auto;
+  color: var(--ap-brand-text-secondary);
+  background: var(--ap-brand-surface);
+  scrollbar-color: var(--ap-brand-border) transparent;
+}
+
+.logo {
+  flex: none;
+  height: var(--ap-topbar-height);
+  padding: 0 var(--ap-space-5);
+}
+
+.nav {
+  display: grid;
+  gap: var(--ap-space-5);
+  padding: var(--ap-space-3);
+}
+
+.heading {
+  padding: 0 var(--ap-space-3) var(--ap-space-1);
+  color: var(--ap-brand-text-muted);
+  font-size: var(--ap-text-sm);
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  gap: var(--ap-space-3);
+  min-height: 2.375rem;
+  padding: 0 var(--ap-space-3);
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--ap-radius-sm);
+
+  &:hover {
+    color: var(--ap-brand-text);
+    background: var(--ap-brand-surface-hover);
+  }
+
+  &:focus-visible {
+    outline-color: var(--ap-brand-accent);
+    outline-offset: -2px;
+  }
+
+  &.active {
+    color: var(--ap-brand-text);
+    font-weight: var(--ap-weight-medium);
+    background: var(--ap-brand-surface-hover);
+  }
+
+  &.active ds-icon {
+    color: var(--ap-brand-accent);
+  }
+}
+
+.footer {
+  margin-top: auto;
+  padding: var(--ap-space-4) var(--ap-space-5);
+  font-size: var(--ap-text-sm);
+}

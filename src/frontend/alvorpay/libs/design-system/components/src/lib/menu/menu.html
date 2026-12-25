@@ -1,0 +1,25 @@
+<button
+  #trigger
+  class="trigger"
+  type="button"
+  aria-haspopup="menu"
+  [attr.aria-label]="label()"
+  [attr.aria-expanded]="open()"
+  [attr.aria-controls]="open() ? listId : null"
+  (click)="toggle()"
+>
+  <ng-content select="[dsMenuTrigger]" />
+</button>
+<!-- Items stay in the page while hidden, because content children exist either way. -->
+<!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- a click bubbles up from an item, which has its own keyboard support -->
+<div
+  class="list"
+  role="menu"
+  [class.start]="align() === 'start'"
+  [hidden]="!open()"
+  [id]="listId"
+  [attr.aria-label]="label()"
+  (click)="close()"
+>
+  <ng-content />
+</div>

@@ -1,0 +1,18 @@
+{
+  "name": "design-system-layouts",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/design-system/layouts/src",
+  "prefix": "ds",
+  "projectType": "library",
+  "tags": ["type:design", "scope:design-system"],
+  "targets": {
+    "test": {
+      "executor": "@angular/build:unit-test",
+      "options": {
+        "buildTarget": "merchant-portal:build:development",
+        "tsConfig": "libs/design-system/layouts/tsconfig.spec.json",
+        "watch": false
+      }
+    }
+  }
+}

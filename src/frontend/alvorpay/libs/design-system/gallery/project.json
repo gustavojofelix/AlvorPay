@@ -1,0 +1,9 @@
+{
+  "name": "design-system-gallery",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/design-system/gallery/src",
+  "prefix": "dg",
+  "projectType": "library",
+  "tags": ["type:feature", "scope:design-system"],
+  "targets": {}
+}

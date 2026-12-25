@@ -1,0 +1,20 @@
+<ds-select
+  #control
+  [label]="text().label"
+  [options]="options()"
+  [value]="selected()"
+  (valueChange)="choose($event, control)"
+/>
+<ds-dialog [heading]="text().dialog" [(open)]="dialogOpen">
+  <div class="dates">
+    <ds-field [label]="text().from">
+      <ds-date-picker [max]="today" [(value)]="from" />
+    </ds-field>
+    <ds-field [label]="text().to" [error]="showError() ? error() : null">
+      <ds-date-picker [max]="today" [(value)]="to" />
+    </ds-field>
+  </div>
+  <button dsButton dsDialogActions type="button" variant="primary" (click)="apply()">
+    {{ text().apply }}
+  </button>
+</ds-dialog>

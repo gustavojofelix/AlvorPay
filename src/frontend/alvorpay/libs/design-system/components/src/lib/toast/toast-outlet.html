@@ -1,0 +1,15 @@
+<section class="stack" aria-live="polite" [attr.aria-label]="text().notifications">
+  @for (toast of toaster.toasts(); track toast.id) {
+  <div class="toast">
+    <ds-alert class="message" [tone]="toast.tone">{{ toast.message }}</ds-alert>
+    <button
+      class="dismiss"
+      dsIconButton
+      type="button"
+      icon="close"
+      [label]="text().close"
+      (click)="toaster.dismiss(toast.id)"
+    ></button>
+  </div>
+  }
+</section>

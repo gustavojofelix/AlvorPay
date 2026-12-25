@@ -1,0 +1,26 @@
+@use 'tokens';
+
+:host {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ap-space-4);
+}
+
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ap-space-4);
+}
+
+.charts,
+.aside {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ap-space-4);
+}
+
+.charts {
+  @include tokens.from-desktop {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 3fr);
+  }
+}

@@ -1,0 +1,21 @@
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  color: var(--ap-text-muted);
+  font-size: var(--ap-text-sm);
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--ap-space-1);
+  margin-right: var(--ap-space-1);
+}
+
+.link {
+  color: inherit;
+
+  &:not(:hover) {
+    text-decoration: none;
+  }
+}

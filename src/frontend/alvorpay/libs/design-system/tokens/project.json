@@ -1,0 +1,8 @@
+{
+  "name": "design-system-tokens",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/design-system/tokens",
+  "projectType": "library",
+  "tags": ["type:design", "scope:design-system"],
+  "targets": {}
+}

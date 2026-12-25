@@ -1,0 +1,8 @@
+{
+  "name": "design-system-typography",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/design-system/typography",
+  "projectType": "library",
+  "tags": ["type:design", "scope:design-system"],
+  "targets": {}
+}

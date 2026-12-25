@@ -1,0 +1,17 @@
+<a class="skip" href="#main" (click)="skipToMain($event)">{{ skipLabel() }}</a>
+@if (drawerOpen()) {
+<button
+  class="backdrop"
+  type="button"
+  [attr.aria-label]="closeLabel()"
+  (click)="drawerOpen.set(false)"
+></button>
+}
+<div #drawer class="sidebar" tabindex="-1" [class.open]="drawerOpen()">
+  <ng-content select="[dsShellSidebar]" />
+</div>
+<!-- Nothing behind an open drawer can be reached. -->
+<div class="page" [inert]="drawerOpen()">
+  <header class="top"><ng-content select="[dsShellTopBar]" /></header>
+  <main #main id="main" tabindex="-1"><ng-content /></main>
+</div>

@@ -8,16 +8,16 @@ AlvorPay/
     Modules/
       Identity/  Merchants/  Payments/  Providers/
       Webhooks/  Reconciliation/  Audit/
+    frontend/alvorpay/  Nx workspace
   tests/                Tests that span modules
-  frontend/             Nx workspace
   deploy/               Containers and environment configuration
   docs/
     product/  architecture/  api/  database/
-    integrations/  operations/  reports/
+    integrations/  operations/  reports/  frontend/
     decisions/ADR/
 ```
 
-Each code area has a README that states what belongs there. Module projects are created only when they have content. The Nx workspace is generated in Phase 8.
+Each code area has a README that states what belongs there. Module projects are created only when they have content. [Frontend architecture](../frontend/frontend-architecture.md) describes the Nx workspace.
 
 ## Backend project names
 

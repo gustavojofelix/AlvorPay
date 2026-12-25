@@ -1,0 +1,10 @@
+:host {
+  display: inline-flex;
+  color: var(--ap-text-secondary);
+}
+
+.language {
+  font-size: var(--ap-text-sm);
+  font-weight: var(--ap-weight-semibold);
+  text-transform: uppercase;
+}

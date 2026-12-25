@@ -31,6 +31,35 @@ jobs:
       # Integration tests start PostgreSQL and RabbitMQ through Testcontainers.
       - run: dotnet test --solution AlvorPay.slnx --configuration Release --no-build
 
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: src/frontend/alvorpay
+    env:
+      NX_DAEMON: 'false'
+      NX_NO_CLOUD: 'true'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: src/frontend/alvorpay/package-lock.json
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      # A production page must never show invented figures.
+      - run: '! grep -rqE "demo-merchant|DEMO-" dist/apps'
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
+
   secrets:
     name: Secret scan
     runs-on: ubuntu-latest

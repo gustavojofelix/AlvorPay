@@ -1,0 +1,14 @@
+<dialog #dialog class="dialog" [attr.aria-labelledby]="headingId" (close)="open.set(false)">
+  <header class="header">
+    <h2 class="heading" [id]="headingId">{{ heading() }}</h2>
+    <button
+      dsIconButton
+      type="button"
+      icon="close"
+      [label]="text().close"
+      (click)="open.set(false)"
+    ></button>
+  </header>
+  <div class="body"><ng-content /></div>
+  <footer class="actions"><ng-content select="[dsDialogActions]" /></footer>
+</dialog>

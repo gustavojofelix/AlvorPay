@@ -1,0 +1,24 @@
+:host {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--ap-control-height);
+  height: var(--ap-control-height);
+  padding: 0;
+  color: var(--ap-text-secondary);
+  background: transparent;
+  border: 0;
+  border-radius: var(--ap-radius-sm);
+  cursor: pointer;
+  transition: background-color var(--ap-transition-fast);
+}
+
+:host(:hover) {
+  color: var(--ap-text);
+  background: var(--ap-surface-hover);
+}
+
+:host(:disabled) {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

@@ -1,0 +1,14 @@
+<input
+  #control
+  class="control"
+  [type]="type()"
+  [id]="field?.controlId ?? ''"
+  [value]="value()"
+  [disabled]="disabled()"
+  [placeholder]="placeholder()"
+  [attr.autocomplete]="autocomplete()"
+  [attr.aria-invalid]="field?.invalid() || null"
+  [attr.aria-describedby]="field?.describedBy()"
+  (input)="change(control.value)"
+  (blur)="onTouched()"
+/>

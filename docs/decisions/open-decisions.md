@@ -36,7 +36,7 @@ Background: [provider capabilities](../integrations/provider-capabilities.md).
 | ID | Question | Recommendation | Owner | Needed by |
 |---|---|---|---|---|
 | OD-T8 | Where is the platform hosted, and which secrets manager is used? | Choose after OD-R4. Must allow M-Pesa callback ports from 11000 to 19000 | Engineering, Security | Phase 5 for callbacks; blocks Phase 10 |
-| OD-T9 | How do portal users sign in? | Use an established identity product with multi-factor authentication | Engineering, Security | Phase 8 |
+| OD-T9 | How do portal users sign in? | Use an established identity product with multi-factor authentication. [ADR-015](ADR/ADR-015.md) proposes how the browser holds the session | Engineering, Security | Phase 8 |
 
 ## Closed
 

@@ -1,0 +1,27 @@
+<div class="list" role="tablist" [attr.aria-label]="label()">
+  @for (tab of tabs(); track tab.value; let index = $index) {
+  <button
+    #tab
+    class="tab"
+    type="button"
+    role="tab"
+    [id]="id + '-tab-' + index"
+    [attr.aria-selected]="index === selectedIndex()"
+    [attr.aria-controls]="id + '-panel'"
+    [tabindex]="index === selectedIndex() ? 0 : -1"
+    (click)="selected.set(tab.value)"
+    (keydown)="handleKey($event)"
+  >
+    {{ tab.label }}
+  </button>
+  }
+</div>
+<div
+  class="panel"
+  role="tabpanel"
+  tabindex="0"
+  [id]="id + '-panel'"
+  [attr.aria-labelledby]="id + '-tab-' + selectedIndex()"
+>
+  <ng-content />
+</div>

@@ -1,0 +1,118 @@
+// "Alvor" is the first light of the day: deep petrol for the night, amber for the dawn.
+// Petrol carries actions and trust. Amber is an accent for the brand only, never a status.
+// Text pairs meet WCAG AA. Chart colours are checked for colour-blind readers.
+
+@mixin light {
+  color-scheme: light;
+
+  --ap-primary: #0b5a6b;
+  --ap-primary-hover: #084757;
+  --ap-on-primary: #ffffff;
+  --ap-primary-soft: #e2eff2;
+  --ap-secondary: #e58a2b;
+  --ap-focus: #00829c;
+
+  --ap-background: #f4f7f8;
+  --ap-surface: #ffffff;
+  --ap-surface-raised: #ffffff;
+  --ap-surface-sunken: #edf2f4;
+  --ap-surface-hover: #f1f5f6;
+
+  --ap-text: #10242c;
+  --ap-text-secondary: #41545e;
+  --ap-text-muted: #5a6b75;
+  --ap-link: #0b5a6b;
+
+  --ap-border: #dbe3e7;
+  --ap-control-border: #7d8e98;
+
+  --ap-success-text: #146c43;
+  --ap-success-surface: #e4f4ec;
+  --ap-success-mark: #1f8a58;
+  --ap-warning-text: #8a5300;
+  --ap-warning-surface: #fdf1dc;
+  --ap-warning-mark: #c98309;
+  --ap-danger-text: #b3261e;
+  --ap-danger-surface: #fdeceb;
+  --ap-danger-mark: #cf3b32;
+  --ap-info-text: #1d5fa8;
+  --ap-info-surface: #e7f0fb;
+  --ap-info-mark: #3b7dc9;
+  --ap-neutral-text: #46565f;
+  --ap-neutral-surface: #e9eef0;
+  --ap-neutral-mark: #8a9aa3;
+  --ap-danger-solid: #b3261e;
+  --ap-danger-solid-hover: #93201a;
+  --ap-on-danger: #ffffff;
+
+  --ap-chart-1: #00829c;
+  --ap-chart-track: #e2eff2;
+  --ap-chart-grid: #e4eaed;
+
+  --ap-backdrop: rgb(10 30 38 / 45%);
+  --ap-shadow-card: 0 1px 2px rgb(16 36 44 / 5%);
+  --ap-shadow-overlay: 0 8px 28px rgb(16 36 44 / 14%), 0 1px 3px rgb(16 36 44 / 8%);
+}
+
+@mixin dark {
+  color-scheme: dark;
+
+  --ap-primary: #4fb9ca;
+  --ap-primary-hover: #74cad8;
+  --ap-on-primary: #06222a;
+  --ap-primary-soft: #16343d;
+  --ap-secondary: #f0a04b;
+  --ap-focus: #74cad8;
+
+  --ap-background: #0b151a;
+  --ap-surface: #111d24;
+  --ap-surface-raised: #18272f;
+  --ap-surface-sunken: #0d181e;
+  --ap-surface-hover: #18272f;
+
+  --ap-text: #e8eff2;
+  --ap-text-secondary: #b4c4cc;
+  --ap-text-muted: #9fb1ba;
+  --ap-link: #74cad8;
+
+  --ap-border: #24353e;
+  --ap-control-border: #667c88;
+
+  --ap-success-text: #6fd3a0;
+  --ap-success-surface: #12332a;
+  --ap-success-mark: #3fae7a;
+  --ap-warning-text: #f0b95b;
+  --ap-warning-surface: #3a2a10;
+  --ap-warning-mark: #d99a2b;
+  --ap-danger-text: #ff9d94;
+  --ap-danger-surface: #43201f;
+  --ap-danger-mark: #e0625a;
+  --ap-info-text: #8fc0f5;
+  --ap-info-surface: #15304b;
+  --ap-info-mark: #5a97dc;
+  --ap-neutral-text: #b4c4cc;
+  --ap-neutral-surface: #22323b;
+  --ap-neutral-mark: #6f8490;
+  --ap-danger-solid: #ff9d94;
+  --ap-danger-solid-hover: #ffb5ae;
+  --ap-on-danger: #3a0f0c;
+
+  --ap-chart-1: #1f9bab;
+  --ap-chart-track: #1a3038;
+  --ap-chart-grid: #1f2f37;
+
+  --ap-backdrop: rgb(2 8 11 / 65%);
+  --ap-shadow-card: none;
+  --ap-shadow-overlay: 0 12px 32px rgb(0 0 0 / 45%);
+}
+
+// The brand panel and sidebar stay dark in both themes.
+@mixin brand {
+  --ap-brand-surface: #0a2a33;
+  --ap-brand-surface-hover: #123b46;
+  --ap-brand-border: #1b4551;
+  --ap-brand-text: #f2f8f9;
+  --ap-brand-text-secondary: #b9d0d6;
+  --ap-brand-text-muted: #86a5ae;
+  --ap-brand-accent: #f0a04b;
+}

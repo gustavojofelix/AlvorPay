@@ -15,7 +15,9 @@ Mark an item done only when it meets the Definition of Done in [CLAUDE.md](../CL
 | 2. Merchants and access | Built except onboarding |
 | 3. Payment core | Done, with the mock provider |
 | 4. Merchant webhooks | Done |
-| 5 to 10 | Not started |
+| 5 to 7 | Not started |
+| 8. Portal | Frontend started with demo data; no backend yet |
+| 9 and 10 | Not started |
 
 ## Phase 0: Initialisation
 
@@ -105,10 +107,12 @@ Needs: provider statement access.
 
 ## Phase 8: Portal
 
-Needs: OD-T9.
+Needs: OD-T9. Frontend work started early with invented data. [Backend dependencies](frontend/backend-dependencies.md) lists what each part waits for.
 
-- [ ] Nx workspace, design tokens, themes and translations
-- [ ] Sign-in and route guards
+- [x] Nx workspace, design tokens, themes and translations
+- [ ] ADR-014 (frontend workspace) and ADR-015 (portal sessions) approved by the project owner
+- [ ] Sign-in and route guards. The pages and guards exist with a demo adapter; real sign-in waits for OD-T9
+- [ ] Merchant dashboard. The page exists with demo data; totals need an endpoint
 - [ ] Transactions, payment details and refunds
 - [ ] Applications, credentials and webhooks, including sending a dead delivery again
 - [ ] Correcting a payment that stays unresolved, with a second approver

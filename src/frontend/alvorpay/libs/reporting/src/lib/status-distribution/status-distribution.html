@@ -1,0 +1,14 @@
+<div class="bar" aria-hidden="true">
+  @for (part of parts(); track part.status) {
+  <span class="part" [class]="part.status" [style.flex-grow]="part.count"></span>
+  }
+</div>
+<ul class="list">
+  @for (part of parts(); track part.status) {
+  <li class="item">
+    <pay-status-badge [status]="part.status" />
+    <span class="count">{{ format.number(part.count) }}</span>
+    <span class="share">{{ format.percent(part.share) }}</span>
+  </li>
+  }
+</ul>

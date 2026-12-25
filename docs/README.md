@@ -20,6 +20,10 @@
 - [Webhooks](api/webhooks.md)
 - [Database standards](database/database-standards.md)
 
+## Frontend
+- [Frontend architecture](frontend/frontend-architecture.md)
+- [Backend dependencies](frontend/backend-dependencies.md): what the portals still need from the backend
+
 ## Integrations
 - [Provider contract](integrations/provider-contract.md)
 - [Provider capabilities](integrations/provider-capabilities.md)

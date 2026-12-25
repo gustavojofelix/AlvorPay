@@ -1,0 +1,55 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+ds-card {
+  height: 100%;
+}
+
+.views {
+  display: flex;
+  flex: none;
+  padding: 2px;
+  background: var(--ap-surface-sunken);
+  border-radius: var(--ap-radius-sm);
+}
+
+.view {
+  min-height: 1.75rem;
+  padding: 0 var(--ap-space-3);
+  color: var(--ap-text-secondary);
+  font-size: var(--ap-text-sm);
+  background: transparent;
+  border: 0;
+  border-radius: calc(var(--ap-radius-sm) - 2px);
+  cursor: pointer;
+
+  &[aria-pressed='true'] {
+    color: var(--ap-text);
+    font-weight: var(--ap-weight-medium);
+    background: var(--ap-surface-raised);
+    box-shadow: var(--ap-shadow-card);
+  }
+}
+
+.figure {
+  font-size: var(--ap-text-hero);
+  font-weight: var(--ap-weight-semibold);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.comparison {
+  margin: var(--ap-space-2) 0 var(--ap-space-6);
+  color: var(--ap-text-secondary);
+}
+
+.scroll {
+  max-height: 20rem;
+  overflow-y: auto;
+}
+
+.placeholder {
+  height: 24rem;
+}

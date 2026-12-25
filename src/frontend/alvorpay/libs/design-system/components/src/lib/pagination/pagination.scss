@@ -1,0 +1,10 @@
+.bar {
+  display: flex;
+  align-items: center;
+}
+
+.summary {
+  flex: 1;
+  color: var(--ap-text-muted);
+  font-size: var(--ap-text-sm);
+}

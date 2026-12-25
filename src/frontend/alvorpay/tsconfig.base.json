@@ -1,0 +1,41 @@
+{
+  "compileOnSave": false,
+  "compilerOptions": {
+    "rootDir": ".",
+    "sourceMap": true,
+    "declaration": false,
+    "moduleResolution": "bundler",
+    "experimentalDecorators": true,
+    "importHelpers": true,
+    "target": "es2022",
+    "module": "esnext",
+    "lib": ["es2023", "dom", "dom.iterable"],
+    "skipLibCheck": true,
+    "skipDefaultLibCheck": true,
+    "strict": true,
+    "paths": {
+      "@alvorpay/shared/models": ["./libs/shared/models/src/index.ts"],
+      "@alvorpay/shared/constants": ["./libs/shared/constants/src/index.ts"],
+      "@alvorpay/shared/utilities": ["./libs/shared/utilities/src/index.ts"],
+      "@alvorpay/shared/services": ["./libs/shared/services/src/index.ts"],
+      "@alvorpay/shared/ui": ["./libs/shared/ui/src/index.ts"],
+      "@alvorpay/design-system/icons": ["./libs/design-system/icons/src/index.ts"],
+      "@alvorpay/design-system/components": ["./libs/design-system/components/src/index.ts"],
+      "@alvorpay/design-system/layouts": ["./libs/design-system/layouts/src/index.ts"],
+      "@alvorpay/design-system/gallery": ["./libs/design-system/gallery/src/index.ts"],
+      "@alvorpay/payments": ["./libs/payments/src/index.ts"],
+      "@alvorpay/authentication": ["./libs/authentication/src/index.ts"],
+      "@alvorpay/navigation": ["./libs/navigation/src/index.ts"],
+      "@alvorpay/merchant": ["./libs/merchant/src/index.ts"],
+      "@alvorpay/transactions": ["./libs/transactions/src/index.ts"],
+      "@alvorpay/webhooks": ["./libs/webhooks/src/index.ts"],
+      "@alvorpay/reporting": ["./libs/reporting/src/index.ts"],
+      "@alvorpay/developer-tools": ["./libs/developer-tools/src/index.ts"],
+      "@alvorpay/payments/demo": ["./libs/payments/src/demo.ts"],
+      "@alvorpay/authentication/demo": ["./libs/authentication/src/demo.ts"]
+    },
+    "noUnusedLocals": true,
+    "noUnusedParameters": true
+  },
+  "exclude": ["node_modules", "tmp"]
+}

@@ -1,0 +1,7 @@
+@if (icon(); as name) {
+<ds-icon [name]="name" />
+}
+<span class="label"><ng-content /></span>
+@if (checked()) {
+<ds-icon class="check" name="check" size="sm" />
+}

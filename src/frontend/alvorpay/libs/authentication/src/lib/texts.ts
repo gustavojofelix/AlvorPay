@@ -1,0 +1,111 @@
+import { defineTranslations } from '@alvorpay/shared/services';
+
+export const MINIMUM_PASSWORD_LENGTH = 12;
+
+export const AUTHENTICATION_TEXTS = defineTranslations({
+  pt: {
+    statement: 'Todos os seus pagamentos num só lugar, do pedido à confirmação.',
+    company: 'Alvor Software Development',
+    demonstration:
+      'Use qualquer email e palavra-passe. Nada do que escrever é enviado ou guardado.',
+    backToSignIn: 'Voltar ao início de sessão',
+    fields: {
+      name: 'Nome',
+      businessName: 'Nome da empresa',
+      email: 'Email',
+      password: 'Palavra-passe',
+      newPassword: 'Nova palavra-passe',
+      newPasswordHint: (length: number) => `Pelo menos ${length} caracteres.`,
+    },
+    errors: {
+      required: 'Preencha este campo.',
+      email: 'Escreva um email válido, como nome@empresa.co.mz.',
+      minlength: (length: number) => `Use pelo menos ${length} caracteres.`,
+    },
+    login: {
+      title: 'Iniciar sessão',
+      description: 'Aceda ao portal do comerciante.',
+      submit: 'Iniciar sessão',
+      forgot: 'Esqueceu-se da palavra-passe?',
+      noAccount: 'Ainda não tem conta?',
+      register: 'Criar conta',
+      refused: 'Email ou palavra-passe incorretos.',
+    },
+    register: {
+      title: 'Criar conta',
+      description: 'Os dados da empresa são verificados antes de poder receber pagamentos.',
+      submit: 'Criar conta',
+      haveAccount: 'Já tem conta?',
+      doneTitle: 'Pedido recebido',
+      done: 'Vamos contactá-lo por email com os próximos passos.',
+    },
+    forgot: {
+      title: 'Recuperar palavra-passe',
+      description: 'Indique o seu email para receber uma ligação de recuperação.',
+      submit: 'Enviar ligação',
+      doneTitle: 'Verifique o seu email',
+      done: 'Se existir uma conta com esse email, enviámos uma ligação para criar uma nova palavra-passe.',
+    },
+    reset: {
+      title: 'Criar nova palavra-passe',
+      description: 'Escolha uma palavra-passe que não use noutro serviço.',
+      submit: 'Guardar palavra-passe',
+      doneTitle: 'Palavra-passe alterada',
+      done: 'Já pode iniciar sessão com a nova palavra-passe.',
+      invalidLink: 'Esta ligação não é válida. Peça uma nova.',
+      newLink: 'Pedir nova ligação',
+    },
+  },
+  en: {
+    statement: 'All your payments in one place, from request to confirmation.',
+    company: 'Alvor Software Development',
+    demonstration: 'Use any email and password. Nothing you type is sent or stored.',
+    backToSignIn: 'Back to sign in',
+    fields: {
+      name: 'Name',
+      businessName: 'Business name',
+      email: 'Email',
+      password: 'Password',
+      newPassword: 'New password',
+      newPasswordHint: (length) => `At least ${length} characters.`,
+    },
+    errors: {
+      required: 'Fill in this field.',
+      email: 'Enter a valid email, such as name@company.co.mz.',
+      minlength: (length) => `Use at least ${length} characters.`,
+    },
+    login: {
+      title: 'Sign in',
+      description: 'Open the merchant portal.',
+      submit: 'Sign in',
+      forgot: 'Forgot your password?',
+      noAccount: 'No account yet?',
+      register: 'Create account',
+      refused: 'The email or password is wrong.',
+    },
+    register: {
+      title: 'Create account',
+      description: 'We check the business details before you can collect payments.',
+      submit: 'Create account',
+      haveAccount: 'Already have an account?',
+      doneTitle: 'Request received',
+      done: 'We will email you the next steps.',
+    },
+    forgot: {
+      title: 'Recover password',
+      description: 'Enter your email to receive a recovery link.',
+      submit: 'Send link',
+      doneTitle: 'Check your email',
+      done: 'If an account has that email, we sent a link to create a new password.',
+    },
+    reset: {
+      title: 'Create a new password',
+      description: 'Choose a password that you do not use elsewhere.',
+      submit: 'Save password',
+      doneTitle: 'Password changed',
+      done: 'You can now sign in with the new password.',
+      invalidLink: 'This link is not valid. Ask for a new one.',
+      newLink: 'Ask for a new link',
+    },
+  },
+});

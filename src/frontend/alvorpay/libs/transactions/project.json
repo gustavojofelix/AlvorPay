@@ -1,0 +1,9 @@
+{
+  "name": "transactions",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/transactions/src",
+  "prefix": "tx",
+  "projectType": "library",
+  "tags": ["type:feature", "scope:transactions"],
+  "targets": {}
+}

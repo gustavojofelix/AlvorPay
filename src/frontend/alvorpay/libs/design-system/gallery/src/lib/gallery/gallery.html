@@ -1,0 +1,106 @@
+<main>
+  <ds-page-container>
+    <ds-page-header
+      heading="Design system"
+      description="Todos os componentes, para desenvolvimento."
+      [breadcrumbs]="[{ label: 'Início', link: '/' }, { label: 'Design system' }]"
+    >
+      <sh-preferences-menu />
+    </ds-page-header>
+
+    <ds-card heading="Cores">
+      <ul class="colours">
+        @for (colour of colours; track colour) {
+        <li>
+          <span class="swatch" [style.background]="'var(--ap-' + colour + ')'"></span>{{ colour }}
+        </li>
+        }
+      </ul>
+    </ds-card>
+
+    <ds-card heading="Botões">
+      <div class="row">
+        <button dsButton type="button" variant="primary">Principal</button>
+        <button dsButton type="button">Secundário</button>
+        <button dsButton type="button" variant="ghost">Discreto</button>
+        <button dsButton type="button" variant="danger" (click)="confirming.set(true)">
+          Revogar chave
+        </button>
+        <button dsButton type="button" variant="primary" [loading]="true">A guardar</button>
+        <button dsButton type="button" disabled>Inativo</button>
+        <button dsButton small type="button" (click)="toaster.show('Alterações guardadas.')">
+          Mostrar aviso
+        </button>
+        <button dsIconButton type="button" icon="settings" label="Definições"></button>
+        <button dsButton type="button" dsTooltip="Uma explicação curta.">Com explicação</button>
+        <ds-menu label="Mais ações" align="start">
+          <span dsMenuTrigger>Mais ações</span>
+          <button dsMenuItem type="button" icon="refresh">Atualizar</button>
+          <button dsMenuItem type="button" icon="close">Remover</button>
+        </ds-menu>
+      </div>
+    </ds-card>
+
+    <ds-card heading="Formulários">
+      <div class="fields">
+        <ds-field label="Nome" hint="Como aparece nos recibos."><ds-input value="Loja" /></ds-field>
+        <ds-field label="Email" error="Escreva um email válido."><ds-input value="ana" /></ds-field>
+        <ds-field label="Palavra-passe">
+          <ds-password-input autocomplete="new-password" value="exemplo" />
+        </ds-field>
+        <ds-field label="Aplicação">
+          <ds-select placeholder="Escolha uma" [options]="options" />
+        </ds-field>
+        <ds-field label="Data"><ds-date-picker value="2026-01-15" /></ds-field>
+        <ds-search-input label="Pesquisar por referência" value="FT-1042" />
+        <ds-radio-group legend="Canal" value="b" [options]="options" />
+        <div>
+          <ds-checkbox [value]="true">Li e aceito as condições</ds-checkbox>
+          <ds-toggle [value]="true">Receber avisos</ds-toggle>
+        </div>
+      </div>
+    </ds-card>
+
+    <ds-card heading="Estados e mensagens">
+      <div class="stack">
+        <div class="row">
+          @for (tone of tones; track tone) {
+          <ds-badge [tone]="tone">{{ tone }}</ds-badge>
+          }
+          <ds-avatar name="Ana Macuácua" />
+        </div>
+        @for (tone of tones; track tone) {
+        <ds-alert heading="Título" [tone]="tone">Uma mensagem do tipo {{ tone }}.</ds-alert>
+        }
+        <ds-skeleton />
+        <ds-empty-state heading="Sem resultados" description="Experimente outra referência." />
+      </div>
+    </ds-card>
+
+    <div class="fields">
+      <ds-stat-card label="Pagamentos" value="1 284">Últimos 30 dias</ds-stat-card>
+      <ds-stat-card label="A carregar" [value]="null" />
+    </div>
+
+    <ds-card heading="Tabela">
+      <ds-data-table caption="Exemplo" [columns]="columns" [rows]="rows">
+        <ng-template dsCell="reference" [dsCellOf]="rows" let-row>{{ row.reference }}</ng-template>
+        <ng-template dsCell="amount" [dsCellOf]="rows" let-row>{{ row.amount }}</ng-template>
+      </ds-data-table>
+      <ds-pagination summary="2 pagamentos" [hasPrevious]="false" [hasNext]="true" />
+    </ds-card>
+
+    <ds-card heading="Separadores">
+      <ds-tabs label="Exemplo" [tabs]="options" [(selected)]="tab">Conteúdo de {{ tab() }}</ds-tabs>
+    </ds-card>
+  </ds-page-container>
+</main>
+<ds-confirm-dialog
+  destructive
+  heading="Revogar esta chave?"
+  confirmLabel="Revogar chave"
+  [(open)]="confirming"
+  (confirmed)="confirm()"
+>
+  As aplicações que a usam deixam de funcionar de imediato.
+</ds-confirm-dialog>

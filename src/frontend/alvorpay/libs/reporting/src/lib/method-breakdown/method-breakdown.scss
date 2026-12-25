@@ -1,0 +1,37 @@
+@use 'typography';
+
+.list {
+  display: grid;
+  gap: var(--ap-space-3);
+}
+
+.labels {
+  @include typography.tabular;
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--ap-space-2);
+}
+
+.count {
+  color: var(--ap-text-muted);
+  font-size: var(--ap-text-sm);
+}
+
+.amount {
+  margin-left: auto;
+  font-weight: var(--ap-weight-medium);
+}
+
+.track {
+  height: 0.5rem;
+  margin-top: var(--ap-space-1);
+}
+
+.bar {
+  display: block;
+  height: 100%;
+  background: var(--ap-chart-1);
+  border-radius: 0 var(--ap-radius-sm) var(--ap-radius-sm) 0;
+}

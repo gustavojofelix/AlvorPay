@@ -1,0 +1,9 @@
+@use 'tokens';
+
+:host {
+  display: block;
+}
+
+.control {
+  @include tokens.control;
+}

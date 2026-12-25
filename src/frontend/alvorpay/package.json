@@ -1,0 +1,70 @@
+{
+  "name": "@alvorpay/source",
+  "version": "0.0.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "engines": {
+    "node": "^24.15.0",
+    "npm": ">=11"
+  },
+  "scripts": {
+    "nx": "node tools/nx.mjs",
+    "start": "node tools/nx.mjs serve merchant-portal",
+    "build": "node tools/nx.mjs run-many -t build",
+    "test": "node tools/nx.mjs run-many -t test",
+    "lint": "node tools/nx.mjs run-many -t lint",
+    "e2e": "node tools/nx.mjs e2e merchant-portal-e2e",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "dependencies": {
+    "@angular/common": "~22.3.4",
+    "@angular/compiler": "~22.3.4",
+    "@angular/core": "~22.3.4",
+    "@angular/forms": "~22.3.4",
+    "@angular/platform-browser": "~22.3.4",
+    "@angular/router": "~22.3.4",
+    "@fontsource-variable/hanken-grotesk": "~6.0.0",
+    "lucide": "~1.96.0",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0"
+  },
+  "devDependencies": {
+    "@angular-devkit/core": "~22.3.2",
+    "@angular-devkit/schematics": "~22.3.2",
+    "@angular/build": "~22.3.2",
+    "@angular/cli": "~22.3.2",
+    "@angular/compiler-cli": "~22.3.4",
+    "@axe-core/playwright": "~4.14.1",
+    "@eslint/js": "^10.0.0",
+    "@nx/angular": "24.2.1",
+    "@nx/eslint": "24.2.1",
+    "@nx/eslint-plugin": "24.2.1",
+    "@nx/js": "24.2.1",
+    "@nx/playwright": "24.2.1",
+    "@playwright/test": "~1.66.1",
+    "@schematics/angular": "~22.3.2",
+    "@swc-node/register": "1.11.1",
+    "@swc/core": "1.15.8",
+    "@swc/helpers": "0.5.18",
+    "@types/node": "^24.0.0",
+    "angular-eslint": "^22.9.0",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.0.0",
+    "eslint-plugin-playwright": "^2.0.0",
+    "jsdom": "^27.1.0",
+    "nx": "24.2.1",
+    "prettier": "~3.10.3",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.77.0",
+    "vitest": "^4.0.8"
+  },
+  "allowScripts": {
+    "nx@24.2.1": true,
+    "@swc/core": false,
+    "@parcel/watcher": false,
+    "esbuild": false,
+    "lmdb": false,
+    "msgpackr-extract": false
+  }
+}

@@ -1,0 +1,56 @@
+@use 'typography';
+
+.bar {
+  display: flex;
+  gap: 2px;
+  height: 0.5rem;
+  margin-bottom: var(--ap-space-4);
+  overflow: hidden;
+  border-radius: var(--ap-radius-full);
+}
+
+.part {
+  flex-basis: 0;
+  min-width: 3px;
+  background: var(--ap-neutral-mark);
+
+  &.SUCCEEDED {
+    background: var(--ap-success-mark);
+  }
+
+  &.PROCESSING {
+    background: var(--ap-info-mark);
+  }
+
+  &.PENDING {
+    background: var(--ap-warning-mark);
+  }
+
+  &.FAILED {
+    background: var(--ap-danger-mark);
+  }
+}
+
+.list {
+  @include typography.tabular;
+
+  display: grid;
+  gap: var(--ap-space-2);
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--ap-space-3);
+}
+
+.count {
+  margin-left: auto;
+  font-weight: var(--ap-weight-medium);
+}
+
+.share {
+  width: 3.5rem;
+  color: var(--ap-text-muted);
+  text-align: end;
+}

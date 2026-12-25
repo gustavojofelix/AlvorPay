@@ -1,0 +1,9 @@
+{
+  "name": "shared-constants",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/shared/constants/src",
+  "prefix": "sh",
+  "projectType": "library",
+  "tags": ["type:model", "scope:shared"],
+  "targets": {}
+}

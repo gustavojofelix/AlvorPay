@@ -1,0 +1,23 @@
+@use 'tokens';
+
+:host {
+  position: relative;
+  display: block;
+}
+
+.control {
+  @include tokens.control;
+
+  padding-right: var(--ap-space-8);
+  text-overflow: ellipsis;
+  appearance: none;
+}
+
+.arrow {
+  position: absolute;
+  top: 50%;
+  right: var(--ap-space-3);
+  color: var(--ap-text-muted);
+  transform: translateY(-50%);
+  pointer-events: none;
+}

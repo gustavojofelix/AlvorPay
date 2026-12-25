@@ -1,0 +1,15 @@
+<ds-dialog [heading]="heading()" [(open)]="open">
+  <ng-content />
+  <ng-container ngProjectAs="[dsDialogActions]">
+    <button dsButton type="button" (click)="open.set(false)">{{ text().cancel }}</button>
+    <button
+      dsButton
+      type="button"
+      [variant]="destructive() ? 'danger' : 'primary'"
+      [loading]="busy()"
+      (click)="confirmed.emit()"
+    >
+      {{ confirmLabel() }}
+    </button>
+  </ng-container>
+</ds-dialog>

@@ -1,0 +1,83 @@
+:host {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ap-space-2);
+  min-height: var(--ap-control-height);
+  padding: 0 var(--ap-space-4);
+  color: var(--ap-text);
+  font-size: var(--ap-text-md);
+  font-weight: var(--ap-weight-medium);
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  background: var(--ap-surface);
+  border: 1px solid var(--ap-control-border);
+  border-radius: var(--ap-radius-sm);
+  cursor: pointer;
+  transition:
+    background-color var(--ap-transition-fast),
+    border-color var(--ap-transition-fast);
+}
+
+:host(:hover) {
+  background: var(--ap-surface-hover);
+}
+
+:host(.primary) {
+  color: var(--ap-on-primary);
+  background: var(--ap-primary);
+  border-color: transparent;
+}
+
+:host(.primary:hover) {
+  background: var(--ap-primary-hover);
+}
+
+:host(.danger) {
+  color: var(--ap-on-danger);
+  background: var(--ap-danger-solid);
+  border-color: transparent;
+}
+
+:host(.danger:hover) {
+  background: var(--ap-danger-solid-hover);
+}
+
+:host(.ghost) {
+  background: transparent;
+  border-color: transparent;
+}
+
+:host(.ghost:hover) {
+  background: var(--ap-surface-hover);
+}
+
+:host(.small) {
+  min-height: var(--ap-control-height-sm);
+  padding: 0 var(--ap-space-3);
+  font-size: var(--ap-text-sm);
+}
+
+:host(.block) {
+  width: 100%;
+}
+
+:host(:disabled) {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+:host(.loading) {
+  cursor: progress;
+}
+
+.spinner {
+  animation: spin 900ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}

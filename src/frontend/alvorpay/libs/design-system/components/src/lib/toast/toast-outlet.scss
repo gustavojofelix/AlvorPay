@@ -1,0 +1,25 @@
+.stack {
+  position: fixed;
+  right: var(--ap-space-4);
+  bottom: var(--ap-space-4);
+  z-index: var(--ap-layer-toast);
+  display: grid;
+  gap: var(--ap-space-2);
+  width: min(24rem, calc(100vw - 2 * var(--ap-space-4)));
+}
+
+.toast {
+  position: relative;
+  border-radius: var(--ap-radius-md);
+  box-shadow: var(--ap-shadow-overlay);
+}
+
+.message {
+  padding-right: var(--ap-space-12);
+}
+
+.dismiss {
+  position: absolute;
+  top: var(--ap-space-1);
+  right: var(--ap-space-1);
+}

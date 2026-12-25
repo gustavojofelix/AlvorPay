@@ -1,0 +1,15 @@
+// Custom properties do not work inside media queries, so breakpoints are Sass values.
+$tablet: 48rem;
+$desktop: 68rem;
+
+@mixin from-tablet {
+  @media (min-width: $tablet) {
+    @content;
+  }
+}
+
+@mixin from-desktop {
+  @media (min-width: $desktop) {
+    @content;
+  }
+}

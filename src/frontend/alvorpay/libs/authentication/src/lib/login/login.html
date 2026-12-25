@@ -1,0 +1,26 @@
+<auth-page
+  [heading]="text().login.title"
+  [description]="text().login.description"
+  [error]="error()"
+>
+  <form class="form" novalidate [formGroup]="form" (ngSubmit)="signIn()">
+    <ds-field [label]="text().fields.email" [error]="submission.fieldError(form.controls.email)">
+      <ds-input type="email" autocomplete="username" formControlName="email" />
+    </ds-field>
+    <ds-field
+      [label]="text().fields.password"
+      [error]="submission.fieldError(form.controls.password)"
+    >
+      <ds-password-input autocomplete="current-password" formControlName="password" />
+    </ds-field>
+    <button dsButton block type="submit" variant="primary" [loading]="submission.sending()">
+      {{ text().login.submit }}
+    </button>
+  </form>
+  <p class="aside">
+    <a routerLink="/forgot-password">{{ text().login.forgot }}</a>
+  </p>
+  <p class="aside">
+    {{ text().login.noAccount }} <a routerLink="/register">{{ text().login.register }}</a>
+  </p>
+</auth-page>

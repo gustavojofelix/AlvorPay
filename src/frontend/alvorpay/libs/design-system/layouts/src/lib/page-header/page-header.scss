@@ -1,0 +1,29 @@
+:host {
+  display: grid;
+  gap: var(--ap-space-2);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--ap-space-4);
+}
+
+.heading {
+  font-size: var(--ap-text-2xl);
+  letter-spacing: -0.02em;
+}
+
+.description {
+  margin-top: var(--ap-space-1);
+  color: var(--ap-text-secondary);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--ap-space-2);
+}

@@ -1,0 +1,12 @@
+:host {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  color: var(--ap-primary);
+  font-size: var(--ap-text-xs);
+  font-weight: var(--ap-weight-semibold);
+  background: var(--ap-primary-soft);
+  border-radius: 50%;
+}

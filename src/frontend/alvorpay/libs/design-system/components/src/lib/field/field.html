@@ -1,0 +1,9 @@
+<label class="label" [for]="controlId" [id]="labelId">{{ label() }}</label>
+<ng-content />
+<div class="message" [id]="messageId" aria-live="polite">
+  @if (error(); as message) {
+  <span class="error"><ds-icon name="error" size="sm" />{{ message }}</span>
+  } @else if (hint(); as message) {
+  <span class="hint">{{ message }}</span>
+  }
+</div>

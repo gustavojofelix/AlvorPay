@@ -1,0 +1,18 @@
+{
+  "name": "shared-services",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/shared/services/src",
+  "prefix": "sh",
+  "projectType": "library",
+  "tags": ["type:service", "scope:shared"],
+  "targets": {
+    "test": {
+      "executor": "@angular/build:unit-test",
+      "options": {
+        "buildTarget": "merchant-portal:build:development",
+        "tsConfig": "libs/shared/services/tsconfig.spec.json",
+        "watch": false
+      }
+    }
+  }
+}

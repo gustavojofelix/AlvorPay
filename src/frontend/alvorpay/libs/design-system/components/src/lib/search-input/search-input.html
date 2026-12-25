@@ -1,0 +1,22 @@
+<ds-icon class="symbol" name="search" />
+<input
+  #control
+  class="control"
+  type="search"
+  [value]="value()"
+  [disabled]="disabled()"
+  [placeholder]="label()"
+  [attr.aria-label]="label()"
+  (input)="change(control.value)"
+  (blur)="onTouched()"
+/>
+@if (value()) {
+<button
+  class="clear"
+  dsIconButton
+  type="button"
+  icon="close"
+  [label]="text().clearSearch"
+  (click)="clear()"
+></button>
+}

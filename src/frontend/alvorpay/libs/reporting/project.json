@@ -1,0 +1,18 @@
+{
+  "name": "reporting",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/reporting/src",
+  "prefix": "rp",
+  "projectType": "library",
+  "tags": ["type:feature", "scope:reporting"],
+  "targets": {
+    "test": {
+      "executor": "@angular/build:unit-test",
+      "options": {
+        "buildTarget": "merchant-portal:build:development",
+        "tsConfig": "libs/reporting/tsconfig.spec.json",
+        "watch": false
+      }
+    }
+  }
+}

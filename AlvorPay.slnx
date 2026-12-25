@@ -1,0 +1,19 @@
+<Solution>
+  <Folder Name="/src/" />
+  <Folder Name="/src/BuildingBlocks/">
+    <Project Path="src/BuildingBlocks/AlvorPay.BuildingBlocks.Contracts/AlvorPay.BuildingBlocks.Contracts.csproj" />
+    <Project Path="src/BuildingBlocks/AlvorPay.BuildingBlocks.Domain/AlvorPay.BuildingBlocks.Domain.csproj" />
+    <Project Path="src/BuildingBlocks/AlvorPay.BuildingBlocks.Hosting/AlvorPay.BuildingBlocks.Hosting.csproj" />
+    <Project Path="src/BuildingBlocks/AlvorPay.BuildingBlocks.Infrastructure/AlvorPay.BuildingBlocks.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Hosts/">
+    <Project Path="src/Hosts/AlvorPay.Api/AlvorPay.Api.csproj" />
+    <Project Path="src/Hosts/AlvorPay.Worker/AlvorPay.Worker.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AlvorPay.ArchitectureTests/AlvorPay.ArchitectureTests.csproj" />
+    <Project Path="tests/AlvorPay.BuildingBlocks.Tests/AlvorPay.BuildingBlocks.Tests.csproj" />
+    <Project Path="tests/AlvorPay.HostTests/AlvorPay.HostTests.csproj" />
+    <Project Path="tests/AlvorPay.IntegrationTests/AlvorPay.IntegrationTests.csproj" />
+  </Folder>
+</Solution>

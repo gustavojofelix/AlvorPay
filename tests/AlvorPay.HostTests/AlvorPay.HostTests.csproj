@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Both hosts have a class named Program, so each gets an alias. -->
+    <ProjectReference Include="..\..\src\Hosts\AlvorPay.Api\AlvorPay.Api.csproj" Aliases="api" />
+    <ProjectReference Include="..\..\src\Hosts\AlvorPay.Worker\AlvorPay.Worker.csproj" Aliases="worker" />
+  </ItemGroup>
+</Project>

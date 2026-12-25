@@ -1,0 +1,41 @@
+# Local dependencies only. Ports are reachable from this computer and nowhere else.
+name: alvorpay
+
+services:
+  postgres:
+    image: postgres:18.7-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?Copy .env.example to .env}
+      POSTGRES_USER: ${POSTGRES_USER:?Copy .env.example to .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Copy .env.example to .env}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  rabbitmq:
+    image: rabbitmq:4.4.2-management-alpine
+    # The broker stores data under its host name, so the name must not change between runs.
+    hostname: alvorpay-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RabbitMq__UserName:?Copy .env.example to .env}
+      RABBITMQ_DEFAULT_PASS: ${RabbitMq__Password:?Copy .env.example to .env}
+    ports:
+      - "127.0.0.1:5672:5672"
+      - "127.0.0.1:15672:15672"
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+
+volumes:
+  postgres-data:
+  rabbitmq-data:

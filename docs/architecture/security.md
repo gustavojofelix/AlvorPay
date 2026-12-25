@@ -1,0 +1,51 @@
+# Security architecture
+
+This page describes planned controls. None is implemented yet, and none implies PCI DSS or other certification.
+
+## Main threats
+
+| Threat | Planned control |
+|---|---|
+| A merchant reads another merchant's data | Scoping on every query, plus tests that attempt cross-merchant access |
+| A stolen API secret | Hashed storage, rotation, revocation, rate limits and usage alerts |
+| A forged provider callback | Verification in the adapter; confirmation by status query where authenticity is weak |
+| A replayed request or webhook | Idempotency keys, signed timestamps and unique event IDs |
+| Webhook URL aimed at internal systems | HTTPS only, blocked private address ranges checked at connection time, no redirects |
+| Staff misuse | Least privilege, audit records and a second approver for sensitive actions |
+| Secrets or personal data in logs | Structured logging with redaction, tested automatically |
+| Card data exposure | Hosted checkout, so card details never reach AlvorPay |
+
+## Credentials
+
+Different secrets need different storage:
+
+| Secret | Storage | Reason |
+|---|---|---|
+| Merchant API secrets | Secure hash | AlvorPay only needs to verify them |
+| Webhook signing secrets | Encrypted, key held in the secrets manager | HMAC signing needs the original value, so a hash cannot work |
+| Provider credentials | Secrets manager | Needed in original form and highly sensitive |
+
+API secrets are randomly generated, displayed once and identified by a non-secret prefix. Two may be active at the same time so merchants can rotate without downtime.
+
+## Tenant isolation
+
+The merchant and application come from the authenticated credential, never from the request body. A request for another merchant's resource returns 404, so it does not reveal that the resource exists. [ADR-004](../decisions/ADR/ADR-004.md) covers enforcement in the database.
+
+## Callbacks
+
+Providers calls verification before trusting any content. The raw callback is retained in restricted, redacted form as evidence. If a provider offers no strong way to verify callbacks, a callback only prompts AlvorPay to query the provider for the true status.
+
+## Card payments
+
+Customers enter card details on a page hosted by a compliant acquirer. AlvorPay stores only references and safe display data that the acquirer permits. See [ADR-008](../decisions/ADR/ADR-008.md). The acquirer and a qualified assessor must confirm the resulting PCI DSS scope.
+
+## Personal data
+
+Phone numbers and customer names are collected only when needed, masked in the portal and redacted in logs. Retention periods await legal advice (OD-R4 in [open decisions](../decisions/open-decisions.md)).
+
+## Before production
+
+- Threat model reviewed against the implemented design
+- Dependency, secret and container scanning in CI
+- Independent penetration test with findings resolved
+- Credential rotation and incident response rehearsed

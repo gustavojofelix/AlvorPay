@@ -1,0 +1,63 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+appsettings.*.local.json
+appsettings.Local.json
+secrets.json
+*.pfx
+*.p12
+*.key
+*.pem
+
+# .NET
+[Bb]in/
+[Oo]bj/
+[Aa]rtifacts/
+*.user
+*.suo
+*.binlog
+*.nupkg
+.vs/
+
+# Test output
+[Tt]est[Rr]esults/
+*.trx
+coverage/
+coverage*.xml
+*.coverage
+
+# Node, Angular and Nx
+node_modules/
+dist/
+.angular/
+**/.nx/cache/
+**/.nx/workspace-data/
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+playwright-report/
+test-results/
+
+# IDEs
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+!.vscode/launch.json
+!.vscode/tasks.json
+
+# Claude Code personal settings
+.claude/settings.local.json
+CLAUDE.local.md
+
+# Logs, dumps and temporary files
+logs/
+*.log
+*.dmp
+*.tmp
+
+# Operating systems
+.DS_Store
+Thumbs.db
+Desktop.ini

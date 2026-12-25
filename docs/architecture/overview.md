@@ -23,7 +23,7 @@ The provider links show intent. Actual interaction depends on each provider's co
 3. The worker claims the payment, saves a payment attempt, then asks Providers to submit it. [ADR-011](../decisions/ADR/ADR-011.md) explains why no message is involved.
 4. The adapter calls the provider and returns a normalised result. An unclear outcome is reported as unknown.
 5. A provider response, verified callback or status query supplies evidence of the final outcome.
-6. Payments applies the transition and, from Phase 4, writes an event to the outbox.
+6. Payments applies the transition. When the payment finishes, it also writes an event to the outbox.
 7. Webhooks notifies the merchant. Reconciliation later compares the payment with provider records.
 
 ## Principles that shape the design

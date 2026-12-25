@@ -1,5 +1,6 @@
 using AlvorPay.BuildingBlocks.Contracts.Tenancy;
 using AlvorPay.BuildingBlocks.Domain.Results;
+using AlvorPay.Modules.Audit.Contracts;
 using AlvorPay.Modules.Audit.Infrastructure;
 using AlvorPay.Modules.Merchants.Application;
 using AlvorPay.Modules.Merchants.Application.Applications;
@@ -8,8 +9,10 @@ using AlvorPay.Modules.Merchants.Application.Merchants;
 using AlvorPay.Modules.Merchants.Domain;
 using AlvorPay.Modules.Merchants.Infrastructure;
 using AlvorPay.Modules.Merchants.Infrastructure.Persistence;
+using AlvorPay.Modules.Payments.Application.Reviews;
 using AlvorPay.Modules.Payments.Domain;
 using AlvorPay.Modules.Payments.Infrastructure.Persistence;
+using AlvorPay.Modules.Webhooks.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
@@ -37,7 +40,9 @@ public sealed class AdminCommands(IServiceScopeFactory scopeFactory, IOptions<Ap
           issue-credential <application ID>             Create an API key and show it once
           revoke-credential <application ID> <credential ID>
           list-payment-reviews                          Show payments that need a person to look at them
-        """;
+          close-payment-review <review ID> <resolution>
+
+        """ + WebhookCommands.Usage;
 
     private static readonly Actor Operator = new($"admin-cli:{Environment.UserName}", Environment.MachineName);
 
@@ -72,7 +77,10 @@ public sealed class AdminCommands(IServiceScopeFactory scopeFactory, IOptions<Ap
                 Done(await services.GetRequiredService<RevokeCredentialHandler>().HandleAsync(
                     new RevokeCredential(applicationId, credentialId, Operator), cancellationToken)),
             ["list-payment-reviews"] => await ListReviewsAsync(services, cancellationToken),
-            _ => null,
+            ["close-payment-review", var id, var resolution] when Guid.TryParse(id, out Guid reviewId) =>
+                Done(await services.GetRequiredService<CloseReviewHandler>()
+                    .HandleAsync(new CloseReview(reviewId, resolution, Operator), cancellationToken)),
+            _ => await WebhookCommands.RunAsync(args, services, Operator, cancellationToken),
         };
 
         if (result is null)
@@ -98,6 +106,7 @@ public sealed class AdminCommands(IServiceScopeFactory scopeFactory, IOptions<Ap
     {
         await services.GetRequiredService<MerchantsDbContext>().Database.MigrateAsync(cancellationToken);
         await services.GetRequiredService<PaymentsDbContext>().Database.MigrateAsync(cancellationToken);
+        await services.GetRequiredService<WebhooksDbContext>().Database.MigrateAsync(cancellationToken);
         await services.GetRequiredService<AuditDbContext>().Database.MigrateAsync(cancellationToken);
         return Result.Success("Done");
     }
@@ -114,7 +123,7 @@ public sealed class AdminCommands(IServiceScopeFactory scopeFactory, IOptions<Ap
         return Result.Success(reviews.Count == 0
             ? "No payment needs a review."
             : string.Join(Environment.NewLine, reviews.Select(review =>
-                $"{review.OpenedAt:u}  payment {review.PaymentId}  {review.Reason}: {review.Details}")));
+                $"{review.OpenedAt:u}  review {review.Id}  payment {review.PaymentId}  {review.Reason}: {review.Details}")));
     }
 
     private static async Task<Result<string>> ChangeStatusAsync(
@@ -146,6 +155,6 @@ public sealed class AdminCommands(IServiceScopeFactory scopeFactory, IOptions<Ap
     private static Result<string> Text(Result<Guid> result) =>
         result.IsSuccess ? Result.Success(result.Value.ToString()) : Result.Failure<string>(result.Error);
 
-    private static Result<string> Done(Result result) =>
+    internal static Result<string> Done(Result result) =>
         result.IsSuccess ? Result.Success("Done") : Result.Failure<string>(result.Error);
 }

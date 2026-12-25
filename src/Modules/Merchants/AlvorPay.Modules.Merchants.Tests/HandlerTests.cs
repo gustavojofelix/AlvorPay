@@ -1,4 +1,5 @@
 using AlvorPay.BuildingBlocks.Domain.Results;
+using AlvorPay.Modules.Audit.Contracts;
 using AlvorPay.Modules.Merchants.Application;
 using AlvorPay.Modules.Merchants.Application.Applications;
 using AlvorPay.Modules.Merchants.Application.Credentials;

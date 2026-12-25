@@ -1,8 +1,11 @@
 using AlvorPay.BuildingBlocks.Domain.Monetary;
 using AlvorPay.BuildingBlocks.Domain.Results;
+using AlvorPay.Modules.Audit.Contracts;
 using AlvorPay.Modules.Payments.Application;
 using AlvorPay.Modules.Payments.Application.Creation;
 using AlvorPay.Modules.Payments.Application.Processing;
+using AlvorPay.Modules.Payments.Application.Reviews;
+using AlvorPay.Modules.Payments.Contracts;
 using AlvorPay.Modules.Payments.Domain;
 using AlvorPay.Modules.Providers.Contracts;
 
@@ -103,7 +106,66 @@ public sealed class HandlerTests
         Assert.Equal(payment.Attempts[0].Reference, work.Submission.Reference);
         Assert.Equal(2, savesBeforeCall);
         Assert.Equal(expected, payment.Status);
+        Assert.Equal(expected.IsFinal() ? 1 : 0, _store.Events.Count);
     }
+
+    [Fact]
+    public async Task A_payment_is_announced_once_even_if_the_result_arrives_twice()
+    {
+        await CreateAsync(Request);
+        PaymentWork work = await BeginAsync();
+        ProviderResult result = new(ProviderOutcome.Succeeded, "REF", Request.Amount);
+
+        await RecordAsync(work, result);
+        await RecordAsync(work, result);
+        await RecordAsync(work, new ProviderResult(ProviderOutcome.Failed));
+
+        PaymentFinished finished = Assert.IsType<PaymentFinished>(Assert.Single(_store.Events));
+        Assert.Equal(work.PaymentId, finished.PaymentId);
+        Assert.Equal(Request.ApplicationId, finished.ApplicationId);
+        Assert.Equal("SUCCEEDED", finished.Status);
+    }
+
+    [Fact]
+    public async Task A_payment_that_expires_unsubmitted_is_announced()
+    {
+        await CreateAsync(Request);
+
+        await new BeginPaymentWorkHandler(_store, new PaymentOptions(), new LaterTime(TimeSpan.FromHours(1)))
+            .HandleAsync(null, Cancellation);
+
+        Assert.Equal("EXPIRED", Assert.IsType<PaymentFinished>(Assert.Single(_store.Events)).Status);
+    }
+
+    [Fact]
+    public async Task A_review_closes_only_after_the_payment_has_finished()
+    {
+        await CreateAsync(Request);
+        PaymentWork work = await BeginAsync();
+        await RecordAsync(work, new ProviderResult(ProviderOutcome.Succeeded, "REF", new Money(1, Currency.Mzn)));
+        CloseReviewHandler handler = new(_store, TimeProvider.System);
+        CloseReview request = new(_store.Payments[0].Reviews[0].Id, "Refunded by hand", new Actor("a", "b"));
+
+        Result early = await handler.HandleAsync(request, Cancellation);
+        await RecordAsync(work, new ProviderResult(ProviderOutcome.Failed));
+        Result unexplained = await handler.HandleAsync(request with { Resolution = " " }, Cancellation);
+        Result closed = await handler.HandleAsync(request, Cancellation);
+        Result again = await handler.HandleAsync(request, Cancellation);
+
+        Assert.Equal(PaymentErrors.PaymentNotFinished, early.Error);
+        Assert.Equal(PaymentErrors.InvalidResolution, unexplained.Error);
+        Assert.True(closed.IsSuccess);
+        Assert.Equal(PaymentErrors.ReviewNotFound, again.Error);
+        Assert.Equal("Refunded by hand", _store.Payments[0].Reviews[0].Resolution);
+        Assert.Equal("payment-review.closed", Assert.Single(_store.Events.OfType<AdministrativeActionPerformed>()).Action);
+    }
+
+    private async Task<PaymentWork> BeginAsync() =>
+        (await new BeginPaymentWorkHandler(_store, new PaymentOptions(), TimeProvider.System)
+            .HandleAsync(null, Cancellation))!;
+
+    private Task<SaveOutcome> RecordAsync(PaymentWork work, ProviderResult result) =>
+        new RecordProviderResultHandler(_store, TimeProvider.System).HandleAsync(work, result, null, Cancellation);
 
     private Task<Result<CreatedPayment>> CreateAsync(CreatePayment request) =>
         new CreatePaymentHandler(_store, new FakePaymentProviders(), new PaymentOptions(), TimeProvider.System)

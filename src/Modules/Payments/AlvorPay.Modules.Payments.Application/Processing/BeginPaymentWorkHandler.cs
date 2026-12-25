@@ -19,7 +19,9 @@ public sealed class BeginPaymentWorkHandler(IPaymentStore store, PaymentOptions 
             return null;
         }
 
+        PaymentStatus before = payment.Status;
         PaymentWorkType type = payment.BeginWork(options.WorkLease, traceId, now);
+        store.Outbox.AnnounceIfFinished(payment, before, now);
         SaveOutcome saved = await store.SaveAsync(cancellationToken);
         if (saved != SaveOutcome.Saved)
         {

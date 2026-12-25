@@ -1,4 +1,5 @@
 using AlvorPay.BuildingBlocks.Domain.Monetary;
+using AlvorPay.BuildingBlocks.Domain.Results;
 using AlvorPay.BuildingBlocks.Domain.Tenancy;
 
 namespace AlvorPay.Modules.Payments.Domain;
@@ -226,6 +227,32 @@ public sealed class Payment : IMerchantOwned
 
         _reviews.Add(new PaymentReview(Guid.CreateVersion7(now), Id, MerchantId, reason, details, now));
         UpdatedAt = now;
+    }
+
+    /// <summary>
+    /// Closes a review with an explanation. An unfinished payment keeps its reviews open, because it would
+    /// otherwise disappear from the list while the customer's money is unaccounted for.
+    /// </summary>
+    public Result CloseReview(Guid reviewId, string resolution, DateTimeOffset now)
+    {
+        PaymentReview? review = _reviews.Find(candidate => candidate.Id == reviewId && candidate.ClosedAt is null);
+        if (review is null)
+        {
+            return Result.Failure(PaymentErrors.ReviewNotFound);
+        }
+
+        if (string.IsNullOrWhiteSpace(resolution) || resolution.Length > PaymentReview.MaxResolutionLength)
+        {
+            return Result.Failure(PaymentErrors.InvalidResolution);
+        }
+
+        if (!Status.IsFinal())
+        {
+            return Result.Failure(PaymentErrors.PaymentNotFinished);
+        }
+
+        review.Close(resolution.Trim(), now);
+        return Result.Success();
     }
 
     /// <summary>Records that the provider's reference already belongs to another payment.</summary>

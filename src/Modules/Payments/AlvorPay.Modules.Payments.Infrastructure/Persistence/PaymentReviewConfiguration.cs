@@ -1,3 +1,4 @@
+using AlvorPay.BuildingBlocks.Infrastructure.Persistence;
 using AlvorPay.Modules.Payments.Domain;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -18,6 +19,8 @@ internal sealed class PaymentReviewConfiguration : IEntityTypeConfiguration<Paym
         builder.Property(review => review.Details).HasColumnName("details").HasMaxLength(1000);
         builder.Property(review => review.OpenedAt).HasColumnName("opened_at");
         builder.Property(review => review.ClosedAt).HasColumnName("closed_at");
+        builder.Property(review => review.Resolution).HasColumnName("resolution")
+            .HasMaxLength(PaymentReview.MaxResolutionLength);
         builder.HasIndex(review => new { review.PaymentId, review.Reason }).IsUnique()
             .HasDatabaseName("ux_payment_reviews_open").HasFilter("closed_at IS NULL");
     }

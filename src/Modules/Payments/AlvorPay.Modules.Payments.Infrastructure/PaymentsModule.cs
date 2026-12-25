@@ -2,6 +2,7 @@ using AlvorPay.BuildingBlocks.Infrastructure.Persistence;
 using AlvorPay.Modules.Payments.Application;
 using AlvorPay.Modules.Payments.Application.Creation;
 using AlvorPay.Modules.Payments.Application.Processing;
+using AlvorPay.Modules.Payments.Application.Reviews;
 using AlvorPay.Modules.Payments.Infrastructure.Persistence;
 using AlvorPay.Modules.Payments.Infrastructure.Processing;
 using AlvorPay.Modules.Providers.Contracts;
@@ -32,8 +33,7 @@ public static class PaymentsModule
 
         services.AddSingleton(options);
         services.TryAddSingleton(TimeProvider.System);
-        services.AddPaymentsPersistence();
-        services.AddScoped<IPaymentStore, PaymentStore>();
+        services.AddPaymentsAdministration();
         services.AddScoped<CreatePaymentHandler>();
         services.AddScoped<BeginPaymentWorkHandler>();
         services.AddScoped<RecordProviderResultHandler>();
@@ -43,9 +43,11 @@ public static class PaymentsModule
         return services;
     }
 
-    /// <summary>Adds only the module's data access, for administrative commands.</summary>
-    public static IServiceCollection AddPaymentsPersistence(this IServiceCollection services) =>
-        services.AddModuleDbContext<PaymentsDbContext>(PaymentsDbContext.SchemaName);
+    /// <summary>Adds only what administrative commands need.</summary>
+    public static IServiceCollection AddPaymentsAdministration(this IServiceCollection services) =>
+        services.AddModuleDbContext<PaymentsDbContext>(PaymentsDbContext.SchemaName)
+            .AddScoped<IPaymentStore, PaymentStore>()
+            .AddScoped<CloseReviewHandler>();
 
     /// <summary>Submits and checks payments in the background. Needed only by the worker.</summary>
     public static IServiceCollection AddPaymentProcessing(this IServiceCollection services) =>

@@ -1,6 +1,6 @@
 # Security architecture
 
-API keys, rate limits, tenant filters and audit records are implemented. The other controls are planned. None implies PCI DSS or other certification.
+API keys, rate limits, tenant filters, audit records and webhook protection are implemented. The other controls are planned. None implies PCI DSS or other certification.
 
 ## Main threats
 
@@ -22,10 +22,12 @@ Different secrets need different storage:
 | Secret | Storage | Reason |
 |---|---|---|
 | Merchant API secrets | Secure hash | AlvorPay only needs to verify them |
-| Webhook signing secrets | Encrypted, key held in the secrets manager | HMAC signing needs the original value, so a hash cannot work |
+| Webhook signing secrets | Encrypted with AES-256-GCM, key held in the secrets manager | HMAC signing needs the original value, so a hash cannot work |
 | Provider credentials | Secrets manager | Needed in original form and highly sensitive |
 
 API secrets are randomly generated, displayed once and identified by a non-secret key ID. Two may be active at the same time so merchants can rotate without downtime. [ADR-010](../decisions/ADR/ADR-010.md) gives the details.
+
+To replace the webhook encryption key, add the new one under another ID in `Webhooks:EncryptionKeys` and make it the `ActiveEncryptionKey` for the worker and the admin program. Keep the old key until every secret that uses it has been revoked. The keys need a backup: without them, no webhook can be signed.
 
 ## Tenant isolation
 

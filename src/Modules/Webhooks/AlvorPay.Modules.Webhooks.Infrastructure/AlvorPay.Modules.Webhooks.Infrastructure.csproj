@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\BuildingBlocks\AlvorPay.BuildingBlocks.Infrastructure\AlvorPay.BuildingBlocks.Infrastructure.csproj" />
+    <ProjectReference Include="..\AlvorPay.Modules.Webhooks.Application\AlvorPay.Modules.Webhooks.Application.csproj" />
+  </ItemGroup>
+</Project>

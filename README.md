@@ -61,7 +61,13 @@ You need the .NET 10 SDK and Docker.
    set -a; . ./.env; set +a
    ```
 
-4. Create or update the database:
+4. Create an encryption key for webhook secrets. Put it in `.env` as `Webhooks__EncryptionKeys__local`, then load `.env` again:
+
+   ```shell
+   dotnet run --project src/Hosts/AlvorPay.Admin -- generate-encryption-key
+   ```
+
+5. Create or update the database:
 
    ```shell
    dotnet run --project src/Hosts/AlvorPay.Admin -- migrate
@@ -69,14 +75,14 @@ You need the .NET 10 SDK and Docker.
 
    On a new database, EF Core logs two `fail` messages about `__ef_migrations_history`. They are harmless: it looks for the table before creating it. The command succeeded if it ends with `Done`.
 
-5. Run the API, and the worker in a second shell with `.env` loaded:
+6. Run the API, and the worker in a second shell with `.env` loaded:
 
    ```shell
    dotnet run --project src/Hosts/AlvorPay.Api
    dotnet run --project src/Hosts/AlvorPay.Worker
    ```
 
-6. Check <http://localhost:5080/health/ready> and <http://localhost:5081/health/ready>. Both should answer `Healthy`.
+7. Check <http://localhost:5080/health/ready> and <http://localhost:5081/health/ready>. Both should answer `Healthy`.
 
 The RabbitMQ console is at <http://localhost:15672>, and the API description at <http://localhost:5080/openapi/v1.json>.
 
@@ -101,6 +107,16 @@ curl -H "Authorization: Bearer <API key>" http://localhost:5080/api/v1/payments/
 ```
 
 The first answer is `PENDING`. With the worker running, the second is `SUCCEEDED` after about a second. The [phone number](src/Modules/Providers/README.md#mock-provider) chooses other outcomes.
+
+### Receive webhooks
+
+Register a public https address, and AlvorPay announces finished payments there. It never contacts private addresses, so testing on your own computer needs a public tunnel.
+
+```shell
+dotnet run --project src/Hosts/AlvorPay.Admin -- register-webhook <application ID> https://example.com/hooks
+```
+
+[Merchant webhooks](docs/api/webhooks.md) explains the content and how to check the signature.
 
 Run the admin program without arguments to list every command.
 

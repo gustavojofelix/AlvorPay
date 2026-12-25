@@ -19,6 +19,7 @@ public static class MerchantsModule
         services.TryAddSingleton(TimeProvider.System);
         services.AddModuleDbContext<MerchantsDbContext>(MerchantsDbContext.SchemaName);
         services.TryAddScoped<IMerchantStore, MerchantStore>();
+        services.TryAddScoped<IApplicationDirectory, ApplicationDirectory>();
         return services;
     }
 

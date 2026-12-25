@@ -16,6 +16,8 @@ public sealed class RecordProviderResultHandler(IPaymentStore store, TimeProvide
         ArgumentNullException.ThrowIfNull(work);
         ArgumentNullException.ThrowIfNull(result);
         Payment payment = await FindAsync(work, cancellationToken);
+        PaymentStatus before = payment.Status;
+        DateTimeOffset now = timeProvider.GetUtcNow();
         payment.Apply(
             new PaymentEvidence(
                 Translate(result.Outcome),
@@ -24,7 +26,8 @@ public sealed class RecordProviderResultHandler(IPaymentStore store, TimeProvide
                 result.CollectedAmount,
                 result.FailureReason),
             traceId,
-            timeProvider.GetUtcNow());
+            now);
+        store.Outbox.AnnounceIfFinished(payment, before, now);
         return await store.SaveAsync(cancellationToken);
     }
 

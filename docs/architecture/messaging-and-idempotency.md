@@ -25,6 +25,8 @@ An inbox cannot protect a call to an external system: the process can crash afte
 
 If the worker picks up a payment that already has an attempt, it does **not** call the submission operation again. It checks the status, and opens a review if the outcome stays unclear. This work is driven by the database, not by messages ([ADR-011](../decisions/ADR/ADR-011.md)). HTTP retry policies must follow the same rule: retry status queries freely, but retry a submission only when it certainly never left AlvorPay or the provider documents safe repetition.
 
+Webhooks work the same way, except that sending one again is harmless. An attempt cut short by a crash is therefore repeated.
+
 ## Consumer rules
 
 - Use the event ID to detect repeats.

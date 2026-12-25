@@ -2,10 +2,10 @@ using System.Text;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
-namespace AlvorPay.Modules.Payments.Infrastructure.Persistence;
+namespace AlvorPay.BuildingBlocks.Infrastructure.Persistence;
 
 /// <summary>Stores enums as readable text, such as <c>AMOUNT_MISMATCH</c>, limited by a check constraint.</summary>
-internal static class EnumText
+public static class EnumText
 {
     public static PropertyBuilder<TEnum> HasEnumText<TEnum>(this PropertyBuilder<TEnum> property)
         where TEnum : struct, Enum =>

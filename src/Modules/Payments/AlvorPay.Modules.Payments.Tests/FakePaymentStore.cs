@@ -1,3 +1,4 @@
+using AlvorPay.BuildingBlocks.Contracts;
 using AlvorPay.Modules.Payments.Application;
 using AlvorPay.Modules.Payments.Application.Creation;
 using AlvorPay.Modules.Payments.Domain;
@@ -5,8 +6,12 @@ using AlvorPay.Modules.Payments.Domain;
 namespace AlvorPay.Modules.Payments.Tests;
 
 /// <summary>Holds payments and keys in memory. Locks and transactions are covered by the integration tests.</summary>
-internal sealed class FakePaymentStore : IPaymentStore
+internal sealed class FakePaymentStore : IPaymentStore, IOutbox
 {
+    public List<IntegrationEvent> Events { get; } = [];
+
+    public IOutbox Outbox => this;
+
     public List<Payment> Payments { get; } = [];
 
     public List<IdempotencyRecord> Records { get; } = [];
@@ -23,6 +28,8 @@ internal sealed class FakePaymentStore : IPaymentStore
         CancellationToken cancellationToken) =>
         Task.FromResult(new KeyReservation(IsBusy, IsBusy ? null : Records.Find(record => record.Key == key)));
 
+    public void Add(IntegrationEvent integrationEvent) => Events.Add(integrationEvent);
+
     public void Add(Payment payment) => Payments.Add(payment);
 
     public void Add(IdempotencyRecord record) => Records.Add(record);
@@ -32,6 +39,9 @@ internal sealed class FakePaymentStore : IPaymentStore
 
     public Task<Payment?> FindAsync(Guid paymentId, CancellationToken cancellationToken) =>
         Task.FromResult(Payments.Find(payment => payment.Id == paymentId));
+
+    public Task<Payment?> FindByReviewAsync(Guid reviewId, CancellationToken cancellationToken) =>
+        Task.FromResult(Payments.Find(payment => payment.Reviews.Any(review => review.Id == reviewId)));
 
     public Task<SaveOutcome> SaveAsync(CancellationToken cancellationToken)
     {

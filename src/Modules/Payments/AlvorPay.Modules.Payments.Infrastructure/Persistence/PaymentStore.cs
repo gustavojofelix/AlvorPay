@@ -1,3 +1,5 @@
+using AlvorPay.BuildingBlocks.Contracts;
+using AlvorPay.BuildingBlocks.Infrastructure.Messaging.Outbox;
 using AlvorPay.Modules.Payments.Application;
 using AlvorPay.Modules.Payments.Application.Creation;
 using AlvorPay.Modules.Payments.Domain;
@@ -6,8 +8,10 @@ using Npgsql;
 
 namespace AlvorPay.Modules.Payments.Infrastructure.Persistence;
 
-internal sealed class PaymentStore(PaymentsDbContext context) : IPaymentStore
+internal sealed class PaymentStore(PaymentsDbContext context, Outbox<PaymentsDbContext> outbox) : IPaymentStore
 {
+    public IOutbox Outbox => outbox;
+
     public async Task<KeyReservation> ReserveKeyAsync(
         Guid applicationId,
         string operation,
@@ -61,6 +65,13 @@ internal sealed class PaymentStore(PaymentsDbContext context) : IPaymentStore
             .Include(payment => payment.Reviews.Where(review => review.ClosedAt == null))
             .AsSplitQuery()
             .SingleOrDefaultAsync(payment => payment.Id == paymentId, cancellationToken);
+
+    public async Task<Payment?> FindByReviewAsync(Guid reviewId, CancellationToken cancellationToken)
+    {
+        PaymentReview? review = await context.Reviews.AsNoTracking()
+            .SingleOrDefaultAsync(row => row.Id == reviewId && row.ClosedAt == null, cancellationToken);
+        return review is null ? null : await FindAsync(review.PaymentId, cancellationToken);
+    }
 
     public async Task<SaveOutcome> SaveAsync(CancellationToken cancellationToken)
     {

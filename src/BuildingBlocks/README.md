@@ -6,7 +6,7 @@ Shared technical primitives with no business meaning of their own, or a meaning 
 |---|---|---|
 | `AlvorPay.BuildingBlocks.Domain` | Money, currency and results | Any layer |
 | `AlvorPay.BuildingBlocks.Contracts` | Integration events, handler and outbox interfaces | Application and Contracts |
-| `AlvorPay.BuildingBlocks.Infrastructure` | Outbox, inbox, RabbitMQ and PostgreSQL | Infrastructure and hosts |
+| `AlvorPay.BuildingBlocks.Infrastructure` | Outbox, inbox, RabbitMQ, PostgreSQL and background loops | Infrastructure and hosts |
 | `AlvorPay.BuildingBlocks.Hosting` | Telemetry, health checks and problem details | Hosts |
 
 For the current time, inject .NET's `TimeProvider`; there is no clock type of our own.

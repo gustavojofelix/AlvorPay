@@ -22,4 +22,18 @@ public static class PaymentErrors
         "IDEMPOTENCY_KEY_REUSED",
         "This idempotency key was already used with a different request.",
         ErrorType.BusinessRule);
+
+    public static readonly Error ReviewNotFound =
+        new("REVIEW_NOT_FOUND", "There is no open review with this ID.", ErrorType.NotFound);
+
+    public static readonly Error InvalidResolution =
+        new("INVALID_RESOLUTION", "Explain the resolution in 1 to 1000 characters.", ErrorType.Validation);
+
+    public static readonly Error PaymentNotFinished = new(
+        "PAYMENT_NOT_FINISHED",
+        "The payment has no final status, so its review must stay open.",
+        ErrorType.BusinessRule);
+
+    public static readonly Error ConcurrentChange =
+        new("CONCURRENT_CHANGE", "Someone else changed this at the same time. Try again.", ErrorType.Conflict);
 }

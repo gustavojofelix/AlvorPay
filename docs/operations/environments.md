@@ -38,7 +38,7 @@ The choice is tracked as OD-T8 in [open decisions](../decisions/open-decisions.m
 | Success rate and unknown results by provider | Shows provider faults early |
 | Outbox age and dead letters | Shows stalled processing |
 | Rejected callbacks | May indicate an attack or a changed specification |
-| Webhook failures by merchant | Merchants may be missing updates |
+| Dead webhooks (`alvorpay.webhooks.dead`) and the most overdue one | Merchants may be missing updates |
 | Unresolved discrepancies | Money and records disagree |
 
 Logs, traces and metrics use OpenTelemetry and share a trace ID from request to webhook. Dashboards and alert limits are set before the pilot.

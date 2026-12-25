@@ -13,7 +13,9 @@
 - Refunds on a payment never total more than the amount collected, even under concurrent requests.
 - Every transition is recorded with its cause and time.
 
-**Not built yet:** refunds (Phase 6), events for other modules (Phase 4) and closing a review.
+**Tells other modules:** `PaymentFinished`, once for each payment, when it reaches its final status.
+
+**Not built yet:** refunds (Phase 6).
 
 ## How it works
 

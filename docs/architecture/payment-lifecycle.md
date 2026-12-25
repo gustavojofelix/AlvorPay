@@ -61,7 +61,7 @@ Status checks start after 5 seconds, and each delay is twice the last, up to an 
 
 ## Reviews
 
-A review marks a payment that a person must look at. Its reason is an unknown outcome, a different amount, a mismatched provider reference, or a contradiction of a final status. `AlvorPay.Admin list-payment-reviews` shows the open ones. Closing a review is not built yet.
+A review marks a payment that a person must look at. Its reason is an unknown outcome, a different amount, a mismatched provider reference, or a contradiction of a final status. `AlvorPay.Admin list-payment-reviews` shows the open ones. `close-payment-review` closes one with an explanation and an audit record, but only after the payment has a final status. A payment without one stays on the list, because the money is still unaccounted for. There is no way yet to set a final status by hand.
 
 ## Refunds
 

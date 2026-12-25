@@ -1,10 +1,10 @@
 using AlvorPay.BuildingBlocks.Contracts;
-using AlvorPay.Modules.Audit.Contracts;
 
-namespace AlvorPay.Modules.Merchants.Application;
+namespace AlvorPay.Modules.Audit.Contracts;
 
-internal static class AuditTrail
+public static class AuditTrail
 {
+    /// <summary>Queues the audit record of an action. Save it together with the action.</summary>
     public static void Record(
         this IOutbox outbox,
         Actor actor,
@@ -12,7 +12,10 @@ internal static class AuditTrail
         string resourceType,
         Guid resourceId,
         Guid merchantId,
-        DateTimeOffset now) =>
+        DateTimeOffset now)
+    {
+        ArgumentNullException.ThrowIfNull(outbox);
+        ArgumentNullException.ThrowIfNull(actor);
         outbox.Add(new AdministrativeActionPerformed
         {
             Id = Guid.CreateVersion7(now),
@@ -24,4 +27,5 @@ internal static class AuditTrail
             ResourceType = resourceType,
             ResourceId = resourceId,
         });
+    }
 }

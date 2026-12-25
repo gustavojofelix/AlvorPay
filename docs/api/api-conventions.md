@@ -48,7 +48,7 @@ Content-Type: application/json
 }
 ```
 
-The answer is `201 Created` with the status `PENDING`, before the customer has been asked to pay. Read the payment until its status is `SUCCEEDED`, `FAILED`, `EXPIRED` or `CANCELLED`. Webhooks will make that unnecessary.
+The answer is `201 Created` with the status `PENDING`, before the customer has been asked to pay. Read the payment until its status is `SUCCEEDED`, `FAILED`, `EXPIRED` or `CANCELLED`. [Webhooks](webhooks.md) announce the final status, so you do not have to keep asking.
 
 - Several payments can share a `merchantReference`, so check for an earlier success before charging for the same order again.
 - `PROCESSING` can last for hours if a provider gives no clear answer. Do not treat it as a failure or start another payment, because the customer may already have paid.

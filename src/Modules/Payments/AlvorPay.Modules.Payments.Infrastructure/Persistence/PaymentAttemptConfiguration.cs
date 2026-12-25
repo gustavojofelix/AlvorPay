@@ -1,3 +1,4 @@
+using AlvorPay.BuildingBlocks.Infrastructure.Persistence;
 using AlvorPay.Modules.Payments.Domain;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;

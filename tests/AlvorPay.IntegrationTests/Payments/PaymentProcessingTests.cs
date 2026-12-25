@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Net.Http.Json;
 using System.Text.Json;
 using AlvorPay.BuildingBlocks.Domain.Monetary;
+using AlvorPay.BuildingBlocks.Infrastructure.Messaging.Outbox;
 using AlvorPay.IntegrationTests.Support;
 using AlvorPay.Modules.Payments.Application.Creation;
 using AlvorPay.Modules.Payments.Application.Processing;
@@ -168,7 +169,13 @@ public sealed class PaymentProcessingTests(Containers containers)
         Payment payment = await tester.LoadAsync(work.PaymentId);
 
         Assert.Single(payment.Transitions, step => step.ToStatus.IsFinal());
-        Assert.Equal(ReviewReason.ContradictsFinalStatus, Assert.Single(payment.Reviews).Reason);
+        PaymentReview review = Assert.Single(payment.Reviews);
+        Assert.Equal(ReviewReason.ContradictsFinalStatus, review.Reason);
+        Assert.Equal(1, await CountEventsAsync(tester, "payments.payment-finished"));
+
+        await tester.Harness.RunAsync("close-payment-review", review.Id.ToString(), "Checked with the provider");
+        Assert.Equal("No payment needs a review.", await tester.Harness.RunAsync("list-payment-reviews"));
+        Assert.Equal(1, await CountEventsAsync(tester, "audit.administrative-action-performed"));
     }
 
     [Theory]
@@ -232,6 +239,13 @@ public sealed class PaymentProcessingTests(Containers containers)
         await using AsyncServiceScope scope = tester.Harness.CreateScope(platform: true);
         return await scope.ServiceProvider.GetRequiredService<PaymentsDbContext>().Payments
             .CountAsync(payment => payment.Status == status, Cancellation);
+    }
+
+    private static async Task<int> CountEventsAsync(PaymentTester tester, string type)
+    {
+        await using AsyncServiceScope scope = tester.Harness.CreateScope(platform: true);
+        return await scope.ServiceProvider.GetRequiredService<PaymentsDbContext>()
+            .Set<OutboxMessage>().CountAsync(message => message.EventType == type, Cancellation);
     }
 
     private static async Task<int> CountKeysAsync(PaymentTester tester)

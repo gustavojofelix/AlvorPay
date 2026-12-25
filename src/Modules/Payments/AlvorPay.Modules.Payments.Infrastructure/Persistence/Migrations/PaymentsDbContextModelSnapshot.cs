@@ -358,6 +358,11 @@ namespace AlvorPay.Modules.Payments.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(40)")
                         .HasColumnName("reason");
 
+                    b.Property<string>("Resolution")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("resolution");
+
                     b.HasKey("Id")
                         .HasName("pk_payment_reviews");
 

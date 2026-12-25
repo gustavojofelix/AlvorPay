@@ -20,9 +20,18 @@ Settings come from environment variables; secrets come from a secrets manager ou
 
 [.env.example](../../.env.example) lists the local settings.
 
+Two settings hold database accounts:
+
+| Setting | Account | Given to |
+|---|---|---|
+| `ConnectionStrings:AlvorPay` | Application | API, worker and admin program |
+| `ConnectionStrings:AlvorPayOwner` | Owner of the tables | The deployment step that runs `migrate`, and nothing else |
+
+`migrate` creates the application account if it is missing. That needs an owner who may create roles; otherwise, create the account first. To replace its password, change it in PostgreSQL and then in the setting, because `migrate` never changes it.
+
 ## Hosting requirements
 
-- PostgreSQL with point-in-time recovery
+- PostgreSQL with point-in-time recovery; any connection pooler must work in session mode ([ADR-013](../decisions/ADR/ADR-013.md))
 - RabbitMQ with durable storage
 - A public HTTPS endpoint on a port from 11000 to 19000 if M-Pesa callbacks are used; see [provider capabilities](../integrations/provider-capabilities.md)
 - Fixed outbound addresses, if a provider requires them

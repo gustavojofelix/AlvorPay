@@ -1,18 +1,15 @@
 using AlvorPay.BuildingBlocks.Contracts.Tenancy;
 using AlvorPay.BuildingBlocks.Domain.Results;
 using AlvorPay.Modules.Audit.Contracts;
-using AlvorPay.Modules.Audit.Infrastructure;
 using AlvorPay.Modules.Merchants.Application;
 using AlvorPay.Modules.Merchants.Application.Applications;
 using AlvorPay.Modules.Merchants.Application.Credentials;
 using AlvorPay.Modules.Merchants.Application.Merchants;
 using AlvorPay.Modules.Merchants.Domain;
 using AlvorPay.Modules.Merchants.Infrastructure;
-using AlvorPay.Modules.Merchants.Infrastructure.Persistence;
 using AlvorPay.Modules.Payments.Application.Reviews;
 using AlvorPay.Modules.Payments.Domain;
 using AlvorPay.Modules.Payments.Infrastructure.Persistence;
-using AlvorPay.Modules.Webhooks.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
@@ -32,7 +29,7 @@ public sealed class AdminCommands(IServiceScopeFactory scopeFactory, IOptions<Ap
     private const string Usage =
         """
         Commands:
-          migrate                                       Apply pending database migrations
+          migrate                                       Apply pending migrations and permissions
           register-merchant <name>                      Create a merchant and print its ID
           suspend-merchant <merchant ID>                Block new payments
           activate-merchant <merchant ID>               Allow payments again
@@ -62,7 +59,8 @@ public sealed class AdminCommands(IServiceScopeFactory scopeFactory, IOptions<Ap
 
         Result<string>? result = args switch
         {
-            ["migrate"] => await MigrateAsync(services, cancellationToken),
+            ["migrate"] => Done(await services.GetRequiredService<DatabaseMigrator>()
+                .MigrateAsync(services.GetRequiredService<ITenantContext>(), cancellationToken)),
             ["register-merchant", var name] => Text(await services.GetRequiredService<RegisterMerchantHandler>()
                 .HandleAsync(new RegisterMerchant(name, Operator), cancellationToken)),
             ["suspend-merchant", var id] when Guid.TryParse(id, out Guid merchantId) =>
@@ -105,17 +103,6 @@ public sealed class AdminCommands(IServiceScopeFactory scopeFactory, IOptions<Ap
 
         await output.WriteLineAsync(result.Value.AsMemory(), cancellationToken);
         return Succeeded;
-    }
-
-    private static async Task<Result<string>> MigrateAsync(
-        IServiceProvider services,
-        CancellationToken cancellationToken)
-    {
-        await services.GetRequiredService<MerchantsDbContext>().Database.MigrateAsync(cancellationToken);
-        await services.GetRequiredService<PaymentsDbContext>().Database.MigrateAsync(cancellationToken);
-        await services.GetRequiredService<WebhooksDbContext>().Database.MigrateAsync(cancellationToken);
-        await services.GetRequiredService<AuditDbContext>().Database.MigrateAsync(cancellationToken);
-        return Result.Success("Done");
     }
 
     private static async Task<Result<string>> ListReviewsAsync(

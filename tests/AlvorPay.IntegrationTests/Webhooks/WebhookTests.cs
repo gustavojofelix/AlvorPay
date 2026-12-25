@@ -242,7 +242,7 @@ public sealed class WebhookTests(Containers containers)
     public async Task The_secret_is_never_stored_in_readable_form()
     {
         await using WebhookTester tester = await WebhookTester.StartAsync(containers);
-        await using NpgsqlCommand command = tester.Harness.Services.GetRequiredService<NpgsqlDataSource>().CreateCommand(
+        await using NpgsqlCommand command = tester.Harness.Owner.CreateCommand(
             """
             SELECT string_agg(encode(encrypted_value, 'escape'), '') FROM webhooks.webhook_secrets
             UNION ALL SELECT string_agg(payload::text, '') FROM webhooks.outbox_messages

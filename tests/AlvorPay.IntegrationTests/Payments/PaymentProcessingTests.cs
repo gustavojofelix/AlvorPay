@@ -188,13 +188,12 @@ public sealed class PaymentProcessingTests(Containers containers)
     [InlineData("UPDATE payments.payments SET amount_minor_units = 0")]
     [InlineData("UPDATE payments.payments SET status = 'PAID'")]
     [InlineData("INSERT INTO payments.payment_attempts SELECT gen_random_uuid(), payment_id, merchant_id, provider_code, 'second', started_at FROM payments.payment_attempts")]
-    public async Task The_database_protects_financial_history(string sql)
+    public async Task The_database_protects_financial_history_even_from_its_owner(string sql)
     {
         await using PaymentTester tester = await PaymentTester.StartAsync(containers);
         await tester.CreateAsync();
         await tester.ProcessAsync();
-        await using NpgsqlCommand command =
-            tester.Harness.Services.GetRequiredService<NpgsqlDataSource>().CreateCommand(sql);
+        await using NpgsqlCommand command = tester.Harness.Owner.CreateCommand(sql);
 
         await Assert.ThrowsAsync<PostgresException>(() => command.ExecuteNonQueryAsync(Cancellation));
     }

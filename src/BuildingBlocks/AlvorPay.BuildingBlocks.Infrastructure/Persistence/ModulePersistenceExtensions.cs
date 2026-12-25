@@ -16,8 +16,15 @@ public static class ModulePersistenceExtensions
     {
         services.AddTenancy();
         services.AddOutbox<TContext>();
-        return services.AddDbContext<TContext>((provider, options) => options.UseNpgsql(
-            provider.GetRequiredService<NpgsqlDataSource>(),
-            npgsql => npgsql.MigrationsHistoryTable(MigrationsTable, schema)));
+        return services.AddDbContext<TContext>((provider, options) => options
+            .UseModuleDatabase(provider.GetRequiredService<NpgsqlDataSource>(), schema)
+            .AddInterceptors(TenantSessionInterceptor.Instance));
     }
+
+    /// <summary>Uses PostgreSQL with the module's own migration history.</summary>
+    public static DbContextOptionsBuilder UseModuleDatabase(
+        this DbContextOptionsBuilder options,
+        NpgsqlDataSource dataSource,
+        string schema) =>
+        options.UseNpgsql(dataSource, npgsql => npgsql.MigrationsHistoryTable(MigrationsTable, schema));
 }

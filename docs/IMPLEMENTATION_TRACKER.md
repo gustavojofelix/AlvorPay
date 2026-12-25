@@ -12,7 +12,7 @@ Mark an item done only when it meets the Definition of Done in [CLAUDE.md](../CL
 |---|---|
 | 0. Initialisation | Done |
 | 1. Foundation | Built; repository hosting, first CI run and legal request remain |
-| 2. Merchants and access | Built except row-level security, database roles and onboarding |
+| 2. Merchants and access | Built except onboarding |
 | 3. Payment core | Done, with the mock provider |
 | 4. Merchant webhooks | Done |
 | 5 to 10 | Not started |
@@ -52,7 +52,8 @@ Needs: OD-R5 for onboarding design.
 - [x] Tenant isolation in EF Core, with cross-merchant tests
 - [x] Audit records for administrative actions
 - [x] ADR-010 (API keys) approved by the project owner
-- [ ] Row-level security evaluated, with separate database roles for migrations and the application (ADR-004)
+- [x] Row-level security, with separate database accounts for migrations and the application
+- [x] ADR-013 (database accounts and row-level security) approved by the project owner
 - [ ] Onboarding data and approval steps, after OD-R5
 
 ## Phase 3: Payment core

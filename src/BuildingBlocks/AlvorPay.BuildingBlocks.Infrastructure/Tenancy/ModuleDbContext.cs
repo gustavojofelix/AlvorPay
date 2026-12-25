@@ -10,16 +10,17 @@ namespace AlvorPay.BuildingBlocks.Infrastructure.Tenancy;
 
 /// <summary>
 /// Base for every module's context. It uses the module's own schema, adds the messaging tables, hides
-/// other merchants' rows from queries and refuses to save changes to them. Raw SQL is not covered.
+/// other merchants' rows from queries and refuses to save changes to them. Row-level security in the
+/// database repeats the check, and also covers raw SQL (ADR-013).
 /// </summary>
 public abstract class ModuleDbContext(DbContextOptions options, ITenantContext tenant) : DbContext(options)
 {
     protected abstract string Schema { get; }
 
-    // Read by the query filters. EF Core evaluates these for each context instance and query.
-    private Guid? TenantMerchantId => tenant.MerchantId;
+    // Read by the query filters and the session settings. EF Core evaluates them for each query.
+    internal Guid? TenantMerchantId => tenant.MerchantId;
 
-    private bool IsPlatform => tenant.IsPlatform;
+    internal bool IsPlatform => tenant.IsPlatform;
 
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {

@@ -7,6 +7,8 @@ Hosts start the application and wire modules together. They contain configuratio
 
 - `AlvorPay.Admin` is a command-line program for Alvor staff. It applies migrations and manages merchants, applications, API keys, webhooks and payment reviews. It stands in for the portal until staff can sign in (OD-T9 in [open decisions](../../docs/decisions/open-decisions.md)).
 
+`migrate` connects as the owner of the database. Everything else uses the application account, which cannot change tables, and refuses to work with an account that bypasses row-level security ([ADR-013](../../docs/decisions/ADR/ADR-013.md)).
+
 Anyone with the database credentials can use the admin program. Its audit records name the operating system user, which that person could falsify, so restrict who holds those credentials.
 
 The API never contacts RabbitMQ. It writes to the outbox, so a broker outage does not stop it.

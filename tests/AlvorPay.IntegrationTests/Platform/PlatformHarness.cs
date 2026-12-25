@@ -49,15 +49,18 @@ public sealed class PlatformHarness : IAsyncDisposable
     {
         _containers = containers;
         _name = $"p{Guid.NewGuid():N}";
-        _connectionString = new NpgsqlConnectionStringBuilder(containers.Postgres.GetConnectionString())
-        {
-            Database = _name,
-        }.ConnectionString;
+        NpgsqlConnectionStringBuilder connection = new(containers.Postgres.GetConnectionString()) { Database = _name };
+        OwnerConnectionString = connection.ConnectionString;
+        Owner = NpgsqlDataSource.Create(OwnerConnectionString);
+        connection.Username = "alvorpay_app";
+        connection.Password = "application-test-password";
+        _connectionString = connection.ConnectionString;
 
         IConfiguration configuration = new ConfigurationBuilder()
             .AddInMemoryCollection(new Dictionary<string, string?>
             {
                 ["ConnectionStrings:AlvorPay"] = _connectionString,
+                ["ConnectionStrings:AlvorPayOwner"] = OwnerConnectionString,
                 ["ApiCredentials:Environment"] = "Sandbox",
             }.Concat(TestSettings))
             .Build();
@@ -74,11 +77,18 @@ public sealed class PlatformHarness : IAsyncDisposable
         services.AddScoped<QueuePaymentWebhook>();
         services.AddSingleton<InboxProcessor<WebhooksDbContext, PaymentFinished, QueuePaymentWebhook>>();
         services.AddAuditModule();
+        services.AddSingleton(configuration);
+        services.AddSingleton<DatabaseMigrator>();
         services.AddSingleton<AdminCommands>();
         Services = services.BuildServiceProvider(validateScopes: true);
     }
 
     public ServiceProvider Services { get; }
+
+    /// <summary>The account that owns the tables. The API, worker and commands use the application account.</summary>
+    public NpgsqlDataSource Owner { get; }
+
+    public string OwnerConnectionString { get; }
 
     /// <summary>The clock used by <see cref="Services"/>. The API and worker hosts use the real time.</summary>
     public AdjustableTime Time { get; } = new();
@@ -218,5 +228,6 @@ public sealed class PlatformHarness : IAsyncDisposable
         }
 
         await Services.DisposeAsync();
+        await Owner.DisposeAsync();
     }
 }

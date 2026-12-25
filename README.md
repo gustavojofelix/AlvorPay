@@ -2,7 +2,7 @@
 
 AlvorPay is a payment gateway and orchestration platform by Alvor Software Development. It gives applications one API for collecting payments through M-Pesa, e-Mola, Visa and Mastercard, starting in Mozambique.
 
-> **Status: merchants and API keys only.** Nothing here can process a payment. See the [implementation tracker](docs/IMPLEMENTATION_TRACKER.md).
+> **Status: payments with a mock provider only.** Nothing here can collect real money. See the [implementation tracker](docs/IMPLEMENTATION_TRACKER.md).
 
 AlvorPay connects merchants to licensed payment partners. It must not hold or settle customer funds unless the required authorisation and contracts are in place. Whether the platform itself needs authorisation is an [open decision](docs/decisions/open-decisions.md) that blocks production use.
 
@@ -90,6 +90,17 @@ dotnet run --project src/Hosts/AlvorPay.Admin -- register-application <merchant 
 dotnet run --project src/Hosts/AlvorPay.Admin -- issue-credential <application ID>
 curl -H "Authorization: Bearer <API key>" http://localhost:5080/api/v1/applications/current
 ```
+
+### Create a payment
+
+The settings in `.env.example` send M-Pesa and e-Mola payments to a mock provider:
+
+```shell
+curl -i http://localhost:5080/api/v1/payments -H "Authorization: Bearer <API key>" -H "Idempotency-Key: test-1" -H "Content-Type: application/json" -d '{"merchantReference":"ORDER-1","amount":15000,"currency":"MZN","method":"MPESA","customerPhoneNumber":"258841234567"}'
+curl -H "Authorization: Bearer <API key>" http://localhost:5080/api/v1/payments/<payment ID>
+```
+
+The first answer is `PENDING`. With the worker running, the second is `SUCCEEDED` after about a second. The [phone number](src/Modules/Providers/README.md#mock-provider) chooses other outcomes.
 
 Run the admin program without arguments to list every command.
 

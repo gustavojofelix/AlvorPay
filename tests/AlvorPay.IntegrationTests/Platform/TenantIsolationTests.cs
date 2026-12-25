@@ -4,6 +4,7 @@ using AlvorPay.IntegrationTests.Support;
 using AlvorPay.Modules.Audit.Infrastructure;
 using AlvorPay.Modules.Merchants.Domain;
 using AlvorPay.Modules.Merchants.Infrastructure.Persistence;
+using AlvorPay.Modules.Payments.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.Extensions.DependencyInjection;
@@ -12,7 +13,8 @@ namespace AlvorPay.IntegrationTests.Platform;
 
 public sealed class TenantIsolationTests(Containers containers)
 {
-    private static readonly Type[] ModuleContexts = [typeof(MerchantsDbContext), typeof(AuditDbContext)];
+    private static readonly Type[] ModuleContexts =
+        [typeof(MerchantsDbContext), typeof(PaymentsDbContext), typeof(AuditDbContext)];
 
     // Audit entries can describe platform actions, which have no merchant. See the remarks on the class.
     private static readonly Type[] UnfilteredByDesign = [typeof(AuditEntry)];

@@ -13,6 +13,6 @@
 - Sandbox credentials can never reach production providers.
 - Suspending a merchant blocks new payments but leaves existing ones traceable and able to complete.
 
-**Not built yet:** enabled payment methods (Phase 3) and onboarding data.
+**Not built yet:** enabled payment methods, so every merchant can use every configured method, and onboarding data.
 
 **Open:** merchant due-diligence duties (OD-R5) and ownership of provider accounts (OD-P5), in [open decisions](../../../docs/decisions/open-decisions.md).

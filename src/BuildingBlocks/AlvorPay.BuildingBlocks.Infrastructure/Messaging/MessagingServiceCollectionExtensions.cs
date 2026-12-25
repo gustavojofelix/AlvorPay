@@ -56,6 +56,15 @@ public static class MessagingServiceCollectionExtensions
         return services;
     }
 
+    /// <summary>Removes old published events and inbox records of a module in the background.</summary>
+    public static IServiceCollection AddMessagingCleanup<TContext>(this IServiceCollection services)
+        where TContext : DbContext
+    {
+        services.TryAddSingleton<MessagingCleanup<TContext>>();
+        services.AddHostedService(provider => provider.GetRequiredService<MessagingCleanup<TContext>>());
+        return services;
+    }
+
     /// <summary>
     /// Consumes one event type from a durable queue. The queue name also identifies the consumer in the
     /// inbox, so renaming it makes past events look new.

@@ -35,11 +35,8 @@ Background: [provider capabilities](../integrations/provider-capabilities.md).
 
 | ID | Question | Recommendation | Owner | Needed by |
 |---|---|---|---|---|
-| OD-T5 | How long are idempotency keys kept? [ADR-007](ADR/ADR-007.md) sets a minimum of 24 hours | Seven days, to cover a weekend outage on the client side | Project owner | Phase 3 |
-| OD-T7 | Are the payment transitions right, and what happens when success arrives after a final status? | Keep the final status and raise a discrepancy. [Payment lifecycle](../architecture/payment-lifecycle.md) | Project owner | Phase 3 |
 | OD-T8 | Where is the platform hosted, and which secrets manager is used? | Choose after OD-R4. Must allow M-Pesa callback ports from 11000 to 19000 | Engineering, Security | Phase 5 for callbacks; blocks Phase 10 |
 | OD-T9 | How do portal users sign in? | Use an established identity product with multi-factor authentication | Engineering, Security | Phase 8 |
-| OD-T11 | Does payment creation wait for the provider? | Save, return `PENDING` and submit in the background. Merchants then follow status or webhooks | Project owner | Phase 3 |
 
 ## Closed
 
@@ -53,3 +50,6 @@ All closed on 25 December 2026.
 | OD-T4 | Integer minor units. [ADR-005](ADR/ADR-005.md) |
 | OD-T6 | One schema per module; row-level security is evaluated in Phase 2. [ADR-004](ADR/ADR-004.md) |
 | OD-T10 | Separate worker from the same codebase. Adopted as recommended when Phase 1 began |
+| OD-T5 | Keep idempotency keys for seven days. Adopted as recommended when Phase 3 began |
+| OD-T7 | Keep a final status when the provider later contradicts it, and open a review. Adopted as recommended when Phase 3 began |
+| OD-T11 | Save the payment, return `PENDING` and submit in the background. Adopted as recommended when Phase 3 began |

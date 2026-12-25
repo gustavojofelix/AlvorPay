@@ -2,6 +2,7 @@ using AlvorPay.Admin;
 using AlvorPay.BuildingBlocks.Infrastructure.Persistence;
 using AlvorPay.Modules.Audit.Infrastructure;
 using AlvorPay.Modules.Merchants.Infrastructure;
+using AlvorPay.Modules.Payments.Infrastructure;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -17,6 +18,7 @@ builder.Logging.AddConsole(options => options.LogToStandardErrorThreshold = LogL
     .SetMinimumLevel(LogLevel.Warning);
 builder.Services.AddPostgres(builder.Configuration);
 builder.Services.AddMerchantsModule(builder.Configuration);
+builder.Services.AddPaymentsPersistence();
 builder.Services.AddAuditModule();
 builder.Services.AddSingleton<AdminCommands>();
 

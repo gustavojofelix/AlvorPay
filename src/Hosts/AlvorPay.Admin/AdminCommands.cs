@@ -8,6 +8,8 @@ using AlvorPay.Modules.Merchants.Application.Merchants;
 using AlvorPay.Modules.Merchants.Domain;
 using AlvorPay.Modules.Merchants.Infrastructure;
 using AlvorPay.Modules.Merchants.Infrastructure.Persistence;
+using AlvorPay.Modules.Payments.Domain;
+using AlvorPay.Modules.Payments.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
@@ -34,6 +36,7 @@ public sealed class AdminCommands(IServiceScopeFactory scopeFactory, IOptions<Ap
           register-application <merchant ID> <name>     Create an application and print its ID
           issue-credential <application ID>             Create an API key and show it once
           revoke-credential <application ID> <credential ID>
+          list-payment-reviews                          Show payments that need a person to look at them
         """;
 
     private static readonly Actor Operator = new($"admin-cli:{Environment.UserName}", Environment.MachineName);
@@ -68,6 +71,7 @@ public sealed class AdminCommands(IServiceScopeFactory scopeFactory, IOptions<Ap
                 && Guid.TryParse(credential, out Guid credentialId) =>
                 Done(await services.GetRequiredService<RevokeCredentialHandler>().HandleAsync(
                     new RevokeCredential(applicationId, credentialId, Operator), cancellationToken)),
+            ["list-payment-reviews"] => await ListReviewsAsync(services, cancellationToken),
             _ => null,
         };
 
@@ -93,8 +97,24 @@ public sealed class AdminCommands(IServiceScopeFactory scopeFactory, IOptions<Ap
         CancellationToken cancellationToken)
     {
         await services.GetRequiredService<MerchantsDbContext>().Database.MigrateAsync(cancellationToken);
+        await services.GetRequiredService<PaymentsDbContext>().Database.MigrateAsync(cancellationToken);
         await services.GetRequiredService<AuditDbContext>().Database.MigrateAsync(cancellationToken);
         return Result.Success("Done");
+    }
+
+    private static async Task<Result<string>> ListReviewsAsync(
+        IServiceProvider services,
+        CancellationToken cancellationToken)
+    {
+        List<PaymentReview> reviews = await services.GetRequiredService<PaymentsDbContext>().Reviews
+            .AsNoTracking()
+            .Where(review => review.ClosedAt == null)
+            .OrderBy(review => review.OpenedAt)
+            .ToListAsync(cancellationToken);
+        return Result.Success(reviews.Count == 0
+            ? "No payment needs a review."
+            : string.Join(Environment.NewLine, reviews.Select(review =>
+                $"{review.OpenedAt:u}  payment {review.PaymentId}  {review.Reason}: {review.Details}")));
     }
 
     private static async Task<Result<string>> ChangeStatusAsync(

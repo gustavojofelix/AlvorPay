@@ -1,6 +1,6 @@
 # Provider contract
 
-Every provider adapter follows this contract so Payments can work without knowing which provider is used. It describes behaviour; the C# interfaces are designed in Phase 3 and tested against the mock provider first.
+Every provider adapter follows this contract so Payments can work without knowing which provider is used. The C# interfaces are `IPaymentProvider`, which every adapter implements, and one interface for each optional operation. So far that is `IPaymentStatusQuery`; the others are added when a verified provider needs them.
 
 ## Operations
 
@@ -30,7 +30,7 @@ An unrecognised provider code is **unknown**, never failed. It also raises an al
 ## Adapter obligations
 
 - Pass a stable AlvorPay reference on every submission.
-- Set explicit timeouts and support cancellation. Cancelling locally does not cancel at the provider, so the result is unknown.
+- Set an explicit timeout of at most one minute and support cancellation. Cancelling locally does not cancel at the provider, so the result is unknown.
 - Never retry a submission unless the provider documents that it is safe.
 - Convert money exactly. Reject an amount the provider cannot represent.
 - Keep the provider's code and reference for support, without exposing its models.
@@ -40,7 +40,7 @@ An unrecognised provider code is **unknown**, never failed. It also raises an al
 
 1. The official specification and its version are linked.
 2. Capabilities are recorded with evidence in [provider capabilities](provider-capabilities.md).
-3. Shared contract tests pass, including timeout and unknown-response cases.
+3. Shared contract tests pass (a class that inherits `PaymentProviderContract`), including timeout and unknown-response cases.
 4. Every documented result code is mapped.
 5. Callback verification is tested with forged and replayed messages.
 6. The sandbox journey has been run and recorded.

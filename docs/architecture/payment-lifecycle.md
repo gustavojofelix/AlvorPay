@@ -1,13 +1,13 @@
 # Payment lifecycle
 
-CLAUDE.md fixes the seven payment statuses. The transitions below are the proposed interpretation and need approval before Phase 3 (OD-T7 in [open decisions](../decisions/open-decisions.md)).
+CLAUDE.md fixes the seven payment statuses. The transitions below were adopted when Phase 3 began (OD-T7 in [open decisions](../decisions/open-decisions.md)).
 
 ## Statuses
 
 | Status | Meaning | Final |
 |---|---|---|
 | `CREATED` | Recorded by AlvorPay; nothing sent to a provider | No |
-| `PENDING` | Submission has started, or the customer still has to act | No |
+| `PENDING` | Queued for submission, being submitted, or waiting for the customer | No |
 | `PROCESSING` | The provider is working on it, or the outcome is unknown | No |
 | `SUCCEEDED` | Provider evidence confirms the money was collected | Yes |
 | `FAILED` | Provider evidence confirms the money was not collected, or it was never submitted | Yes |
@@ -19,7 +19,7 @@ CLAUDE.md fixes the seven payment statuses. The transitions below are the propos
 ```mermaid
 stateDiagram-v2
     [*] --> CREATED
-    CREATED --> PENDING: submission starts
+    CREATED --> PENDING: queued
     CREATED --> FAILED: cannot be submitted
     CREATED --> CANCELLED: cancelled by merchant
     CREATED --> EXPIRED: time limit passed
@@ -41,10 +41,10 @@ stateDiagram-v2
 
 1. **Acceptance is not success.** A provider accepting a request moves the payment to `PROCESSING` at most.
 2. **A timeout is not a failure.** It moves the payment to `PROCESSING` and starts a status check.
-3. **Time alone cannot expire a submitted payment.** The customer might still pay. AlvorPay first needs evidence that no collection occurred.
-4. **Record before calling.** `PENDING` and the payment attempt are saved before the provider call, so a crash leaves a trace to investigate.
+3. **Time alone cannot expire a submitted payment.** A payment still waiting for submission after 15 minutes expires, because no provider knows about it. Once submitted, the customer might still pay. AlvorPay first needs evidence that no collection occurred.
+4. **Record before calling.** The payment attempt is saved before the provider call, so a crash leaves a trace to investigate.
 5. **Never resubmit blindly.** If an attempt might have reached the provider, find out its outcome before sending another. A second submission could charge the customer twice.
-6. **Check the evidence.** Amount, currency and reference must match the payment. A mismatch raises a discrepancy and does not complete the payment.
+6. **Check the evidence.** Amount, currency and reference must match the payment. A mismatch opens a review and does not complete the payment.
 7. **Repeats are harmless.** The same evidence received twice causes one transition.
 
 Each transition records the previous and new status, UTC time, cause, evidence source and trace ID. Concurrent updates use optimistic concurrency, and the loser reloads and re-evaluates.
@@ -53,11 +53,15 @@ Each transition records the previous and new status, UTC time, cause, evidence s
 
 A provider may report success for a payment already marked `FAILED`, `EXPIRED` or `CANCELLED`. The customer has then been charged, so the message must never be discarded.
 
-**Proposal:** keep the final status, store the evidence, raise a high-priority discrepancy, and resolve it through an audited action such as a refund or a controlled correction. The alternative is to allow an automatic move to `SUCCEEDED`, which is simpler for finance staff but breaks the promise to merchants that final statuses do not change. OD-T7 covers this choice.
+The final status stays, because merchants rely on it not changing, and a review records the evidence. The same happens when a provider reports a failure for a payment marked `SUCCEEDED`. A person then resolves it, for example with a refund.
 
 ## If a status stays unknown
 
-Status checks repeat with increasing delays. After a configured limit the payment goes to a manual review queue and remains `PROCESSING`. A provider without status queries relies on callbacks and reconciliation, so its payments may stay unresolved for longer. Merchants need to know that before enabling it.
+Status checks start after 5 seconds, and each delay is twice the last, up to an hour. After ten unclear answers, about 45 minutes, a review opens. The payment remains `PROCESSING` and the hourly checks continue. A provider without status queries relies on callbacks and reconciliation, so its payments may stay unresolved for longer. Merchants need to know that before enabling it.
+
+## Reviews
+
+A review marks a payment that a person must look at. Its reason is an unknown outcome, a different amount, a mismatched provider reference, or a contradiction of a final status. `AlvorPay.Admin list-payment-reviews` shows the open ones. Closing a review is not built yet.
 
 ## Refunds
 

@@ -8,10 +8,13 @@ using AlvorPay.BuildingBlocks.Infrastructure.Persistence;
 using AlvorPay.IntegrationTests.Support;
 using AlvorPay.Modules.Audit.Infrastructure;
 using AlvorPay.Modules.Merchants.Infrastructure;
+using AlvorPay.Modules.Payments.Infrastructure;
+using AlvorPay.Modules.Providers.Infrastructure;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting.Internal;
 using Npgsql;
 using RabbitMQ.Client;
 
@@ -24,6 +27,13 @@ public sealed class PlatformHarness : IAsyncDisposable
     private readonly string _name;
     private readonly string _connectionString;
     private readonly List<IDisposable> _factories = [];
+
+    private static readonly Dictionary<string, string?> MockProvider = new()
+    {
+        ["Providers:EnableMock"] = "true",
+        ["Providers:Routes:MPESA"] = "MOCK",
+        ["Providers:Routes:EMOLA"] = "MOCK",
+    };
 
     private PlatformHarness(Containers containers)
     {
@@ -39,18 +49,24 @@ public sealed class PlatformHarness : IAsyncDisposable
             {
                 ["ConnectionStrings:AlvorPay"] = _connectionString,
                 ["ApiCredentials:Environment"] = "Sandbox",
-            })
+            }.Concat(MockProvider))
             .Build();
         ServiceCollection services = new();
         services.AddLogging();
+        services.AddSingleton<TimeProvider>(Time);
         services.AddPostgres(configuration);
         services.AddMerchantsModule(configuration);
+        services.AddProvidersModule(configuration, new HostingEnvironment { EnvironmentName = "Test" });
+        services.AddPaymentsModule(configuration);
         services.AddAuditModule();
         services.AddSingleton<AdminCommands>();
         Services = services.BuildServiceProvider(validateScopes: true);
     }
 
     public ServiceProvider Services { get; }
+
+    /// <summary>The clock used by <see cref="Services"/>. The API and worker hosts use the real time.</summary>
+    public AdjustableTime Time { get; } = new();
 
     public static async Task<PlatformHarness> StartAsync(Containers containers)
     {
@@ -98,6 +114,11 @@ public sealed class PlatformHarness : IAsyncDisposable
             {
                 builder.UseSetting("ConnectionStrings:AlvorPay", _connectionString);
                 builder.UseSetting("ApiCredentials:Environment", "Sandbox");
+                foreach ((string key, string? value) in MockProvider)
+                {
+                    builder.UseSetting(key, value);
+                }
+
                 foreach ((string key, string value) in settings)
                 {
                     builder.UseSetting(key, value);
@@ -122,7 +143,8 @@ public sealed class PlatformHarness : IAsyncDisposable
         await MessagingHarness.RunAsync(
             _containers.RabbitMq, "rabbitmqctl", "set_permissions", "-p", _name, broker.UserName, ".*", ".*", ".*");
         WebApplicationFactory<worker::Program> factory = new WebApplicationFactory<worker::Program>()
-            .WithWebHostBuilder(builder => builder
+            .WithWebHostBuilder(builder => MockProvider
+                .Aggregate(builder, (host, setting) => host.UseSetting(setting.Key, setting.Value))
                 .UseSetting("ConnectionStrings:AlvorPay", _connectionString)
                 .UseSetting("RabbitMq:HostName", broker.HostName)
                 .UseSetting("RabbitMq:Port", broker.Port.ToString(System.Globalization.CultureInfo.InvariantCulture))

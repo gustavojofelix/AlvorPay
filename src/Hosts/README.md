@@ -3,7 +3,7 @@
 Hosts start the application and wire modules together. They contain configuration, middleware and dependency registration, never business rules.
 
 - `AlvorPay.Api` serves the HTTP API under `/api/v1`.
-- `AlvorPay.Worker` runs message consumers, outbox dispatch and scheduled jobs. It is separate so that slow jobs cannot affect the API. It serves HTTP only for health checks.
+- `AlvorPay.Worker` submits and checks payments, and runs message consumers, outbox dispatch and clean-up jobs. It is separate so that slow jobs cannot affect the API. It serves HTTP only for health checks.
 
 - `AlvorPay.Admin` is a command-line program for Alvor staff. It applies migrations and manages merchants, applications and API keys. It stands in for the portal until staff can sign in (OD-T9 in [open decisions](../../docs/decisions/open-decisions.md)).
 

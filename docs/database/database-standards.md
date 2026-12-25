@@ -15,15 +15,16 @@ AlvorPay uses one PostgreSQL database. [ADR-004](../decisions/ADR/ADR-004.md) se
 
 ## Constraints are the last line of defence
 
-Application checks can lose a race; constraints cannot. Planned examples:
+Application checks can lose a race; constraints cannot. Examples:
 
 - amounts greater than zero
 - unique application, operation and idempotency key
 - unique provider and provider reference, when a reference exists
-- unique provider and callback identity
+- one submission attempt for each payment
+- unique provider and callback identity, once callbacks exist
 - unique consumer and message ID in the inbox
 
-Whether a merchant reference must be unique within an application is decided with the payment API in Phase 3.
+A merchant reference is **not** unique within an application. One order can need several payments, for example after a failure. The idempotency key is what prevents a duplicate.
 
 ## Tenant scoping
 

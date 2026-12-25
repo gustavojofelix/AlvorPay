@@ -1,4 +1,3 @@
-using AlvorPay.BuildingBlocks.Infrastructure.Messaging;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
@@ -22,13 +21,13 @@ public static class TelemetryExtensions
             .ConfigureResource(resource => resource.AddService(serviceName))
             .WithLogging()
             .WithTracing(tracing => tracing
-                .AddSource(MessagingTelemetry.Name)
+                .AddSource("AlvorPay.*")
                 .AddAspNetCoreInstrumentation(options =>
                     options.Filter = context => !context.Request.Path.StartsWithSegments("/health"))
                 .AddHttpClientInstrumentation()
                 .AddNpgsql())
             .WithMetrics(metrics => metrics
-                .AddMeter(MessagingTelemetry.Name)
+                .AddMeter("AlvorPay.*")
                 .AddAspNetCoreInstrumentation()
                 .AddHttpClientInstrumentation());
 

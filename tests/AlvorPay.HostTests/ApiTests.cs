@@ -74,4 +74,22 @@ public sealed class ApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
 
         Assert.Contains("Environment", exception.Message, StringComparison.Ordinal);
     }
+
+    [Theory]
+    [InlineData("Production", "Sandbox")]
+    [InlineData("Development", "Live")]
+    public void The_mock_provider_is_refused_where_real_money_moves(string environment, string keys)
+    {
+        using WebApplicationFactory<api::Program> unsafeHost = new WebApplicationFactory<api::Program>()
+            .WithWebHostBuilder(builder => builder
+                .UseEnvironment(environment)
+                .UseSetting("ConnectionStrings:AlvorPay", ApiFactory.UnreachableDatabase)
+                .UseSetting("ApiCredentials:Environment", keys)
+                .UseSetting("Providers:EnableMock", "true"));
+
+        InvalidOperationException exception =
+            Assert.Throws<InvalidOperationException>(() => unsafeHost.CreateClient());
+
+        Assert.Contains("mock provider", exception.Message, StringComparison.Ordinal);
+    }
 }

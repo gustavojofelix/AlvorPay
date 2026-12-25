@@ -1,0 +1,29 @@
+<ds-data-table
+  [caption]="caption()"
+  [columns]="columns()"
+  [rows]="payments()"
+  [loading]="loading()"
+>
+  <ng-template dsCell="reference" [dsCellOf]="payments()" let-payment>
+    <a class="reference" [routerLink]="[detailsLink(), payment.id]"
+      >{{ payment.merchantReference }}</a
+    >
+  </ng-template>
+  <ng-template dsCell="method" [dsCellOf]="payments()" let-payment>
+    <span class="method">{{ methodNames[payment.method] }}</span>
+  </ng-template>
+  <ng-template dsCell="customer" [dsCellOf]="payments()" let-payment>
+    <span class="secondary">{{ payment.customerPhoneNumber }}</span>
+  </ng-template>
+  <ng-template dsCell="status" [dsCellOf]="payments()" let-payment>
+    <pay-status-badge [status]="payment.status" />
+  </ng-template>
+  <ng-template dsCell="date" [dsCellOf]="payments()" let-payment>
+    <time class="secondary" [attr.datetime]="payment.createdAt">
+      {{ format.dateTime(payment.createdAt) }}
+    </time>
+  </ng-template>
+  <ng-template dsCell="amount" [dsCellOf]="payments()" let-payment>
+    <strong class="amount">{{ format.money(payment.amount) }}</strong>
+  </ng-template>
+</ds-data-table>

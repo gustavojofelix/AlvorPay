@@ -1,23 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import {
-  Button,
-  Card,
-  Cell,
-  DataTable,
-  EmptyState,
-  Skeleton,
-  StatCard,
-  TableColumn,
-} from '@alvorpay/design-system/components';
+import { Button, Card, EmptyState, Skeleton, StatCard } from '@alvorpay/design-system/components';
 import { DashboardLayout, PageContainer, PageHeader } from '@alvorpay/design-system/layouts';
-import {
-  OPEN_STATUSES,
-  PAYMENT_METHOD_NAMES,
-  PaymentStatusBadge,
-  countPayments,
-  successRate,
-} from '@alvorpay/payments';
+import { OPEN_STATUSES, PaymentsTable, countPayments, successRate } from '@alvorpay/payments';
 import { Formatter, I18n, usePageTitle } from '@alvorpay/shared/services';
 import { ErrorState } from '@alvorpay/shared/ui';
 import { HelpNote } from '../help-note/help-note';
@@ -33,16 +18,14 @@ import { DASHBOARD_TEXTS } from './texts';
   imports: [
     Button,
     Card,
-    Cell,
     DashboardLayout,
-    DataTable,
     EmptyState,
     ErrorState,
     HelpNote,
     MethodBreakdown,
     PageContainer,
     PageHeader,
-    PaymentStatusBadge,
+    PaymentsTable,
     RangePicker,
     RouterLink,
     Skeleton,
@@ -59,7 +42,6 @@ export class DashboardPage {
   protected readonly store = inject(DashboardStore);
   protected readonly format = inject(Formatter);
   protected readonly text = inject(I18n).texts(DASHBOARD_TEXTS);
-  protected readonly methodNames = PAYMENT_METHOD_NAMES;
 
   /** Null while loading, which the cards show as a placeholder. */
   protected readonly figures = computed(() => {
@@ -80,18 +62,6 @@ export class DashboardPage {
   protected readonly isEmpty = computed(() => {
     const summary = this.store.summary();
     return summary !== null && countPayments(summary) === 0;
-  });
-
-  protected readonly columns = computed<readonly TableColumn[]>(() => {
-    const text = this.text();
-    return [
-      { key: 'reference', heading: text.reference },
-      { key: 'method', heading: text.method },
-      { key: 'customer', heading: text.customer },
-      { key: 'status', heading: text.status },
-      { key: 'date', heading: text.date },
-      { key: 'amount', heading: text.amount, numeric: true },
-    ];
   });
 
   constructor() {

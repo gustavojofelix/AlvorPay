@@ -110,10 +110,11 @@ Needs: provider statement access.
 Needs: OD-T9. Frontend work started early with invented data. [Backend dependencies](frontend/backend-dependencies.md) lists what each part waits for.
 
 - [x] Nx workspace, design tokens, themes and translations
-- [ ] ADR-014 (frontend workspace) and ADR-015 (portal sessions) approved by the project owner
+- [x] ADR-014 (frontend workspace) and ADR-015 (portal sessions) approved by the project owner
 - [ ] Sign-in and route guards. The pages and guards exist with a demo adapter; real sign-in waits for OD-T9
 - [ ] Merchant dashboard. The page exists with demo data; totals need an endpoint
-- [ ] Transactions, payment details and refunds
+- [ ] Transactions and payment details. The pages exist with demo data; they need a payments endpoint for signed-in users
+- [ ] Refunds
 - [ ] Applications, credentials and webhooks, including sending a dead delivery again
 - [ ] Correcting a payment that stays unresolved, with a second approver
 - [ ] Administration, onboarding and discrepancies

@@ -76,3 +76,45 @@ test('a dialog keeps the focus and gives it back', async ({ page }) => {
   await expect(dialog).toBeHidden();
   await expect(opener).toBeFocused();
 });
+
+test('pages through transactions, and returns to the same page', async ({ page, isMobile }) => {
+  await signIn(page);
+  await openMenu(page, isMobile);
+  await page.getByRole('link', { name: 'Transações' }).click();
+  const table = page.getByRole('table', { name: 'Transações' });
+  const links = table.getByRole('link');
+  await expect(links).toHaveCount(20);
+  const newest = await links.first().getAttribute('href');
+
+  await page.getByRole('button', { name: 'Página seguinte' }).click();
+  await expect(page.getByText('Página 2 · 20 pagamentos')).toBeVisible();
+  await expect(links.first()).not.toHaveAttribute('href', newest ?? '');
+  const reference = (await links.first().textContent())?.trim() ?? '';
+  await links.first().click();
+  await expect(page.getByRole('heading', { level: 1, name: reference })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1, name: reference })).toBeVisible();
+
+  await page.goBack();
+  await expect(page.getByText('Página 2 · 20 pagamentos')).toBeVisible();
+  await page.getByRole('button', { name: 'Página anterior' }).click();
+  await expect(links.first()).toHaveAttribute('href', newest ?? '');
+});
+
+test('finds a payment by its reference', async ({ page }) => {
+  await signIn(page);
+  await page.goto('/transactions');
+  const links = page.getByRole('table', { name: 'Transações' }).getByRole('link');
+  const reference = (await links.first().textContent())?.trim() ?? '';
+  const search = page.getByRole('searchbox', { name: 'Referência completa' });
+  await search.fill(reference);
+  await search.press('Enter');
+  await expect(page.getByText(`Pagamentos com a referência ${reference}`)).toBeVisible();
+  await expect(links.first()).toHaveText(reference);
+
+  await search.fill('NAO-EXISTE');
+  await search.press('Enter');
+  await expect(page.getByText('Nenhum pagamento com esta referência')).toBeVisible();
+  await page.getByRole('link', { name: 'Limpar pesquisa' }).click();
+  await expect(links).toHaveCount(20);
+});

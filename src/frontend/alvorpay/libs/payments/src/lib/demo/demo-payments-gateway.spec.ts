@@ -43,6 +43,21 @@ describe('demo payments', () => {
     expect(ids).toEqual([...ids].sort().reverse());
   });
 
+  it('finds a payment again, but only for its own merchant', async () => {
+    const { items } = await list({ limit: 60 });
+    const gateway = TestBed.inject(PaymentsGateway);
+    const last = items[59];
+    expect(await firstValueFrom(gateway.get('a', last.id))).toEqual(last);
+    for (const [merchantId, id] of [
+      ['b', last.id],
+      ['a', 'nonsense'],
+    ]) {
+      await expect(firstValueFrom(gateway.get(merchantId, id))).rejects.toMatchObject({
+        kind: 'not-found',
+      });
+    }
+  });
+
   it('never shows the future, or a phone number', async () => {
     const { items } = await list({ limit: 100 });
     expect(items.every((payment) => Date.parse(payment.createdAt) <= NOW.getTime())).toBe(true);

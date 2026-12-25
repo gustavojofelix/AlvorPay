@@ -6,6 +6,10 @@ import { PaymentsGateway } from './payments-gateway';
 
 @Injectable()
 class UnavailablePayments implements PaymentsGateway, PaymentReportsGateway {
+  get(): Observable<never> {
+    return notIntegrated();
+  }
+
   list(): Observable<never> {
     return notIntegrated();
   }

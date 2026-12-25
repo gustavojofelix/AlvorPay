@@ -1,0 +1,69 @@
+<ds-page-container>
+  <ds-page-header [heading]="heading()" [breadcrumbs]="breadcrumbs()">
+    @if (payment()) {
+    <button dsButton type="button" [loading]="resource.isLoading()" (click)="resource.reload()">
+      {{ text().refresh }}
+    </button>
+    }
+  </ds-page-header>
+
+  @if (resource.error(); as error) {
+  <ds-card>
+    <sh-error-state [error]="error" (retried)="resource.reload()" />
+    <p class="all"><a routerLink="/transactions">{{ text().all }}</a></p>
+  </ds-card>
+  } @else if (payment(); as payment) {
+  <ds-card>
+    <div class="outcome">
+      <p class="amount">{{ format.money(payment.amount) }}</p>
+      <pay-status-badge [status]="payment.status" />
+    </div>
+    @if (explanation(); as explanation) {
+    <ds-alert [tone]="explanation.tone">
+      @for (sentence of explanation.sentences; track sentence) {
+      <p>{{ sentence }}</p>
+      }
+    </ds-alert>
+    }
+  </ds-card>
+
+  <ds-card [heading]="text().information">
+    <dl class="fields">
+      <div>
+        <dt>{{ names().reference }}</dt>
+        <dd>{{ payment.merchantReference }}</dd>
+      </div>
+      <div>
+        <dt>{{ names().method }}</dt>
+        <dd>{{ methodNames[payment.method] }}</dd>
+      </div>
+      <div>
+        <dt>{{ names().customer }}</dt>
+        <dd>{{ payment.customerPhoneNumber }}</dd>
+      </div>
+      <div>
+        <dt>{{ names().providerReference }}</dt>
+        <dd>{{ payment.providerReference ?? text().noProviderReference }}</dd>
+      </div>
+      <div>
+        <dt>{{ names().createdAt }}</dt>
+        <dd>
+          <time [attr.datetime]="payment.createdAt">{{ format.dateTime(payment.createdAt) }}</time>
+        </dd>
+      </div>
+      <div>
+        <dt>{{ names().updatedAt }}</dt>
+        <dd>
+          <time [attr.datetime]="payment.updatedAt">{{ format.dateTime(payment.updatedAt) }}</time>
+        </dd>
+      </div>
+      <div class="wide">
+        <dt>{{ names().id }}</dt>
+        <dd class="id">{{ payment.id }}</dd>
+      </div>
+    </dl>
+  </ds-card>
+  } @else {
+  <ds-card aria-busy="true"><ds-skeleton class="placeholder" /></ds-card>
+  }
+</ds-page-container>

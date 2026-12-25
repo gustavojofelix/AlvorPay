@@ -6,6 +6,8 @@
 }
 
 .item {
+  min-width: 0;
+  overflow-wrap: anywhere;
   display: flex;
   align-items: center;
   gap: var(--ap-space-1);

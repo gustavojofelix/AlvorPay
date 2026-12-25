@@ -5,5 +5,14 @@
   "prefix": "tx",
   "projectType": "library",
   "tags": ["type:feature", "scope:transactions"],
-  "targets": {}
+  "targets": {
+    "test": {
+      "executor": "@angular/build:unit-test",
+      "options": {
+        "buildTarget": "merchant-portal:build:development",
+        "tsConfig": "libs/transactions/tsconfig.spec.json",
+        "watch": false
+      }
+    }
+  }
 }

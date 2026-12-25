@@ -5,20 +5,12 @@ import { PlannedPage } from '@alvorpay/shared/ui';
 export const TRANSACTION_ROUTES: Routes = [
   {
     path: 'transactions',
-    component: PlannedPage,
-    data: {
-      text: defineTranslations({ pt: { title: 'Transações' }, en: { title: 'Transactions' } }),
-    },
+    loadComponent: () => import('./transactions/transactions').then((f) => f.TransactionsPage),
   },
   {
     path: 'transactions/:id',
-    component: PlannedPage,
-    data: {
-      text: defineTranslations({
-        pt: { title: 'Detalhes da transação' },
-        en: { title: 'Transaction details' },
-      }),
-    },
+    loadComponent: () =>
+      import('./payment-details/payment-details').then((f) => f.PaymentDetailsPage),
   },
   {
     path: 'refunds',

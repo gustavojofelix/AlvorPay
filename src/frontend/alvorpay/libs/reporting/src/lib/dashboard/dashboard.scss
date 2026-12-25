@@ -9,18 +9,3 @@ ds-dashboard-layout {
 .placeholder {
   height: 9rem;
 }
-
-.reference,
-.amount {
-  font-weight: var(--ap-weight-medium);
-}
-
-.reference,
-.method,
-.amount {
-  white-space: nowrap;
-}
-
-.secondary {
-  color: var(--ap-text-secondary);
-}

@@ -7,7 +7,9 @@ The portals need these before they can show real data. Nothing here is an agreed
 | Sign-in, sign-out and current session for people | Every portal | None | OD-T9, [ADR-015](../decisions/ADR/ADR-015.md) |
 | The merchants a user belongs to, and their roles | Merchant selector, guards | None. The Identity module is planned | OD-T9 |
 | Registration and password recovery | Sign-in pages | None | OD-T9; OD-R5 for the data to collect |
-| Payments of a merchant, for a signed-in user | Recent payments, transactions | `GET /api/v1/payments` works only with an API key and returns one application's payments | OD-T9 |
+| Payments of a merchant, for a signed-in user: a list and one by ID | Recent payments, transactions, payment details | `GET /api/v1/payments` and `GET /api/v1/payments/{id}` work only with an API key and return one application's payments | OD-T9 |
+| Filters for status, method and dates, and a partial reference search | Transactions | Only an exact `merchantReference`. The page offers no more than that | A decision on the contract |
+| The status history of a payment | Payment details | Recorded in the database, but no endpoint returns it. The page shows only the creation and last update | A decision on the contract |
 | Totals by day, status and method for a range of dates | Dashboard | None | A decision on who owns reports |
 | Applications, API keys, webhooks and delivery history | Later pages | Admin commands only | OD-T9 |
 | Refunds | Later pages | Planned for Phase 6 | Verified provider capability |

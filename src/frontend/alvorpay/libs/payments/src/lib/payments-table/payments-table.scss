@@ -1,0 +1,18 @@
+.reference,
+.amount {
+  font-weight: var(--ap-weight-medium);
+}
+
+// Merchants choose their references, which can have 100 characters without a space.
+.reference {
+  overflow-wrap: anywhere;
+}
+
+.method,
+.amount {
+  white-space: nowrap;
+}
+
+.secondary {
+  color: var(--ap-text-secondary);
+}

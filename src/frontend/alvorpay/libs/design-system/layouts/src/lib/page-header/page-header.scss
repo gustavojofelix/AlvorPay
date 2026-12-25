@@ -12,6 +12,7 @@
 }
 
 .heading {
+  overflow-wrap: anywhere;
   font-size: var(--ap-text-2xl);
   letter-spacing: -0.02em;
 }

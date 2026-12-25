@@ -6,7 +6,7 @@ The workspace is in [src/frontend/alvorpay](../../src/frontend/alvorpay/README.m
 
 | Application | Port | State |
 |---|---|---|
-| `merchant-portal` | 4200 | Sign-in pages, shell and dashboard. Other pages say that they are in development |
+| `merchant-portal` | 4200 | Sign-in pages, shell, dashboard, transactions and payment details. Other pages say that they are in development |
 | `developer-portal` | 4201 | Starting point only |
 | `admin-portal` | 4202 | Starting point only |
 | `checkout` | 4203 | Starting point only |
@@ -22,10 +22,11 @@ The workspace is in [src/frontend/alvorpay](../../src/frontend/alvorpay/README.m
 | `design-system/icons`, `components`, `layouts` | design | Icons, logo, components and page layouts |
 | `design-system/gallery` | feature | Every component on one page, at `/design-system` in development |
 | `shared/ui` | ui | Error state, preferences menu, demonstration notice, planned page |
-| `payments` | domain | Payment types, gateways, status badge and demo data |
+| `payments` | domain | Payment types, gateways, payments table, status badge and demo data |
 | `authentication`, `navigation` | platform | Session, guards, sign-in pages; the shell of a portal |
 | `reporting` | feature | Dashboard |
-| `transactions`, `merchant`, `webhooks`, `developer-tools` | feature | Routes for planned pages |
+| `transactions` | feature | Transactions and payment details; refunds are planned |
+| `merchant`, `webhooks`, `developer-tools` | feature | Routes for planned pages |
 
 A library may use its own type and those above it in this list: model, util, service, design, ui, domain, platform. Features cannot import other features. ESLint enforces this in `eslint.config.mjs`.
 
@@ -48,6 +49,7 @@ Demo payments are generated from the merchant and the day. Totals and lists come
 
 ## Rules worth knowing
 
+- The search and page of a list are in the address, so that reloading and going back keep them. A cursor leads only forward, so the address holds the cursor of every page so far.
 - Amounts are integers in minor units. Formatting works on digits and never divides.
 - Show the currency code, not a symbol. Dates use Mozambican time, whatever the browser says.
 - Use tokens such as `var(--ap-space-4)`. Do not write colours or sizes in a component.

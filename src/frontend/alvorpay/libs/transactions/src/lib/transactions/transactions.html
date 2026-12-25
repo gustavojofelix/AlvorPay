@@ -1,0 +1,47 @@
+<ds-page-container>
+  <ds-page-header [heading]="text().title" [description]="text().description">
+    <button dsButton type="button" [loading]="page.isLoading()" (click)="page.reload()">
+      {{ text().refresh }}
+    </button>
+  </ds-page-header>
+
+  <ds-card>
+    <form class="search" role="search" [formGroup]="form" (ngSubmit)="search()">
+      <ds-search-input class="reference" formControlName="reference" [label]="text().searchLabel" />
+      <button dsButton type="submit">{{ text().search }}</button>
+      <p class="hint">{{ text().searchHint }}</p>
+    </form>
+
+    @if (reference(); as searched) {
+    <p class="results">
+      <span class="searched">{{ text().results(searched) }}</span>
+      <a routerLink="/transactions">{{ text().clear }}</a>
+    </p>
+    } @if (page.error(); as error) {
+    <sh-error-state [error]="error" (retried)="page.reload()" />
+    } @else if (loading() || payments().length > 0) {
+    <pay-payments-table
+      detailsLink="/transactions"
+      [caption]="text().title"
+      [payments]="payments()"
+      [loading]="loading()"
+    />
+    } @else if (reference()) {
+    <ds-empty-state
+      icon="search"
+      [heading]="text().notFound"
+      [description]="text().notFoundDescription"
+    />
+    } @else {
+    <ds-empty-state [heading]="text().noneYet" />
+    } @if (cursor().length > 0 || nextCursor()) {
+    <ds-pagination
+      [summary]="summary()"
+      [hasPrevious]="cursor().length > 0"
+      [hasNext]="nextCursor() !== null"
+      (previous)="previous()"
+      (next)="next()"
+    />
+    }
+  </ds-card>
+</ds-page-container>

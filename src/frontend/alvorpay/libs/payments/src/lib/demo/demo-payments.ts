@@ -73,3 +73,9 @@ function demoId(createdAt: number, random: number): string {
     .padStart(12, '0');
   return `${time.slice(0, 8)}-${time.slice(8)}-7000-8000-${tail}`;
 }
+
+/** The creation time in an identifier made by `demoId`, or null for any other text. */
+export function demoTimeOf(id: string): Date | null {
+  const match = /^([0-9a-f]{8})-([0-9a-f]{4})-7000-8000-[0-9a-f]{12}$/.exec(id);
+  return match && new Date(parseInt(match[1] + match[2], 16));
+}

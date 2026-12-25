@@ -28,5 +28,16 @@ for (const theme of ['light', 'dark'] as const) {
       await expect(page.getByRole('slider')).toBeVisible();
       await expectNoViolations(page);
     });
+
+    test('the transactions and a payment have no violations', async ({ page }) => {
+      await signIn(page);
+      await page.goto('/transactions');
+      const payment = page.getByRole('table', { name: 'Transações' }).getByRole('link').first();
+      await expect(payment).toBeVisible();
+      await expectNoViolations(page);
+      await payment.click();
+      await expect(page.getByText('ID do pagamento')).toBeVisible();
+      await expectNoViolations(page);
+    });
   });
 }

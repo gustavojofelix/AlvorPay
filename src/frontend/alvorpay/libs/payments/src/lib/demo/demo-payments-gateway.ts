@@ -1,15 +1,15 @@
 import { Injectable, InjectionToken, inject } from '@angular/core';
 import { Observable, defer, delay, of } from 'rxjs';
-import { DEFAULT_CURRENCY } from '@alvorpay/shared/constants';
-import { CursorPage, DateRange } from '@alvorpay/shared/models';
+import { BUSINESS_TIME_ZONE, DEFAULT_CURRENCY } from '@alvorpay/shared/constants';
+import { ApiError, CursorPage, DateRange } from '@alvorpay/shared/models';
 import { Clock } from '@alvorpay/shared/services';
-import { addDays, daysIn, previousRange } from '@alvorpay/shared/utilities';
+import { addDays, dayInZone, daysIn, previousRange } from '@alvorpay/shared/utilities';
 import { toPayment } from '../api/to-payment';
 import { PAYMENT_METHODS, PAYMENT_STATUSES, Payment, PaymentStatus } from '../payment';
 import { PaymentReportsGateway } from '../payment-reports-gateway';
 import { PaymentSummary } from '../payment-summary';
 import { PaymentQuery, PaymentsGateway } from '../payments-gateway';
-import { demoPaymentsOn } from './demo-payments';
+import { demoPaymentsOn, demoTimeOf } from './demo-payments';
 
 const DAYS_OF_HISTORY = 400;
 
@@ -21,6 +21,21 @@ export const DEMO_DELAY = new InjectionToken<number>('DEMO_DELAY');
 export class DemoPaymentsGateway implements PaymentsGateway, PaymentReportsGateway {
   private readonly clock = inject(Clock);
   private readonly delay = inject(DEMO_DELAY);
+
+  get(merchantId: string, id: string): Observable<Payment> {
+    return this.answer(() => {
+      const createdAt = demoTimeOf(id);
+      const payment =
+        createdAt &&
+        this.paymentsOn(merchantId, dayInZone(createdAt, BUSINESS_TIME_ZONE)).find(
+          (candidate) => candidate.id === id,
+        );
+      if (!payment) {
+        throw new ApiError('not-found');
+      }
+      return payment;
+    });
+  }
 
   list(query: PaymentQuery): Observable<CursorPage<Payment>> {
     return this.answer(() => {

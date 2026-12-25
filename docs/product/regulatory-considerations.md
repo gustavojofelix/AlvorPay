@@ -20,6 +20,8 @@ Working through licensed partners and not holding funds reduces risk, but we hav
 
 **Capital.** The same guide lists minimum capital of 100,000 MT for aggregators limited to payment facilitation and 4,000,000 MT for those with the wider scope. [Licensing guide][guide]
 
+**Hosting.** Notice 6/GBM/2026, in force since the end of October 2026, applies to credit institutions and *sociedades financeiras*. Law 20/2020 counts payment aggregators among the latter (Article 6). Their primary data centres and core systems must be in Mozambique (Articles 4 and 7). A secondary data centre or a system that is not core may be abroad, with authorisation. So if AlvorPay is an aggregator, this limits where the platform can run. [Notice 6/GBM/2026][hosting]
+
 **Caution about the guide.** It is based on Decree 99/2019, which Decree 50/2024 revoked. Treat its capital amounts, time limits and document list as indicative until Banco de Moçambique or counsel confirms the current ones.
 
 ## Other areas to assess
@@ -28,6 +30,7 @@ Working through licensed partners and not holding funds reduces risk, but we hav
 |---|---|---|
 | Flow of funds | Determines whether AlvorPay ever controls customer or merchant money | OD-R2 |
 | VukaSave | Pooled contributions may count as a different regulated activity | OD-R3 |
+| Hosting | Notice 6/GBM/2026 and the cloud regulation, Decree 72/2025, may require hosting in Mozambique and a registered cloud provider. We have not read the decree | OD-R4, OD-T8 |
 | Personal data | Phone numbers and transactions are personal data. Press reports say parliament approved a data protection bill in December 2026; we have not confirmed publication or its start date | OD-R4 |
 | Cybersecurity | Laws 13/2026 and 14/2026 are [reported by PwC][pwc] to be in force since 29 September 2026. Banco de Moçambique's Notice 02/GBM/2024 sets cyber risk and resilience guidelines | OD-R4 |
 | Merchant due diligence | Anti-money-laundering duties may apply to onboarding | OD-R5 |
@@ -47,11 +50,12 @@ Working through licensed partners and not holding funds reduces risk, but we hav
 2. Does the answer differ between Alvor's own applications and external merchants?
 3. If authorisation is needed, what are the current capital, governance and reporting requirements?
 4. If a partner's licence covers the activity, what must the contract and merchant terms say?
-5. Which record-keeping, data location and incident-reporting duties apply?
+5. Which record-keeping, data location and incident-reporting duties apply? In particular, does Notice 6/GBM/2026 apply, and is portal sign-in a core system under it?
 6. Can sandbox and pilot activity start before authorisation?
 
 [law]: https://bancomoc.mz/media/sakomsy0/_pt_18_lei-20-2020_31-de-dezembro-lei-das-institui%C3%A7%C3%B5es-de-cr%C3%A9dito-e-sociedades-financeiras-licsf.pdf
 [decree]: https://www.bancomoc.mz/media/jcdnvi0r/decreto-50-2024-11-de-julho-regulamento-da-lei-das-institui%C3%A7%C3%B5es-de-cr%C3%A9dito-e-sociedades-financeiras.pdf
 [guide]: https://www.bancomoc.mz/media/g13mwypr/licenciamento-de-empresas-prestadoras-de-servi%C3%A7os-de-pagamentos.pdf
+[hosting]: https://bancomoc.mz/media/j2fgaf3a/aviso-6_gbm_2026-de-18-de-agosto_-br_166_i_s%C3%A9rie_2026_31-de-agosto.pdf
 [network]: https://www.bancomoc.mz/media/wztpx2vc/aviso-2-gbm-2026-de-2-de-junho-regras-de-liga%C3%A7%C3%A3o-%C3%A0-rede-%C3%BAnica-de-pagamentos.pdf
 [pwc]: https://www.pwc.com/mz/pt/temas-actuais/leis-n-13-2026-n-14-2026-mocambique.html

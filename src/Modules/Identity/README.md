@@ -9,4 +9,4 @@
 - A user sees only merchants they belong to. Alvor staff access is explicit, limited and audited.
 - Role and membership changes produce audit records.
 
-**Open:** how portal users authenticate (OD-T9 in [open decisions](../../../docs/decisions/open-decisions.md)).
+**Not built yet.** [ADR-016](../../../docs/decisions/ADR/ADR-016.md) decides how portal users sign in.

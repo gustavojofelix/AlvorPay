@@ -107,11 +107,16 @@ Needs: provider statement access.
 
 ## Phase 8: Portal
 
-Needs: OD-T9. Frontend work started early with invented data. [Backend dependencies](frontend/backend-dependencies.md) lists what each part waits for.
+Sign-in is decided in [ADR-016](decisions/ADR/ADR-016.md). Frontend work started early with invented data. [Backend dependencies](frontend/backend-dependencies.md) lists what each part waits for.
 
 - [x] Nx workspace, design tokens, themes and translations
 - [x] ADR-014 (frontend workspace) and ADR-015 (portal sessions) approved by the project owner
-- [ ] Sign-in and route guards. The pages and guards exist with a demo adapter; real sign-in waits for OD-T9
+- [ ] Sign-in and route guards. The pages and guards exist with a demo adapter; real sign-in waits for the items below
+- [ ] Rules of ADR-016 approved by the project owner
+- [ ] Identity module: users, memberships, invitations and audit records
+- [ ] Sign-in with a second factor, server sessions and password recovery. Needs an email service
+- [ ] Portal endpoints that check membership, with cross-merchant tests
+- [ ] Second-factor pages in the portal, connected to the real endpoints
 - [ ] Merchant dashboard. The page exists with demo data; totals need an endpoint
 - [ ] Transactions and payment details. The pages exist with demo data; they need a payments endpoint for signed-in users
 - [x] Settings for language and theme

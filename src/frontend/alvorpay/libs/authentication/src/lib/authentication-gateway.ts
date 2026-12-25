@@ -12,8 +12,8 @@ export interface Registration extends Credentials {
 }
 
 /**
- * What the portal needs from sign-in. How users sign in is undecided (OD-T9), so this is the
- * only place that a real implementation has to plug into. See ADR-015.
+ * What the portal needs from sign-in, and the only place that a real implementation plugs into.
+ * The backend does not exist yet. See ADR-015 and ADR-016.
  */
 export abstract class AuthenticationGateway {
   /** The current session, or null when nobody is signed in. */

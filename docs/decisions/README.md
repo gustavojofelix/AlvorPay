@@ -19,6 +19,7 @@ An Architecture Decision Record (ADR) captures one significant decision, its con
 | [ADR-013](ADR/ADR-013.md) | Separate database accounts and row-level security | Accepted |
 | [ADR-014](ADR/ADR-014.md) | Frontend workspace | Accepted |
 | [ADR-015](ADR/ADR-015.md) | Portal sessions | Accepted |
+| [ADR-016](ADR/ADR-016.md) | Sign-in for portal users | Product accepted; rules proposed |
 
 ADRs 003, 006 and 008 record rules already set in [CLAUDE.md](../../CLAUDE.md). The project owner approved 002, 004, 005, 007, 009, 010, 011, 012, 013, 014 and 015 on 25 December 2026.
 

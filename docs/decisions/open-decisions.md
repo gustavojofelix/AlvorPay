@@ -35,8 +35,7 @@ Background: [provider capabilities](../integrations/provider-capabilities.md).
 
 | ID | Question | Recommendation | Owner | Needed by |
 |---|---|---|---|---|
-| OD-T8 | Where is the platform hosted, and which secrets manager is used? | Choose after OD-R4. Must allow M-Pesa callback ports from 11000 to 19000 | Engineering, Security | Phase 5 for callbacks; blocks Phase 10 |
-| OD-T9 | How do portal users sign in? | Use an established identity product with multi-factor authentication. [ADR-015](ADR/ADR-015.md) already decides how the browser holds the session | Engineering, Security | Phase 8 |
+| OD-T8 | Where is the platform hosted, and which secrets manager is used? | Choose after OD-R1 and OD-R4: [Notice 6/GBM/2026](../product/regulatory-considerations.md#what-the-sources-say) may require hosting in Mozambique. Must allow M-Pesa callback ports from 11000 to 19000 | Engineering, Security | Phase 5 for callbacks; blocks Phase 10 |
 
 ## Closed
 
@@ -52,4 +51,5 @@ All closed on 25 December 2026.
 | OD-T10 | Separate worker from the same codebase. Adopted as recommended when Phase 1 began |
 | OD-T5 | Keep idempotency keys for seven days. Adopted as recommended when Phase 3 began |
 | OD-T7 | Keep a final status when the provider later contradicts it, and open a review. Adopted as recommended when Phase 3 began |
+| OD-T9 | Portal users sign in with ASP.NET Core Identity. [ADR-016](ADR/ADR-016.md) |
 | OD-T11 | Save the payment, return `PENDING` and submit in the background. Adopted as recommended when Phase 3 began |

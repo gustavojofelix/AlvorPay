@@ -12,7 +12,7 @@ Phases run in order of dependency. Dates are not set, because several phases dep
 | 5. M-Pesa sandbox | First real adapter, passing contract tests | OD-P1, OD-P4, OD-P5 |
 | 6. Refunds | Refund lifecycle where capabilities are verified | Verified refund capability |
 | 7. Reconciliation | Statement import, matching and discrepancy handling | Provider statement access |
-| 8. Portal | Merchant and administration interface | OD-T9 |
+| 8. Portal | Merchant and administration interface | Settled for sign-in; OD-R5 for registration |
 | 9. e-Mola and cards | Remaining adapters | OD-P2, OD-P3, OD-R6 |
 | 10. Production readiness | Pilot with one internal application | OD-R1, OD-R2, OD-R4, OD-R5, OD-T8 |
 

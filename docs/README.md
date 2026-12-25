@@ -35,4 +35,5 @@
 - [How decisions work, and the ADR index](decisions/README.md)
 - [Open decisions](decisions/open-decisions.md)
 - [Implementation tracker](IMPLEMENTATION_TRACKER.md)
+- [Identity product comparison](reports/identity-product-comparison.md), the background to ADR-016
 - [Repository initialisation report](reports/repository-initialization-report.md)

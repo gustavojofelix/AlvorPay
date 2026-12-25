@@ -19,7 +19,7 @@ function notIntegrated(): Observable<never> {
   return throwError(() => new ApiError('not-integrated'));
 }
 
-/** For production until OD-T9 is settled: nobody can sign in. */
+/** For production until the backend of ADR-016 exists: nobody can sign in. */
 export function provideUnavailableAuthentication(): Provider {
   return { provide: AuthenticationGateway, useClass: UnavailableAuthentication };
 }

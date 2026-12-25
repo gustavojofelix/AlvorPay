@@ -7,5 +7,6 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\AlvorPay.BuildingBlocks.Contracts\AlvorPay.BuildingBlocks.Contracts.csproj" />
+    <ProjectReference Include="..\AlvorPay.BuildingBlocks.Domain\AlvorPay.BuildingBlocks.Domain.csproj" />
   </ItemGroup>
 </Project>

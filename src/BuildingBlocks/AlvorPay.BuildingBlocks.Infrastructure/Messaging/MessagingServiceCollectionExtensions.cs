@@ -3,6 +3,7 @@ using AlvorPay.BuildingBlocks.Infrastructure.Messaging.Consuming;
 using AlvorPay.BuildingBlocks.Infrastructure.Messaging.Inbox;
 using AlvorPay.BuildingBlocks.Infrastructure.Messaging.Outbox;
 using AlvorPay.BuildingBlocks.Infrastructure.Messaging.RabbitMq;
+using AlvorPay.BuildingBlocks.Infrastructure.Tenancy;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -67,8 +68,10 @@ public static class MessagingServiceCollectionExtensions
         where THandler : class, IIntegrationEventHandler<TEvent>
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(queueName);
+        services.AddTenancy();
         services.TryAddScoped<THandler>();
         services.TryAddSingleton<InboxProcessor<TContext, TEvent, THandler>>();
+        services.AddSingleton(new ConsumerQueue(queueName, EventDescriptor.For(typeof(TEvent)).RoutingKey));
 
         // AddHostedService<T> registers a type once, which would drop a second queue for the same handler.
         services.AddSingleton<IHostedService>(provider => new IntegrationEventConsumer<TContext, TEvent, THandler>(

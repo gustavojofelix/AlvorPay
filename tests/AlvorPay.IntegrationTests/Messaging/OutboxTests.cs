@@ -87,6 +87,19 @@ public sealed class OutboxTests(Containers containers)
         Assert.Equal(1u, await harness.CountMessagesAsync(RabbitMqTopology.UnroutedQueue));
     }
 
+    [Fact]
+    public async Task An_event_published_before_its_consumer_starts_still_reaches_the_consumers_queue()
+    {
+        await using MessagingHarness harness =
+            await MessagingHarness.StartAsync(containers, consume: true, startHost: false);
+        await harness.AddToOutboxAsync(ThingHappened.Create());
+
+        await Processor(harness).ProcessBatchAsync(Cancellation);
+
+        Assert.Equal(0u, await harness.CountMessagesAsync(RabbitMqTopology.UnroutedQueue));
+        Assert.Equal(1u, await harness.CountMessagesAsync(MessagingHarness.Queue));
+    }
+
     private static OutboxProcessor<TestDbContext> Processor(MessagingHarness harness) =>
         harness.Services.GetRequiredService<OutboxProcessor<TestDbContext>>();
 

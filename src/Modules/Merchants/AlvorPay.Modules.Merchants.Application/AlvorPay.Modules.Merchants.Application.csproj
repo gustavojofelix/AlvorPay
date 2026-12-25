@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <InternalsVisibleTo Include="AlvorPay.Modules.Merchants.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="FluentValidation" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\BuildingBlocks\AlvorPay.BuildingBlocks.Contracts\AlvorPay.BuildingBlocks.Contracts.csproj" />
+    <ProjectReference Include="..\..\Audit\AlvorPay.Modules.Audit.Contracts\AlvorPay.Modules.Audit.Contracts.csproj" />
+    <ProjectReference Include="..\AlvorPay.Modules.Merchants.Contracts\AlvorPay.Modules.Merchants.Contracts.csproj" />
+    <ProjectReference Include="..\AlvorPay.Modules.Merchants.Domain\AlvorPay.Modules.Merchants.Domain.csproj" />
+  </ItemGroup>
+</Project>

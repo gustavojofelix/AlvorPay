@@ -5,6 +5,10 @@ Hosts start the application and wire modules together. They contain configuratio
 - `AlvorPay.Api` serves the HTTP API under `/api/v1`.
 - `AlvorPay.Worker` runs message consumers, outbox dispatch and scheduled jobs. It is separate so that slow jobs cannot affect the API. It serves HTTP only for health checks.
 
+- `AlvorPay.Admin` is a command-line program for Alvor staff. It applies migrations and manages merchants, applications and API keys. It stands in for the portal until staff can sign in (OD-T9 in [open decisions](../../docs/decisions/open-decisions.md)).
+
+Anyone with the database credentials can use the admin program. Its audit records name the operating system user, which that person could falsify, so restrict who holds those credentials.
+
 The API never contacts RabbitMQ. It writes to the outbox, so a broker outage does not stop it.
 
 Hosts are the only place that may reference every module.

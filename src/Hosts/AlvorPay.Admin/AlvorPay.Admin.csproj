@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Used by the dotnet ef tool to create migrations; not part of the program. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\BuildingBlocks\AlvorPay.BuildingBlocks.Infrastructure\AlvorPay.BuildingBlocks.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\Modules\Audit\AlvorPay.Modules.Audit.Infrastructure\AlvorPay.Modules.Audit.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\Modules\Merchants\AlvorPay.Modules.Merchants.Infrastructure\AlvorPay.Modules.Merchants.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>

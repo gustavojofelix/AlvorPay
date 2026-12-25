@@ -7,8 +7,21 @@
     <Project Path="src/BuildingBlocks/AlvorPay.BuildingBlocks.Infrastructure/AlvorPay.BuildingBlocks.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/src/Hosts/">
+    <Project Path="src/Hosts/AlvorPay.Admin/AlvorPay.Admin.csproj" />
     <Project Path="src/Hosts/AlvorPay.Api/AlvorPay.Api.csproj" />
     <Project Path="src/Hosts/AlvorPay.Worker/AlvorPay.Worker.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/" />
+  <Folder Name="/src/Modules/Audit/">
+    <Project Path="src/Modules/Audit/AlvorPay.Modules.Audit.Contracts/AlvorPay.Modules.Audit.Contracts.csproj" />
+    <Project Path="src/Modules/Audit/AlvorPay.Modules.Audit.Infrastructure/AlvorPay.Modules.Audit.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Merchants/">
+    <Project Path="src/Modules/Merchants/AlvorPay.Modules.Merchants.Application/AlvorPay.Modules.Merchants.Application.csproj" />
+    <Project Path="src/Modules/Merchants/AlvorPay.Modules.Merchants.Contracts/AlvorPay.Modules.Merchants.Contracts.csproj" />
+    <Project Path="src/Modules/Merchants/AlvorPay.Modules.Merchants.Domain/AlvorPay.Modules.Merchants.Domain.csproj" />
+    <Project Path="src/Modules/Merchants/AlvorPay.Modules.Merchants.Infrastructure/AlvorPay.Modules.Merchants.Infrastructure.csproj" />
+    <Project Path="src/Modules/Merchants/AlvorPay.Modules.Merchants.Tests/AlvorPay.Modules.Merchants.Tests.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/AlvorPay.ArchitectureTests/AlvorPay.ArchitectureTests.csproj" />

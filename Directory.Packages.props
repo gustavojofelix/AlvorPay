@@ -4,9 +4,15 @@
     <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
   </PropertyGroup>
   <ItemGroup Label="Data and messaging">
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.16" />
     <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
     <PackageVersion Include="RabbitMQ.Client" Version="7.3.1" />
+  </ItemGroup>
+  <ItemGroup Label="API">
+    <PackageVersion Include="FastEndpoints" Version="9.0.0" />
+    <PackageVersion Include="FastEndpoints.OpenApi" Version="9.0.0" />
+    <PackageVersion Include="FluentValidation" Version="12.2.0" />
   </ItemGroup>
   <ItemGroup Label="Telemetry">
     <PackageVersion Include="Npgsql.OpenTelemetry" Version="10.0.4" />

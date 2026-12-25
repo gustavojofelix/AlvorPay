@@ -10,4 +10,4 @@
 | [Reconciliation](Reconciliation/README.md) | Matching provider records and tracking settlement |
 | [Audit](Audit/README.md) | Record of administrative actions |
 
-No module has code yet. This split is decided in [ADR-002](../../docs/decisions/ADR/ADR-002.md). [Module boundaries](../../docs/architecture/module-boundaries.md) gives the dependency rules.
+Merchants and Audit have code so far. This split is decided in [ADR-002](../../docs/decisions/ADR/ADR-002.md). [Module boundaries](../../docs/architecture/module-boundaries.md) gives the dependency rules.

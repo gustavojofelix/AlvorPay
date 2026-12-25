@@ -8,8 +8,11 @@
 
 **Rules to protect**
 
-- An API secret is shown once at creation and stored only as a secure hash.
+- An API secret is shown once at creation and stored only as a secure hash ([ADR-010](../../../docs/decisions/ADR/ADR-010.md)).
+- An application has at most two active API keys.
 - Sandbox credentials can never reach production providers.
 - Suspending a merchant blocks new payments but leaves existing ones traceable and able to complete.
+
+**Not built yet:** enabled payment methods (Phase 3) and onboarding data.
 
 **Open:** merchant due-diligence duties (OD-R5) and ownership of provider accounts (OD-P5), in [open decisions](../../../docs/decisions/open-decisions.md).

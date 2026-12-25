@@ -1,4 +1,5 @@
 using AlvorPay.BuildingBlocks.Contracts;
+using AlvorPay.BuildingBlocks.Contracts.Tenancy;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
@@ -20,6 +21,7 @@ public sealed class InboxProcessor<TContext, TEvent, THandler>(
     {
         ArgumentNullException.ThrowIfNull(integrationEvent);
         await using AsyncServiceScope scope = scopeFactory.CreateAsyncScope();
+        SetTenant(scope.ServiceProvider.GetRequiredService<TenantContext>(), integrationEvent);
         TContext context = scope.ServiceProvider.GetRequiredService<TContext>();
         await using IDbContextTransaction transaction =
             await context.Database.BeginTransactionAsync(cancellationToken);
@@ -35,6 +37,18 @@ public sealed class InboxProcessor<TContext, TEvent, THandler>(
         await context.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
         return true;
+    }
+
+    private static void SetTenant(TenantContext tenant, TEvent integrationEvent)
+    {
+        if (integrationEvent.MerchantId is { } merchantId)
+        {
+            tenant.UseMerchant(merchantId);
+        }
+        else
+        {
+            tenant.UsePlatform($"Event {typeof(TEvent).Name} without a merchant");
+        }
     }
 
     private async Task<bool> TryRecordAsync(

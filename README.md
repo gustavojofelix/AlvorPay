@@ -2,7 +2,7 @@
 
 AlvorPay is a payment gateway and orchestration platform by Alvor Software Development. It gives applications one API for collecting payments through M-Pesa, e-Mola, Visa and Mastercard, starting in Mozambique.
 
-> **Status: technical foundation only.** Nothing here can process a payment. See the [implementation tracker](docs/IMPLEMENTATION_TRACKER.md).
+> **Status: merchants and API keys only.** Nothing here can process a payment. See the [implementation tracker](docs/IMPLEMENTATION_TRACKER.md).
 
 AlvorPay connects merchants to licensed payment partners. It must not hold or settle customer funds unless the required authorisation and contracts are in place. Whether the platform itself needs authorisation is an [open decision](docs/decisions/open-decisions.md) that blocks production use.
 
@@ -61,16 +61,37 @@ You need the .NET 10 SDK and Docker.
    set -a; . ./.env; set +a
    ```
 
-4. Run the API, and the worker in a second shell with `.env` loaded:
+4. Create or update the database:
+
+   ```shell
+   dotnet run --project src/Hosts/AlvorPay.Admin -- migrate
+   ```
+
+   On a new database, EF Core logs two `fail` messages about `__ef_migrations_history`. They are harmless: it looks for the table before creating it. The command succeeded if it ends with `Done`.
+
+5. Run the API, and the worker in a second shell with `.env` loaded:
 
    ```shell
    dotnet run --project src/Hosts/AlvorPay.Api
    dotnet run --project src/Hosts/AlvorPay.Worker
    ```
 
-5. Check <http://localhost:5080/health/ready> and <http://localhost:5081/health/ready>. Both should answer `Healthy`.
+6. Check <http://localhost:5080/health/ready> and <http://localhost:5081/health/ready>. Both should answer `Healthy`.
 
-The RabbitMQ console is at <http://localhost:15672>.
+The RabbitMQ console is at <http://localhost:15672>, and the API description at <http://localhost:5080/openapi/v1.json>.
+
+### Get an API key
+
+Each command prints the ID that the next one needs:
+
+```shell
+dotnet run --project src/Hosts/AlvorPay.Admin -- register-merchant "My merchant"
+dotnet run --project src/Hosts/AlvorPay.Admin -- register-application <merchant ID> "My application"
+dotnet run --project src/Hosts/AlvorPay.Admin -- issue-credential <application ID>
+curl -H "Authorization: Bearer <API key>" http://localhost:5080/api/v1/applications/current
+```
+
+Run the admin program without arguments to list every command.
 
 ## Tests
 
@@ -79,3 +100,13 @@ dotnet test --solution AlvorPay.slnx
 ```
 
 The integration tests need Docker. They start their own containers and do not use the ones above.
+
+## Database changes
+
+Restore the tool once with `dotnet tool restore`, then create a migration in the module that owns the table:
+
+```shell
+dotnet ef migrations add <Name> --context MerchantsDbContext --startup-project src/Hosts/AlvorPay.Admin --project src/Modules/Merchants/AlvorPay.Modules.Merchants.Infrastructure --output-dir Persistence/Migrations
+```
+
+A test fails if the model changes without a migration.

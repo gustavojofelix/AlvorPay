@@ -4,6 +4,7 @@ using System.Net;
 using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.Options;
 
 namespace AlvorPay.HostTests;
 
@@ -59,5 +60,18 @@ public sealed class ApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
             Assert.Throws<InvalidOperationException>(() => unconfigured.CreateClient());
 
         Assert.Contains("ConnectionStrings:AlvorPay", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_api_refuses_to_start_without_knowing_which_keys_to_accept()
+    {
+        using WebApplicationFactory<api::Program> unconfigured = new WebApplicationFactory<api::Program>()
+            .WithWebHostBuilder(builder => builder.UseSetting(
+                "ConnectionStrings:AlvorPay", ApiFactory.UnreachableDatabase));
+
+        OptionsValidationException exception =
+            Assert.Throws<OptionsValidationException>(() => unconfigured.CreateClient());
+
+        Assert.Contains("Environment", exception.Message, StringComparison.Ordinal);
     }
 }

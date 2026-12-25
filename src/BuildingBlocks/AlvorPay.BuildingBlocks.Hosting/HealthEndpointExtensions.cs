@@ -12,10 +12,12 @@ public static class HealthEndpointExtensions
     /// </summary>
     public static IEndpointRouteBuilder MapHealthEndpoints(this IEndpointRouteBuilder endpoints)
     {
-        endpoints.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
+        endpoints.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false })
+            .DisableRateLimiting();
         endpoints.MapHealthChecks(
             "/health/ready",
-            new HealthCheckOptions { Predicate = check => check.Tags.Contains("ready") });
+            new HealthCheckOptions { Predicate = check => check.Tags.Contains("ready") })
+            .DisableRateLimiting();
         return endpoints;
     }
 }

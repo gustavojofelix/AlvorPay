@@ -1,6 +1,6 @@
 # Security architecture
 
-This page describes planned controls. None is implemented yet, and none implies PCI DSS or other certification.
+API keys, rate limits, tenant filters and audit records are implemented. The other controls are planned. None implies PCI DSS or other certification.
 
 ## Main threats
 
@@ -25,11 +25,23 @@ Different secrets need different storage:
 | Webhook signing secrets | Encrypted, key held in the secrets manager | HMAC signing needs the original value, so a hash cannot work |
 | Provider credentials | Secrets manager | Needed in original form and highly sensitive |
 
-API secrets are randomly generated, displayed once and identified by a non-secret prefix. Two may be active at the same time so merchants can rotate without downtime.
+API secrets are randomly generated, displayed once and identified by a non-secret key ID. Two may be active at the same time so merchants can rotate without downtime. [ADR-010](../decisions/ADR/ADR-010.md) gives the details.
 
 ## Tenant isolation
 
-The merchant and application come from the authenticated credential, never from the request body. A request for another merchant's resource returns 404, so it does not reveal that the resource exists. [ADR-004](../decisions/ADR/ADR-004.md) covers enforcement in the database.
+The merchant and application come from the authenticated credential, never from the request body. A request for another merchant's resource returns 404, so it does not reveal that the resource exists.
+
+Each request, message or command has one tenant, set once:
+
+- **A merchant:** queries return only its rows, and saving a change to another merchant's row fails.
+- **The platform:** a named operation that may cross merchants, such as looking up an API key.
+- **None:** no merchant data is visible.
+
+New merchant-owned entities implement `IMerchantOwned`; a test fails if one has no filter. Raw SQL bypasses all of this. Row-level security in PostgreSQL would close that gap and is still to be evaluated ([ADR-004](../decisions/ADR/ADR-004.md)).
+
+## Rate limits
+
+By default an application may send 600 requests a minute, and a network address without a valid key 60. Each API instance counts separately, so the real limit grows with the number of instances. Behind a proxy, the API must be told to trust the forwarded address, or all anonymous clients share one limit. Both points are settled when hosting is chosen (OD-T8).
 
 ## Callbacks
 

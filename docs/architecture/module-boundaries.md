@@ -11,7 +11,7 @@ The [module list](../../src/Modules/README.md) states what each module owns. Thi
 5. Project references never form a cycle.
 6. Only hosts reference every module.
 
-Architecture tests enforce rules 1 and 3 to 6 through project references. Rule 2 concerns tables, so its test arrives with the first module in Phase 2.
+Architecture tests enforce rules 1 and 3 to 6 through project references. For rule 2, an integration test checks that each module's context maps only its own schema. Raw SQL is not checked, so review it.
 
 ## Allowed dependencies
 

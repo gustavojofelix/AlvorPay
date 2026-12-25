@@ -62,7 +62,7 @@ public sealed partial class IntegrationEventConsumer<TContext, TEvent, THandler>
         await using IChannel channel = await open.CreateChannelAsync(cancellationToken: stoppingToken);
         await RabbitMqTopology.DeclareExchangesAsync(channel, stoppingToken);
         await RabbitMqTopology.DeclareConsumerQueuesAsync(
-            channel, queue, _descriptor.RoutingKey, _retryDelays, stoppingToken);
+            channel, new ConsumerQueue(queue, _descriptor.RoutingKey), _retryDelays, stoppingToken);
         await channel.BasicQosAsync(0, options.Value.ConsumerPrefetch, global: false, stoppingToken);
 
         TaskCompletionSource ended = new(TaskCreationOptions.RunContinuationsAsynchronously);

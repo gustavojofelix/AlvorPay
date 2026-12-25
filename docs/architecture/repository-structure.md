@@ -17,7 +17,7 @@ AlvorPay/
     decisions/ADR/
 ```
 
-Each code area has a README that states what belongs there. Module projects are absent on purpose: each is created when it has content. The Nx workspace is generated in Phase 8.
+Each code area has a README that states what belongs there. Module projects are created only when they have content. The Nx workspace is generated in Phase 8.
 
 ## Backend project names
 

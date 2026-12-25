@@ -1,10 +1,14 @@
+using Microsoft.Extensions.Options;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Exceptions;
 
 namespace AlvorPay.BuildingBlocks.Infrastructure.Messaging.RabbitMq;
 
 /// <summary>Publishes with broker confirmations, one message at a time on one channel.</summary>
-public sealed class RabbitMqPublisher(RabbitMqConnection connection) : IMessagePublisher, IAsyncDisposable
+public sealed class RabbitMqPublisher(
+    RabbitMqConnection connection,
+    IEnumerable<ConsumerQueue> consumerQueues,
+    IOptions<MessagingOptions> options) : IMessagePublisher, IAsyncDisposable
 {
     private static readonly TimeSpan ConfirmationTimeout = TimeSpan.FromSeconds(10);
 
@@ -94,6 +98,12 @@ public sealed class RabbitMqPublisher(RabbitMqConnection connection) : IMessageP
                 publisherConfirmationTrackingEnabled: true),
             cancellationToken);
         await RabbitMqTopology.DeclareExchangesAsync(_channel, cancellationToken);
+        foreach (ConsumerQueue queue in consumerQueues)
+        {
+            await RabbitMqTopology.DeclareConsumerQueuesAsync(
+                _channel, queue, options.Value.GetConsumerRetryDelays(), cancellationToken);
+        }
+
         return _channel;
     }
 

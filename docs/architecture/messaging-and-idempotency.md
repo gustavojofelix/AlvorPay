@@ -56,7 +56,8 @@ Behaviour to know when writing or operating a consumer:
 - Throw `PermanentMessageException` when a retry cannot help. The message is dead-lettered at once.
 - The queue name identifies the consumer in the inbox. Renaming a queue makes old events look new.
 - The outbox never abandons a message. If the broker refuses one, it is retried with delays of up to 5 minutes.
-- Queues are declared by the consumer when it starts. Unused queues must be removed by hand.
+- The worker declares the queues of all its consumers before it publishes anything. If a consumer ever moves to another process, deploy that process before the publisher.
+- Unused queues must be removed by hand.
 
 Alert on `alvorpay.outbox.oldest_pending_age`, on `alvorpay.consumer.messages` with the outcome `dead_lettered`, and on any message in `alvorpay.unrouted`.
 

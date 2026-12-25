@@ -18,6 +18,7 @@ public sealed class ApiFactory : WebApplicationFactory<api::Program>
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseSetting("ConnectionStrings:AlvorPay", UnreachableDatabase);
+        builder.UseSetting("ApiCredentials:Environment", "Sandbox");
         builder.ConfigureTestServices(services => services.AddSingleton<IStartupFilter, FailingPaths>());
     }
 

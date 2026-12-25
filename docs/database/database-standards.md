@@ -32,7 +32,7 @@ Every merchant-owned table has `merchant_id`, and `application_id` where relevan
 ## Financial history
 
 - Never delete payments, refunds, attempts, transitions or imported statements.
-- Transition and audit tables accept inserts only. The application's database role has no update or delete permission on them.
+- Transition and audit tables accept inserts only. A trigger refuses updates and deletes, whichever database user connects.
 - Correct a mistake with a new record that refers to the original.
 
 ## Migrations
@@ -40,5 +40,5 @@ Every merchant-owned table has `merchant_id`, and `application_id` where relevan
 - Every schema change ships with an EF Core migration in the owning module.
 - Review the generated SQL, especially locks on large tables.
 - Deploy breaking changes in steps: add, migrate data, switch, then remove.
-- Apply migrations as a separate deployment step, not at application start-up in production.
+- Apply migrations as a separate deployment step with `AlvorPay.Admin migrate`. The API and worker never apply them.
 - Treat an applied migration as permanent. Fix it with another migration.

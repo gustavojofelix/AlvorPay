@@ -12,7 +12,7 @@ internal static partial class ArchitectureRules
 
     private static readonly string[] Layers = ["Domain", "Application", "Infrastructure", "Contracts", "Tests"];
 
-    private static readonly string[] HostNames = ["AlvorPay.Api", "AlvorPay.Worker"];
+    private static readonly string[] HostNames = ["AlvorPay.Admin", "AlvorPay.Api", "AlvorPay.Worker"];
 
     // Prefixes of packages that tie code to a database, broker or web framework.
     private static readonly string[] TechnicalPackages =

@@ -1,10 +1,15 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
     <PackageReference Include="Testcontainers.PostgreSql" />
     <PackageReference Include="Testcontainers.RabbitMq" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\BuildingBlocks\AlvorPay.BuildingBlocks.Infrastructure\AlvorPay.BuildingBlocks.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\Hosts\AlvorPay.Admin\AlvorPay.Admin.csproj" />
+    <!-- Every host has a class named Program, so these get an alias. -->
+    <ProjectReference Include="..\..\src\Hosts\AlvorPay.Api\AlvorPay.Api.csproj" Aliases="api" />
+    <ProjectReference Include="..\..\src\Hosts\AlvorPay.Worker\AlvorPay.Worker.csproj" Aliases="worker" />
   </ItemGroup>
 </Project>

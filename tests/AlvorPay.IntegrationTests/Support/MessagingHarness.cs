@@ -2,6 +2,7 @@ using AlvorPay.BuildingBlocks.Contracts;
 using AlvorPay.BuildingBlocks.Infrastructure.Messaging;
 using AlvorPay.BuildingBlocks.Infrastructure.Messaging.Outbox;
 using AlvorPay.BuildingBlocks.Infrastructure.Messaging.RabbitMq;
+using AlvorPay.BuildingBlocks.Infrastructure.Tenancy;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -37,7 +38,8 @@ public sealed class MessagingHarness : IAsyncDisposable
         Containers containers,
         bool dispatch = false,
         bool consume = false,
-        RabbitMqContainer? broker = null)
+        RabbitMqContainer? broker = null,
+        bool startHost = true)
     {
         broker ??= containers.RabbitMq;
         string name = $"t{Guid.NewGuid():N}";
@@ -69,6 +71,7 @@ public sealed class MessagingHarness : IAsyncDisposable
         builder.Services.AddSingleton<HandlerScript>();
         builder.Services.AddScoped<ThingHappenedHandler>();
         builder.Services.AddRabbitMqMessaging(builder.Configuration);
+        builder.Services.AddTenancy();
         builder.Services.AddOutbox<TestDbContext>();
         if (dispatch)
         {
@@ -86,6 +89,11 @@ public sealed class MessagingHarness : IAsyncDisposable
 
         MessagingHarness harness = new(builder.Build(), brokerFactory);
         await harness.QueryAsync(context => context.Database.EnsureCreatedAsync());
+        if (!startHost)
+        {
+            return harness;
+        }
+
         await harness._host.StartAsync();
         if (consume)
         {

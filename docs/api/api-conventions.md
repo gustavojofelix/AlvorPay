@@ -24,6 +24,7 @@ See [ADR-005](../decisions/ADR/ADR-005.md).
 
 | Method and path | Purpose |
 |---|---|
+| `GET /api/v1/applications/current` | Check an API key and see its application. Available now |
 | `POST /api/v1/payments` | Create a payment |
 | `GET /api/v1/payments/{id}` | Read a payment |
 | `GET /api/v1/payments` | List payments |
@@ -34,7 +35,9 @@ Request and response fields are defined with each feature.
 
 ## Authentication
 
-Applications authenticate with API credentials issued per environment. The credential determines the merchant and application. The exact scheme is defined in Phase 2.
+Send the API key as `Authorization: Bearer {key}`. The key determines the merchant and application, and works in one environment only. A missing or invalid key always gives the same 401 response.
+
+When a merchant is suspended, its keys still work for reading, but it cannot start payments.
 
 ## Idempotency
 
@@ -67,6 +70,8 @@ Errors use the standard problem details format (RFC 9457) with a stable `code` a
 | 500, 503 | Fault inside AlvorPay |
 
 Client code should branch on `code`, not on the text. Errors never expose exceptions, SQL or raw provider responses.
+
+A 429 response has a `Retry-After` header with the number of seconds to wait.
 
 A failed payment is not an API error. The request succeeds and the payment has the status `FAILED` with a normalised reason.
 

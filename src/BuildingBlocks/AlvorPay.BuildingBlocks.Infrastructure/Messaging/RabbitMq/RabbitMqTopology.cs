@@ -34,11 +34,11 @@ public static class RabbitMqTopology
 
     internal static async Task DeclareConsumerQueuesAsync(
         IChannel channel,
-        string queue,
-        string routingKey,
+        ConsumerQueue consumerQueue,
         IReadOnlyList<TimeSpan> retryDelays,
         CancellationToken cancellationToken)
     {
+        string queue = consumerQueue.Name;
         await DeclareQueueAsync(channel, DeadLetterQueue(queue), [], cancellationToken);
         await DeclareQueueAsync(channel, queue, DeadLetterTo(DeadLetterQueue(queue)), cancellationToken);
         foreach (TimeSpan delay in retryDelays)
@@ -48,7 +48,7 @@ public static class RabbitMqTopology
             await DeclareQueueAsync(channel, RetryQueue(queue, delay), arguments, cancellationToken);
         }
 
-        await channel.QueueBindAsync(queue, EventsExchange, routingKey, cancellationToken: cancellationToken);
+        await channel.QueueBindAsync(queue, EventsExchange, consumerQueue.RoutingKey, cancellationToken: cancellationToken);
     }
 
     private static async Task DeclareQueueAsync(

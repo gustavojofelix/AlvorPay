@@ -1,7 +1,7 @@
 # Implementation tracker
 
-**Current phase:** 1, Foundation (in review)
-**Next phase:** 2, Merchants and access
+**Current phase:** 2, Merchants and access (in progress)
+**Next phase:** 3, Payment core
 **Last updated:** 25 December 2026
 
 Phase order and entry conditions are in the [roadmap](product/scope-and-roadmap.md). Decision IDs refer to [open decisions](decisions/open-decisions.md).
@@ -12,7 +12,8 @@ Mark an item done only when it meets the Definition of Done in [CLAUDE.md](../CL
 |---|---|
 | 0. Initialisation | Done |
 | 1. Foundation | Built; repository hosting, first CI run and legal request remain |
-| 2 to 10 | Not started |
+| 2. Merchants and access | Built except row-level security, database roles and onboarding |
+| 3 to 10 | Not started |
 
 ## Phase 0: Initialisation
 
@@ -25,13 +26,14 @@ Mark an item done only when it meets the Definition of Done in [CLAUDE.md](../CL
 ## Phase 1: Foundation
 
 - [x] Local Git repository with a `main` branch
-- [ ] First commit, remote repository and branch protection
+- [x] First commit
+- [ ] Remote repository and branch protection
 - [x] Solution, hosts and central package versions
 - [x] Docker Compose for PostgreSQL and RabbitMQ, and local setup steps in the root README
 - [x] Money type and error results; the clock is .NET's `TimeProvider`
 - [x] Problem details, trace IDs, health checks and OpenTelemetry
 - [x] Outbox and inbox on the RabbitMQ client, tested against a broker failure
-- [x] Architecture tests for module boundaries, except table ownership
+- [x] Architecture tests for module boundaries
 - [x] GitHub Actions workflow: build, test, dependency and secret scanning
 - [ ] First successful run of the workflow on GitHub
 - [ ] Legal advice requested for OD-R1
@@ -40,21 +42,24 @@ Mark an item done only when it meets the Definition of Done in [CLAUDE.md](../CL
 
 Needs: OD-R5 for onboarding design.
 
-- [ ] FastEndpoints and OpenAPI, added with the first endpoint
-- [ ] First migrations, and an architecture test for table ownership
-- [ ] Row-level security evaluated (ADR-004)
-- [ ] Merchants and applications
-- [ ] API credentials: creation, hashing, rotation and revocation
-- [ ] Authentication, authorisation and rate limits
-- [ ] Tenant isolation, with cross-merchant tests
-- [ ] Audit records for administrative actions
+- [x] FastEndpoints and OpenAPI, with the first endpoint
+- [x] First migrations, and a test for table ownership
+- [x] Merchants and applications, managed by command until the portal exists
+- [x] API credentials: creation, hashing, rotation and revocation
+- [x] Authentication and rate limits
+- [x] Tenant isolation in EF Core, with cross-merchant tests
+- [x] Audit records for administrative actions
+- [x] ADR-010 (API keys) approved by the project owner
+- [ ] Row-level security evaluated, with separate database roles for migrations and the application (ADR-004)
+- [ ] Onboarding data and approval steps, after OD-R5
 
 ## Phase 3: Payment core
 
 Needs: OD-T5 (retention), OD-T7, OD-T11.
 
 - [ ] Payment aggregate, transitions and history
-- [ ] Create, read and list endpoints
+- [ ] Create, read and list endpoints, with validation errors in the documented format
+- [ ] Suspended merchants refused when starting payments
 - [ ] Idempotency, including concurrent requests
 - [ ] Provider contract, capabilities and mock provider
 - [ ] Submission that never charges twice after a crash or redelivery

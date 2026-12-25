@@ -27,6 +27,8 @@ import { AUTHENTICATION_TEXTS } from '../texts';
 export class LoginPage {
   /** From the query string. */
   readonly returnUrl = input<string>();
+  /** From the route. Staff cannot create their own account. */
+  readonly staff = input(false);
   private readonly session = inject(SessionStore);
   private readonly router = inject(Router);
   protected readonly text = inject(I18n).texts(AUTHENTICATION_TEXTS);

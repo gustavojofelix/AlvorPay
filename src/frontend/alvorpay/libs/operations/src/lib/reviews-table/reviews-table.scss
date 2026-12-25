@@ -1,0 +1,16 @@
+.reference,
+.amount {
+  font-weight: var(--ap-weight-medium);
+}
+
+.reference {
+  overflow-wrap: anywhere;
+}
+
+.amount {
+  white-space: nowrap;
+}
+
+.secondary {
+  color: var(--ap-text-secondary);
+}

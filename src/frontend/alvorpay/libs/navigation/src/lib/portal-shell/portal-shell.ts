@@ -44,6 +44,8 @@ import { PORTAL_SHELL_TEXTS } from './texts';
 })
 export class PortalShell {
   readonly sections = input.required<readonly SidebarSection[]>();
+  /** Names the portal in the top bar for people who belong to no merchant. */
+  readonly area = input<string>();
   private readonly router = inject(Router);
   private readonly toaster = inject(Toaster);
   protected readonly session = inject(SessionStore);

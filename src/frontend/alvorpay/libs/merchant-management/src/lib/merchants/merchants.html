@@ -1,0 +1,69 @@
+<ds-page-container>
+  <ds-page-header [heading]="text().title" [description]="text().description">
+    <button dsButton variant="primary" type="button" (click)="openRegistration()">
+      {{ text().register }}
+    </button>
+  </ds-page-header>
+
+  <ds-card>
+    <form class="filters" role="search" (submit)="$event.preventDefault(); find()">
+      <ds-search-input class="name" [formControl]="search" [label]="text().searchLabel" />
+      <button dsButton type="submit">{{ text().search }}</button>
+      <ds-select
+        class="status"
+        [label]="text().status"
+        [options]="statuses()"
+        [value]="status() ?? ''"
+        (valueChange)="chooseStatus($event)"
+      />
+    </form>
+    @if (filtered()) {
+    <p class="clear"><a routerLink="/merchants">{{ text().clear }}</a></p>
+    } @if (list.error(); as error) {
+    <sh-error-state [error]="error" (retried)="list.reload()" />
+    } @else if (list.loading() || list.rows().length > 0) {
+    <ds-data-table
+      [caption]="text().title"
+      [columns]="columns()"
+      [rows]="list.rows()"
+      [loading]="list.loading()"
+    >
+      <ng-template dsCell="name" [dsCellOf]="list.rows()" let-merchant>
+        <a class="link" [routerLink]="['/merchants', merchant.id]">{{ merchant.name }}</a>
+      </ng-template>
+      <ng-template dsCell="status" [dsCellOf]="list.rows()" let-merchant>
+        <adm-merchant-status-badge [status]="merchant.status" />
+      </ng-template>
+      <ng-template dsCell="methods" [dsCellOf]="list.rows()" let-merchant>
+        {{ methodsOf(merchant) }}
+      </ng-template>
+      <ng-template dsCell="createdAt" [dsCellOf]="list.rows()" let-merchant>
+        <time class="secondary" [attr.datetime]="merchant.createdAt">
+          {{ format.dateTime(merchant.createdAt) }}
+        </time>
+      </ng-template>
+    </ds-data-table>
+    } @else if (filtered()) {
+    <ds-empty-state icon="search" [heading]="text().notFound" />
+    } @else {
+    <ds-empty-state icon="merchants" [heading]="text().none" />
+    }
+    <sh-list-pagination [list]="list" />
+  </ds-card>
+</ds-page-container>
+
+<ds-dialog [heading]="text().register" [(open)]="registering">
+  @if (registering()) {
+  <div class="registration">
+    <ds-alert tone="warning">{{ text().notVerified }}</ds-alert>
+    <mm-name-form
+      [label]="text().name"
+      [hint]="text().nameHint"
+      [submitLabel]="text().register"
+      [busy]="registration.busy()"
+      [error]="registration.error()"
+      (submitted)="register($event)"
+    />
+  </div>
+  }
+</ds-dialog>

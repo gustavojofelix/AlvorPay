@@ -10,7 +10,7 @@ import { Skeleton } from '../skeleton/skeleton';
 import { Cell } from './cell';
 import { TableColumn } from './table-column';
 
-/** A table that turns into a list of cards on a narrow screen. */
+/** A table that turns into a list of cards where it has little room. More columns need more room. */
 @Component({
   selector: 'ds-data-table',
   imports: [NgTemplateOutlet, Skeleton],

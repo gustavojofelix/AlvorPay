@@ -2,13 +2,18 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { RouterLink } from '@angular/router';
 import { Button, Card, EmptyState, Skeleton, StatCard } from '@alvorpay/design-system/components';
 import { DashboardLayout, PageContainer, PageHeader } from '@alvorpay/design-system/layouts';
-import { OPEN_STATUSES, PaymentsTable, countPayments, successRate } from '@alvorpay/payments';
+import {
+  OPEN_STATUSES,
+  PaymentsTable,
+  StatusDistribution,
+  countPayments,
+  successRate,
+} from '@alvorpay/payments';
 import { Formatter, I18n, usePageTitle } from '@alvorpay/shared/services';
 import { ErrorState } from '@alvorpay/shared/ui';
 import { HelpNote } from '../help-note/help-note';
 import { MethodBreakdown } from '../method-breakdown/method-breakdown';
 import { RangePicker } from '../range-picker/range-picker';
-import { StatusDistribution } from '../status-distribution/status-distribution';
 import { VolumeCard } from '../volume-card/volume-card';
 import { DashboardStore } from './dashboard-store';
 import { DASHBOARD_TEXTS } from './texts';

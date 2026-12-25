@@ -1,0 +1,13 @@
+@use 'tokens';
+
+.fields {
+  @include tokens.fields;
+}
+
+.all {
+  text-align: center;
+}
+
+.placeholder {
+  height: 14rem;
+}

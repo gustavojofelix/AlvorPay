@@ -48,7 +48,24 @@
         "development": {
           "optimization": false,
           "extractLicenses": false,
-          "sourceMap": true
+          "sourceMap": true,
+          "fileReplacements": [
+            {
+              "replace": "apps/admin-portal/src/environments/environment.ts",
+              "with": "apps/admin-portal/src/environments/environment.development.ts"
+            }
+          ]
+        },
+        "testing": {
+          "optimization": false,
+          "extractLicenses": false,
+          "sourceMap": true,
+          "fileReplacements": [
+            {
+              "replace": "apps/admin-portal/src/environments/environment.ts",
+              "with": "apps/admin-portal/src/environments/environment.testing.ts"
+            }
+          ]
         }
       }
     },
@@ -68,6 +85,9 @@
         },
         "development": {
           "buildTarget": "admin-portal:build:development"
+        },
+        "testing": {
+          "buildTarget": "admin-portal:build:testing"
         }
       }
     },

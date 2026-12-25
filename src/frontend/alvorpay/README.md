@@ -13,6 +13,8 @@ Open <http://localhost:4200>. Sign in with any email and password: the data is i
 
 The developer portal starts with `npm run start:developer`, at <http://localhost:4201>. Its documentation needs no sign-in.
 
+The admin portal starts with `npm run start:admin`, at <http://localhost:4202>.
+
 | Command                   | Does                                               |
 | ------------------------- | -------------------------------------------------- |
 | `npm run build`           | Builds the four applications for production        |

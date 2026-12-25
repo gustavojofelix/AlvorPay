@@ -26,8 +26,11 @@ export interface PaymentSummary {
   readonly methods: readonly MethodVolume[];
 }
 
+/** Enough of a summary to count payments. */
+export type PaymentCounts = Pick<PaymentSummary, 'counts'>;
+
 export function countPayments(
-  summary: PaymentSummary,
+  summary: PaymentCounts,
   statuses: readonly PaymentStatus[] = Object.keys(summary.counts) as PaymentStatus[],
 ): number {
   return statuses.reduce((total, status) => total + summary.counts[status], 0);
@@ -37,7 +40,7 @@ export function countPayments(
  * The share of finished payments that succeeded, or null if none has finished.
  * Payments still in progress are left out, because their outcome is unknown.
  */
-export function successRate(summary: PaymentSummary): number | null {
+export function successRate(summary: PaymentCounts): number | null {
   const finished = countPayments(summary, ['SUCCEEDED', 'FAILED', 'EXPIRED', 'CANCELLED']);
   return finished === 0 ? null : summary.counts.SUCCEEDED / finished;
 }

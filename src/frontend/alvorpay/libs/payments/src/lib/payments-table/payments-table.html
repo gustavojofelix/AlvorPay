@@ -9,6 +9,9 @@
       >{{ payment.merchantReference }}</a
     >
   </ng-template>
+  <ng-template dsCell="merchant" [dsCellOf]="payments()" let-payment>
+    {{ payment.merchantName }}
+  </ng-template>
   <ng-template dsCell="method" [dsCellOf]="payments()" let-payment>
     <span class="method">{{ methodNames[payment.method] }}</span>
   </ng-template>

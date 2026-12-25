@@ -5,12 +5,13 @@ import { AuthenticationGateway, Credentials } from '../authentication-gateway';
 import { Session } from '../session';
 
 export const DEMO_AUTHENTICATION_DELAY = new InjectionToken<number>('DEMO_AUTHENTICATION_DELAY');
+export const DEMO_SESSION = new InjectionToken<Session>('DEMO_SESSION');
 
 /** Signing in with this address fails, to show the error. */
 export const REFUSED_EMAIL = 'recusado@exemplo.co.mz';
 const SIGNED_IN_KEY = 'alvorpay.demo-signed-in';
 
-const SESSION: Session = {
+export const DEMO_MERCHANT_SESSION: Session = {
   user: { id: 'demo-user', name: 'Utilizador Exemplo', email: 'utilizador@exemplo.co.mz' },
   merchants: [
     { id: 'demo-merchant-1', name: 'Loja Exemplo', status: 'ACTIVE' },
@@ -18,13 +19,17 @@ const SESSION: Session = {
   ],
 };
 
+/** Alvor staff belong to no merchant. */
+export const DEMO_STAFF_SESSION: Session = { ...DEMO_MERCHANT_SESSION, merchants: [] };
+
 /** Keeps no email or password. It only notes that someone signed in, until the tab closes. */
 @Injectable()
 export class DemoAuthenticationGateway implements AuthenticationGateway {
   private readonly delay = inject(DEMO_AUTHENTICATION_DELAY);
+  private readonly session = inject(DEMO_SESSION);
 
   restore(): Observable<Session | null> {
-    return of(sessionStorage.getItem(SIGNED_IN_KEY) ? SESSION : null);
+    return of(sessionStorage.getItem(SIGNED_IN_KEY) ? this.session : null);
   }
 
   signIn({ email }: Credentials): Observable<Session> {
@@ -33,7 +38,7 @@ export class DemoAuthenticationGateway implements AuthenticationGateway {
         return throwError(() => new ApiError('unauthorized'));
       }
       sessionStorage.setItem(SIGNED_IN_KEY, 'true');
-      return of(SESSION);
+      return of(this.session);
     });
   }
 

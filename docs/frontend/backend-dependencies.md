@@ -18,6 +18,17 @@ The portals need these before they can show real data. Nothing here is an agreed
 | Test payments for a signed-in user, in the sandbox only: create, read and list, with the full request and response | Sandbox | `/api/v1/payments` needs an API key, which must not reach a browser | ADR-016; a decision on the contract |
 | A log of API requests by application | Request log | None. Requests are traced for operations, not stored for merchants | A decision on whether to build it, and on masking and retention |
 | Changing the details of a user or merchant | Settings, which shows them but cannot change them | Admin commands only | ADR-016; OD-R5 for merchant details |
+| Knowing that a signed-in person is Alvor staff, and refusing everyone else | Admin portal | None. ADR-016 describes merchant users only | ADR-016; a decision on staff roles |
+| Merchants: a list with name and status filters, one by ID; register, suspend, reactivate, enable and disable a payment method | Merchants | Admin commands make the changes. Nothing lists merchants | Staff sign-in |
+| Applications of every merchant, with the number of active keys; registering one | Applications | An admin command registers one. Nothing lists them | Staff sign-in |
+| Payments of every merchant, with the merchant's name, and filters for merchant, status and exact reference; one by ID with its reviews | Staff transactions | None | Staff sign-in; a decision on the contract |
+| Open reviews, oldest first, and closing one | Reviews | Admin commands do both | Staff sign-in |
+| Counts for the last seven days: payments by status, open reviews, webhooks given up, merchants by status | Staff dashboard | None. Some are measured for operations | A decision on who owns reports |
+| The provider of each payment method, whether it answers status queries, and the results of its payments | Providers | Known inside the Providers module only | A decision on the contract |
+| Audit entries, newest first, with a merchant filter and the merchant's name | Audit log | Recorded in the database, but nothing reads them | Staff sign-in |
+| Reconciliation | Planned page | Planned for Phase 7 | Provider statement access |
+| Billing | Planned page | None. Nothing says what AlvorPay charges | A business decision |
+| Staff and merchant users | Planned page | None | ADR-016 |
 | Refunds | Later pages | Planned for Phase 6 | Verified provider capability |
 
 ## Questions for the backend
@@ -29,6 +40,8 @@ The portals need these before they can show real data. Nothing here is an agreed
 5. **Payment methods.** Which methods may a portal offer? No provider capability is verified, so the demo names are illustrations and not a promise of availability.
 6. **Sandbox results.** The page offers the phone endings of `MockPaymentProvider` (000, 001, 002, 005 and 007). Will the public sandbox keep them, or use provider sandboxes?
 7. **Base address.** The documentation uses the variable `ALVORPAY_URL`, because no public address is decided.
+8. **Second approver.** The security design asks for one on sensitive actions. Does that include suspending a merchant or enabling a payment method? The admin commands need only one person, and so do the pages.
+9. **Who acted.** The audit log stores the computer's user name today. What will it store for someone in the portal?
 
 ## Connecting a backend
 

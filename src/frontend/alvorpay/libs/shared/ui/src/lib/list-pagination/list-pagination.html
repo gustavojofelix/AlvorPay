@@ -1,0 +1,10 @@
+@if (list().pageNumber() > 1 || list().hasNext()) {
+<ds-pagination
+  class="pagination"
+  [summary]="summary()"
+  [hasPrevious]="list().pageNumber() > 1"
+  [hasNext]="list().hasNext()"
+  (previous)="list().previous()"
+  (next)="list().next()"
+/>
+}

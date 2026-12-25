@@ -1,0 +1,12 @@
+<textarea
+  #control
+  class="control"
+  [rows]="rows()"
+  [id]="field?.controlId ?? ''"
+  [value]="value()"
+  [disabled]="disabled()"
+  [attr.aria-invalid]="field?.invalid() || null"
+  [attr.aria-describedby]="field?.describedBy()"
+  (input)="change(control.value)"
+  (blur)="onTouched()"
+></textarea>

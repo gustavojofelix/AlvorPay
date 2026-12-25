@@ -1,0 +1,23 @@
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ap-space-2);
+  margin-bottom: var(--ap-space-5);
+}
+
+.reference {
+  flex: 0 1 20rem;
+  min-width: 0;
+}
+
+.status {
+  flex: 0 1 14rem;
+}
+
+.active {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ap-space-1) var(--ap-space-4);
+  margin-bottom: var(--ap-space-4);
+  overflow-wrap: anywhere;
+}

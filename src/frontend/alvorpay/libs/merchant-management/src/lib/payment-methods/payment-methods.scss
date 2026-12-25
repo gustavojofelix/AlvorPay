@@ -1,0 +1,24 @@
+.error {
+  margin-bottom: var(--ap-space-4);
+}
+
+.item {
+  display: grid;
+  grid-template-columns: minmax(0, 7rem) 1fr auto;
+  align-items: center;
+  gap: var(--ap-space-3);
+  padding: var(--ap-space-3) 0;
+  border-top: 1px solid var(--ap-border);
+
+  &:first-child {
+    border-top: 0;
+  }
+}
+
+.name {
+  font-weight: var(--ap-weight-medium);
+}
+
+ds-badge {
+  justify-self: start;
+}

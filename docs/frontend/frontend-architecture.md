@@ -8,7 +8,7 @@ The workspace is in [src/frontend/alvorpay](../../src/frontend/alvorpay/README.m
 |---|---|---|
 | `merchant-portal` | 4200 | Sign-in pages, shell, dashboard, transactions, payment details, API keys, webhooks and settings. Other pages say that they are in development |
 | `developer-portal` | 4201 | Documentation and API reference, open to everyone; sandbox, request log, API keys and webhooks after signing in |
-| `admin-portal` | 4202 | Starting point only |
+| `admin-portal` | 4202 | For Alvor staff, without registration. Dashboard, merchants, applications, transactions, payment reviews, providers, audit log and settings. Reconciliation, billing and users say what they wait for |
 | `checkout` | 4203 | Starting point only |
 
 ## Libraries
@@ -23,6 +23,7 @@ The workspace is in [src/frontend/alvorpay](../../src/frontend/alvorpay/README.m
 | `design-system/gallery` | feature | Every component on one page, at `/design-system` in development |
 | `shared/ui` | ui | Error state, preferences menu, demonstration notice, planned page, dialog for a new secret |
 | `payments` | domain | Payment types, gateways, payments table, status badge and demo data |
+| `administration` | domain | What staff can read and change: types, gateways and demo data. Only the admin portal uses it |
 | `authentication`, `navigation` | platform | Session, guards, sign-in pages; the shell of a portal |
 | `applications` | platform | The application that the developer pages show, and its selector |
 | `reporting` | feature | Dashboard |
@@ -30,6 +31,8 @@ The workspace is in [src/frontend/alvorpay](../../src/frontend/alvorpay/README.m
 | `merchant` | feature | Settings; applications and team are planned |
 | `webhooks` | feature | Address, signing secrets, event history and attempts. Used by both portals |
 | `developer-tools` | feature | API keys, used by both portals; sandbox and request log |
+| `operations` | feature | Staff dashboard, transactions of every merchant, reviews, providers and audit log |
+| `merchant-management` | feature | Merchants, their payment methods and applications, for staff |
 | `documentation` | feature | Articles and API reference, in both languages |
 
 A library may use its own type and those above it in this list: model, util, service, design, ui, domain, platform. Features cannot import other features. ESLint enforces this in `eslint.config.mjs`.
@@ -55,10 +58,22 @@ Demo payments are generated from the merchant and the day. Totals and lists come
 
 The articles are data in `libs/documentation/src/lib/content`, and one component shows them all. They repeat [API conventions](../api/api-conventions.md) and [Merchant webhooks](../api/webhooks.md) for merchants, so change both together. Tests check that the two languages have the same structure, code and links, but not that the text matches the API. Run the code examples after changing them.
 
+## Administration
+
+The pages offer the merchant, application and review commands of `AlvorPay.Admin`, with the same rules. They leave some things out on purpose:
+
+- **API keys.** Staff see how many keys an application has, but cannot create one, because they would see a key that belongs to the merchant.
+- **Final status by hand.** A review can be closed only once its payment has a final status, as in the backend. Correcting a payment needs a second approver and is not designed.
+- **Provider health.** The providers page shows results of payments. It does not say whether a provider is up, because nothing measures it.
+
+A signed-in person is not necessarily staff. The portal cannot tell, so the server must refuse everyone else.
+
 ## Rules worth knowing
 
 - A new API key or signing secret stays in the memory of one page until its dialog closes. Never store or log it.
 - No portal may hold an API key to call the API. The sandbox therefore needs its own endpoint for signed-in users.
+- New lists use `cursorList` and `sh-list-pagination`, and new changes use `Action`. They handle the address, repeated clicks and errors.
+- A table turns into cards when its container is narrow, not when the screen is.
 - The search and page of a list are in the address, so that reloading and going back keep them. A cursor leads only forward, so the address holds the cursor of every page so far.
 - Amounts are integers in minor units. Formatting works on digits and never divides.
 - Show the currency code, not a symbol. Dates use Mozambican time, whatever the browser says.

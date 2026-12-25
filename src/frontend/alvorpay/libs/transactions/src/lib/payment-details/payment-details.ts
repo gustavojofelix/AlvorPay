@@ -6,8 +6,7 @@ import { Alert, Button, Card, Skeleton, Tone } from '@alvorpay/design-system/com
 import { PageContainer, PageHeader } from '@alvorpay/design-system/layouts';
 import {
   OPEN_STATUSES,
-  PAYMENT_FIELD_NAMES,
-  PAYMENT_METHOD_NAMES,
+  PaymentFacts,
   PaymentStatusBadge,
   PaymentsGateway,
 } from '@alvorpay/payments';
@@ -24,6 +23,7 @@ import { PAYMENT_DETAILS_TEXTS } from './texts';
     ErrorState,
     PageContainer,
     PageHeader,
+    PaymentFacts,
     PaymentStatusBadge,
     RouterLink,
     Skeleton,
@@ -38,12 +38,9 @@ export class PaymentDetailsPage {
 
   private readonly gateway = inject(PaymentsGateway);
   private readonly session = inject(SessionStore);
-  private readonly i18n = inject(I18n);
   private readonly merchantId = computed(() => this.session.merchant()?.id);
   protected readonly format = inject(Formatter);
-  protected readonly text = this.i18n.texts(PAYMENT_DETAILS_TEXTS);
-  protected readonly names = this.i18n.texts(PAYMENT_FIELD_NAMES);
-  protected readonly methodNames = PAYMENT_METHOD_NAMES;
+  protected readonly text = inject(I18n).texts(PAYMENT_DETAILS_TEXTS);
 
   protected readonly resource = rxResource({
     params: () => {

@@ -23,6 +23,8 @@ import CreditCard from 'lucide/dist/esm/icons/credit-card.mjs';
 import Ellipsis from 'lucide/dist/esm/icons/ellipsis.mjs';
 import Eye from 'lucide/dist/esm/icons/eye.mjs';
 import EyeOff from 'lucide/dist/esm/icons/eye-off.mjs';
+import FileClock from 'lucide/dist/esm/icons/file-clock.mjs';
+import Flag from 'lucide/dist/esm/icons/flag.mjs';
 import FlaskConical from 'lucide/dist/esm/icons/flask-conical.mjs';
 import Hammer from 'lucide/dist/esm/icons/hammer.mjs';
 import Inbox from 'lucide/dist/esm/icons/inbox.mjs';
@@ -37,12 +39,16 @@ import LogOut from 'lucide/dist/esm/icons/log-out.mjs';
 import Menu from 'lucide/dist/esm/icons/menu.mjs';
 import Monitor from 'lucide/dist/esm/icons/monitor.mjs';
 import Moon from 'lucide/dist/esm/icons/moon.mjs';
+import Plug from 'lucide/dist/esm/icons/plug.mjs';
+import Receipt from 'lucide/dist/esm/icons/receipt.mjs';
 import RefreshCw from 'lucide/dist/esm/icons/refresh-cw.mjs';
 import Rocket from 'lucide/dist/esm/icons/rocket.mjs';
+import Scale from 'lucide/dist/esm/icons/scale.mjs';
 import ScrollText from 'lucide/dist/esm/icons/scroll-text.mjs';
 import Search from 'lucide/dist/esm/icons/search.mjs';
 import Settings from 'lucide/dist/esm/icons/settings.mjs';
 import ShieldCheck from 'lucide/dist/esm/icons/shield-check.mjs';
+import Store from 'lucide/dist/esm/icons/store.mjs';
 import Sun from 'lucide/dist/esm/icons/sun.mjs';
 import TimerOff from 'lucide/dist/esm/icons/timer-off.mjs';
 import TriangleExclamationPoint from 'lucide/dist/esm/icons/triangle-exclamation-point.mjs';
@@ -59,7 +65,9 @@ export const ICONS = {
   apiKey: KeyRound,
   apiReference: Braces,
   applications: Boxes,
+  audit: FileClock,
   authentication: ShieldCheck,
+  billing: Receipt,
   cancelled: Ban,
   check: Check,
   chevronDown: ChevronDown,
@@ -80,15 +88,19 @@ export const ICONS = {
   loading: LoaderCircle,
   logs: ScrollText,
   menu: Menu,
+  merchants: Store,
   more: Ellipsis,
   notifications: Bell,
   offline: CloudOff,
   payments: CreditCard,
   planned: Hammer,
+  providers: Plug,
   quickstart: Rocket,
+  reconciliation: Scale,
   refresh: RefreshCw,
   refunds: Undo2,
   reports: ChartColumn,
+  reviews: Flag,
   sandbox: FlaskConical,
   search: Search,
   settings: Settings,

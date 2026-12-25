@@ -127,7 +127,8 @@ Sign-in is decided in [ADR-016](decisions/ADR/ADR-016.md). Frontend work started
 - [ ] Sandbox and request log. The pages exist with demo data; the backend has neither
 - [ ] Applications: creating and renaming them
 - [ ] Correcting a payment that stays unresolved, with a second approver
-- [ ] Administration, onboarding and discrepancies
+- [ ] Administration: dashboard, merchants, applications, transactions, reviews, providers and audit log. The pages exist with demo data; they need endpoints and staff sign-in
+- [ ] Users, billing, onboarding and discrepancies
 
 ## Phase 9: e-Mola and cards
 

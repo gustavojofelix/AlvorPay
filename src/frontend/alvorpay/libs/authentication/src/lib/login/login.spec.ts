@@ -47,6 +47,14 @@ describe('LoginPage', () => {
     expect(message?.textContent).toContain('Preencha este campo');
   });
 
+  it('offers an account to visitors, but not to staff', async () => {
+    expect(page.querySelector('a[href="/register"]')).not.toBeNull();
+    fixture.componentRef.setInput('staff', true);
+    await fixture.whenStable();
+    expect(page.querySelector('a[href="/register"]')).toBeNull();
+    expect(page.textContent).toContain('Acesso reservado à equipa da Alvor');
+  });
+
   it('does not say which of the two was wrong', async () => {
     await submit(REFUSED_EMAIL, 'secret');
     expect(page.querySelector('[role=alert]')?.textContent).toContain(

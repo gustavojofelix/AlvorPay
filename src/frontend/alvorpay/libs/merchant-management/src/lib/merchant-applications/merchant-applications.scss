@@ -1,0 +1,10 @@
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ap-space-2);
+}
+
+.note {
+  margin-top: var(--ap-space-4);
+  color: var(--ap-text-muted);
+}

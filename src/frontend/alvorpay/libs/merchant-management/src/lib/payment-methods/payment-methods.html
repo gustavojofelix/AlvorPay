@@ -1,0 +1,56 @@
+<ds-card [heading]="text().title" [description]="text().description">
+  <a dsButton small dsCardActions routerLink="/providers">{{ text().providers }}</a>
+  @if (change.error(); as message) {
+  <ds-alert class="error" tone="danger">{{ message }}</ds-alert>
+  }
+  <ul class="list">
+    @for (item of methods(); track item.method) {
+    <li class="item">
+      <strong class="name">{{ names[item.method] }}</strong>
+      <ds-badge
+        [tone]="item.enabled ? 'success' : 'neutral'"
+        [icon]="item.enabled ? 'success' : 'cancelled'"
+        >{{ item.enabled ? text().enabled : text().disabled }}</ds-badge
+      >
+      @if (item.enabled) {
+      <button
+        dsButton
+        small
+        class="change"
+        type="button"
+        [attr.aria-label]="text().disableMethod(names[item.method])"
+        (click)="disabling.set(item.method)"
+      >
+        {{ text().disable }}
+      </button>
+      } @else {
+      <button
+        dsButton
+        small
+        class="change"
+        type="button"
+        [attr.aria-label]="text().enableMethod(names[item.method])"
+        [loading]="changing() === item.method"
+        (click)="set(item.method, true)"
+      >
+        {{ text().enable }}
+      </button>
+      }
+    </li>
+    }
+  </ul>
+</ds-card>
+
+@if (disabling(); as method) {
+<ds-confirm-dialog
+  destructive
+  [heading]="text().disableTitle(names[method])"
+  [confirmLabel]="text().disable"
+  [busy]="change.busy()"
+  [open]="true"
+  (openChange)="$event || disabling.set(null)"
+  (confirmed)="set(method, false)"
+>
+  {{ text().disableWarning }}
+</ds-confirm-dialog>
+}

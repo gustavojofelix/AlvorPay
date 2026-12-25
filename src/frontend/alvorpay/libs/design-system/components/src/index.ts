@@ -28,6 +28,7 @@ export * from './lib/select/select';
 export * from './lib/skeleton/skeleton';
 export * from './lib/stat-card/stat-card';
 export * from './lib/tabs/tabs';
+export * from './lib/text-area/text-area';
 export * from './lib/toast/toast-outlet';
 export * from './lib/toast/toaster';
 export * from './lib/toggle/toggle';

@@ -1,0 +1,13 @@
+@use 'tokens';
+
+:host {
+  display: block;
+}
+
+.control {
+  @include tokens.control;
+
+  display: block;
+  padding: var(--ap-space-2) var(--ap-space-3);
+  resize: vertical;
+}

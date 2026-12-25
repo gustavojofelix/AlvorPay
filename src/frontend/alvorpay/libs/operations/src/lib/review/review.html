@@ -1,0 +1,53 @@
+<ds-card [heading]="reason()">
+  <ds-badge
+    dsCardActions
+    [tone]="review().closedAt ? 'neutral' : 'warning'"
+    [icon]="review().closedAt ? 'check' : 'reviews'"
+    >{{ review().closedAt ? text().closed : text().open }}</ds-badge
+  >
+  <dl class="fields">
+    <div class="wide">
+      <dt>{{ text().evidence }}</dt>
+      <!-- The backend writes it in English. -->
+      <dd lang="en">{{ review().details }}</dd>
+    </div>
+    <div>
+      <dt>{{ text().openedAt }}</dt>
+      <dd>
+        <time [attr.datetime]="review().openedAt">{{ format.dateTime(review().openedAt) }}</time>
+      </dd>
+    </div>
+    @if (review().closedAt; as closedAt) {
+    <div>
+      <dt>{{ text().closedAt }}</dt>
+      <dd>
+        <time [attr.datetime]="closedAt">{{ format.dateTime(closedAt) }}</time>
+      </dd>
+    </div>
+    <div class="wide">
+      <dt>{{ text().resolution }}</dt>
+      <dd class="resolution">{{ review().resolution }}</dd>
+    </div>
+    }
+  </dl>
+
+  @if (!review().closedAt) { @if (finished()) {
+  <form class="form" novalidate (submit)="$event.preventDefault(); close()">
+    @if (closing.error(); as message) {
+    <ds-alert tone="danger">{{ message }}</ds-alert>
+    }
+    <ds-field
+      [label]="text().resolution"
+      [hint]="text().resolutionHint"
+      [error]="resolution.touched && resolution.invalid ? text().resolutionError(maxLength) : null"
+    >
+      <ds-text-area [formControl]="resolution" />
+    </ds-field>
+    <button dsButton variant="primary" type="submit" [loading]="closing.busy()">
+      {{ text().close }}
+    </button>
+  </form>
+  } @else {
+  <ds-alert class="blocked" tone="warning">{{ text().notFinished }}</ds-alert>
+  } }
+</ds-card>

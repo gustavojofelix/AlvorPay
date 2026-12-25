@@ -1,10 +1,10 @@
 <ds-page-container>
-  <ds-page-header [heading]="title()" />
+  <ds-page-header [heading]="own().title" />
   <ds-card>
     <ds-empty-state
       icon="planned"
       [heading]="shared().heading"
-      [description]="shared().description"
+      [description]="own().description ?? shared().description"
     />
   </ds-card>
 </ds-page-container>

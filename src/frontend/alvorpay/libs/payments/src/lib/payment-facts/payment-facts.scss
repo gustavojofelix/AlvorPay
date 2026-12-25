@@ -1,0 +1,5 @@
+@use 'tokens';
+
+.fields {
+  @include tokens.fields;
+}

@@ -1,0 +1,22 @@
+.active {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ap-space-1) var(--ap-space-4);
+  margin-bottom: var(--ap-space-4);
+  overflow-wrap: anywhere;
+}
+
+.action {
+  font-weight: var(--ap-weight-medium);
+}
+
+.secondary {
+  color: var(--ap-text-secondary);
+}
+
+.resource {
+  color: var(--ap-text-secondary);
+  font-family: var(--ap-font-mono);
+  font-size: var(--ap-text-sm);
+  overflow-wrap: anywhere;
+}

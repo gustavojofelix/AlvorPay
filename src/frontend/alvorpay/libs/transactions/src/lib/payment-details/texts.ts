@@ -7,7 +7,6 @@ export const PAYMENT_DETAILS_TEXTS = defineTranslations({
     transactions: 'Transações',
     refresh: 'Atualizar',
     information: 'Informação do pagamento',
-    noProviderReference: 'Não disponível',
     all: 'Ver todas as transações',
     statuses: {
       CREATED: 'O pagamento foi registado, mas ainda não foi enviado ao operador.',
@@ -34,7 +33,6 @@ export const PAYMENT_DETAILS_TEXTS = defineTranslations({
     transactions: 'Transactions',
     refresh: 'Refresh',
     information: 'Payment information',
-    noProviderReference: 'Not available',
     all: 'See all transactions',
     statuses: {
       CREATED: 'The payment is recorded, but has not been sent to the provider yet.',

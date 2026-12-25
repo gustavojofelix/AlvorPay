@@ -1,0 +1,26 @@
+@use 'tokens';
+
+.fields {
+  @include tokens.fields;
+}
+
+.resolution {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.form {
+  display: grid;
+  justify-items: start;
+  gap: var(--ap-space-4);
+  max-width: 40rem;
+  margin-top: var(--ap-space-5);
+
+  ds-field {
+    width: 100%;
+  }
+}
+
+.blocked {
+  margin-top: var(--ap-space-5);
+}

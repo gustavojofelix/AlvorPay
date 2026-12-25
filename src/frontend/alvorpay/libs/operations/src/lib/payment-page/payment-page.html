@@ -1,0 +1,40 @@
+<ds-page-container>
+  <ds-page-header [heading]="heading()" [breadcrumbs]="breadcrumbs()">
+    @if (payment(); as payment) {
+    <a dsButton [routerLink]="['/merchants', payment.merchantId]">{{ text().merchant }}</a>
+    <button dsButton type="button" [loading]="resource.isLoading()" (click)="resource.reload()">
+      {{ text().refresh }}
+    </button>
+    }
+  </ds-page-header>
+
+  @if (resource.error(); as error) {
+  <ds-card>
+    <sh-error-state [error]="error" (retried)="resource.reload()" />
+    <p class="all"><a routerLink="/transactions">{{ text().all }}</a></p>
+  </ds-card>
+  } @else if (payment(); as payment) {
+  <ds-card>
+    <div class="outcome">
+      <p class="amount">{{ format.money(payment.amount) }}</p>
+      <pay-status-badge [status]="payment.status" />
+    </div>
+    @if (unresolved()) {
+    <ds-alert tone="warning">{{ text().unresolved }}</ds-alert>
+    } @else if (payment.failureReason; as reason) {
+    <ds-alert tone="neutral">{{ text().failure(reason) }}</ds-alert>
+    }
+  </ds-card>
+  @for (review of payment.reviews; track review.id) {
+  <op-review [review]="review" [paymentStatus]="payment.status" (changed)="resource.reload()" />
+  }
+  <ds-card [heading]="text().information">
+    <pay-payment-facts [payment]="payment" />
+    @if (payment.reviews.length === 0) {
+    <p class="note">{{ text().noReviews }}</p>
+    }
+  </ds-card>
+  } @else {
+  <ds-card aria-busy="true"><ds-skeleton class="placeholder" /></ds-card>
+  }
+</ds-page-container>

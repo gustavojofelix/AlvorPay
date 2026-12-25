@@ -3,6 +3,7 @@ import { defineTranslations } from '@alvorpay/shared/services';
 export const PAYMENT_FIELD_NAMES = defineTranslations({
   pt: {
     id: 'ID do pagamento',
+    merchant: 'Comerciante',
     reference: 'Referência',
     amount: 'Valor',
     method: 'Método',
@@ -14,6 +15,7 @@ export const PAYMENT_FIELD_NAMES = defineTranslations({
   },
   en: {
     id: 'Payment ID',
+    merchant: 'Merchant',
     reference: 'Reference',
     amount: 'Amount',
     method: 'Method',

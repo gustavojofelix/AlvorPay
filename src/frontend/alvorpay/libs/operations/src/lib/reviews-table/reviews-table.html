@@ -1,0 +1,29 @@
+<ds-data-table
+  [caption]="text().caption"
+  [columns]="columns()"
+  [rows]="reviews()"
+  [loading]="loading()"
+>
+  <ng-template dsCell="reference" [dsCellOf]="reviews()" let-review>
+    <a class="reference" [routerLink]="['/transactions', review.payment.id]"
+      >{{ review.payment.merchantReference }}</a
+    >
+  </ng-template>
+  <ng-template dsCell="merchant" [dsCellOf]="reviews()" let-review>
+    {{ review.payment.merchantName }}
+  </ng-template>
+  <ng-template dsCell="reason" [dsCellOf]="reviews()" let-review>
+    {{ describe(review.reason) }}
+  </ng-template>
+  <ng-template dsCell="status" [dsCellOf]="reviews()" let-review>
+    <pay-status-badge [status]="review.payment.status" />
+  </ng-template>
+  <ng-template dsCell="openedAt" [dsCellOf]="reviews()" let-review>
+    <time class="secondary" [attr.datetime]="review.openedAt">
+      {{ format.dateTime(review.openedAt) }}
+    </time>
+  </ng-template>
+  <ng-template dsCell="amount" [dsCellOf]="reviews()" let-review>
+    <strong class="amount">{{ format.money(review.payment.amount) }}</strong>
+  </ng-template>
+</ds-data-table>

@@ -1,11 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import {
-  PaymentStatus,
-  PaymentStatusBadge,
-  PaymentSummary,
-  countPayments,
-} from '@alvorpay/payments';
 import { Formatter } from '@alvorpay/shared/services';
+import { PaymentStatus } from '../payment';
+import { PaymentStatusBadge } from '../payment-status-badge/payment-status-badge';
+import { PaymentCounts, countPayments } from '../payment-summary';
 
 /** From good to bad, with what is still open in the middle. */
 const ORDER: readonly PaymentStatus[] = [
@@ -20,14 +17,14 @@ const ORDER: readonly PaymentStatus[] = [
 
 /** One thin bar for the whole, and a list that carries the names and figures. */
 @Component({
-  selector: 'rp-status-distribution',
+  selector: 'pay-status-distribution',
   imports: [PaymentStatusBadge],
   templateUrl: './status-distribution.html',
   styleUrl: './status-distribution.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StatusDistribution {
-  readonly summary = input.required<PaymentSummary>();
+  readonly summary = input.required<PaymentCounts>();
   protected readonly format = inject(Formatter);
   protected readonly parts = computed(() => {
     const summary = this.summary();

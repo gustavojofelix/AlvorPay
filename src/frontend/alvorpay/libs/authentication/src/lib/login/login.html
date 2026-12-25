@@ -1,6 +1,6 @@
 <auth-page
   [heading]="text().login.title"
-  [description]="text().login.description"
+  [description]="staff() ? text().login.staffDescription : text().login.description"
   [error]="error()"
 >
   <form class="form" novalidate [formGroup]="form" (ngSubmit)="signIn()">
@@ -20,7 +20,9 @@
   <p class="aside">
     <a routerLink="/forgot-password">{{ text().login.forgot }}</a>
   </p>
+  @if (!staff()) {
   <p class="aside">
     {{ text().login.noAccount }} <a routerLink="/register">{{ text().login.register }}</a>
   </p>
+  }
 </auth-page>

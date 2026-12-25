@@ -1,0 +1,40 @@
+<dl class="fields">
+  @if (payment().merchantName; as name) {
+  <div>
+    <dt>{{ names().merchant }}</dt>
+    <dd>{{ name }}</dd>
+  </div>
+  }
+  <div>
+    <dt>{{ names().reference }}</dt>
+    <dd>{{ payment().merchantReference }}</dd>
+  </div>
+  <div>
+    <dt>{{ names().method }}</dt>
+    <dd>{{ methodNames[payment().method] }}</dd>
+  </div>
+  <div>
+    <dt>{{ names().customer }}</dt>
+    <dd>{{ payment().customerPhoneNumber }}</dd>
+  </div>
+  <div>
+    <dt>{{ names().providerReference }}</dt>
+    <dd>{{ payment().providerReference ?? text().noProviderReference }}</dd>
+  </div>
+  <div>
+    <dt>{{ names().createdAt }}</dt>
+    <dd>
+      <time [attr.datetime]="payment().createdAt">{{ format.dateTime(payment().createdAt) }}</time>
+    </dd>
+  </div>
+  <div>
+    <dt>{{ names().updatedAt }}</dt>
+    <dd>
+      <time [attr.datetime]="payment().updatedAt">{{ format.dateTime(payment().updatedAt) }}</time>
+    </dd>
+  </div>
+  <div class="wide">
+    <dt>{{ names().id }}</dt>
+    <dd class="id">{{ payment().id }}</dd>
+  </div>
+</dl>

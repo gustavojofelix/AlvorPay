@@ -1,14 +1,33 @@
 import { Routes } from '@angular/router';
-import { defineTranslations } from '@alvorpay/shared/services';
-import { PlannedPage } from '@alvorpay/shared/ui';
+import { STAFF_AUTHENTICATION_ROUTES, signedInGuard } from '@alvorpay/authentication';
+import { PLANNED_PAGES } from './planned-pages';
 
-/** The pages arrive in a later phase. See docs/frontend/frontend-architecture.md. */
 export const appRoutes: Routes = [
+  ...STAFF_AUTHENTICATION_ROUTES,
   {
-    path: '**',
-    component: PlannedPage,
-    data: {
-      text: defineTranslations({ pt: { title: 'Administração' }, en: { title: 'Administration' } }),
-    },
+    path: '',
+    canActivate: [signedInGuard],
+    loadComponent: () => import('./admin-shell/admin-shell').then((f) => f.AdminShell),
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
+      {
+        path: '',
+        loadChildren: () => import('@alvorpay/operations').then((f) => f.OPERATIONS_ROUTES),
+      },
+      {
+        path: '',
+        loadChildren: () =>
+          import('@alvorpay/merchant-management').then((f) => f.MERCHANT_MANAGEMENT_ROUTES),
+      },
+      {
+        path: '',
+        loadChildren: () => import('@alvorpay/merchant').then((f) => f.SETTINGS_ROUTES),
+      },
+      ...PLANNED_PAGES,
+      {
+        path: '**',
+        loadComponent: () => import('@alvorpay/shared/ui').then((f) => f.NotFoundPage),
+      },
+    ],
   },
 ];

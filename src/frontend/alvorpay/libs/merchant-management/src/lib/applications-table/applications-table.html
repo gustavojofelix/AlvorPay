@@ -1,0 +1,24 @@
+<ds-data-table
+  [caption]="text().caption"
+  [columns]="columns()"
+  [rows]="applications()"
+  [loading]="loading()"
+>
+  <ng-template dsCell="name" [dsCellOf]="applications()" let-application>
+    <strong class="name">{{ application.name }}</strong>
+  </ng-template>
+  <ng-template dsCell="merchant" [dsCellOf]="applications()" let-application>
+    <a [routerLink]="['/merchants', application.merchantId]">{{ application.merchantName }}</a>
+  </ng-template>
+  <ng-template dsCell="activeKeys" [dsCellOf]="applications()" let-application>
+    {{ format.number(application.activeKeys) }}
+  </ng-template>
+  <ng-template dsCell="createdAt" [dsCellOf]="applications()" let-application>
+    <time class="secondary" [attr.datetime]="application.createdAt">
+      {{ format.dateTime(application.createdAt) }}
+    </time>
+  </ng-template>
+  <ng-template dsCell="id" [dsCellOf]="applications()" let-application>
+    <span class="id">{{ application.id }}</span>
+  </ng-template>
+</ds-data-table>

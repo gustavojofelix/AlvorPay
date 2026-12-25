@@ -1,0 +1,74 @@
+<ds-page-container>
+  <ds-page-header [heading]="heading()" [breadcrumbs]="breadcrumbs()">
+    @if (merchant(); as merchant) {
+    <a dsButton routerLink="/transactions" [queryParams]="{ merchant: merchant.id }"
+      >{{ text().transactions }}</a
+    >
+    <a dsButton routerLink="/audit-logs" [queryParams]="{ merchant: merchant.id }"
+      >{{ text().audit }}</a
+    >
+    <button dsButton type="button" (click)="confirming.set(true)">
+      {{ merchant.status === 'ACTIVE' ? text().suspend : text().activate }}
+    </button>
+    }
+  </ds-page-header>
+
+  @if (statusChange.error(); as message) {
+  <ds-alert tone="danger">{{ message }}</ds-alert>
+  } @if (resource.error(); as error) {
+  <ds-card>
+    <sh-error-state [error]="error" (retried)="resource.reload()" />
+    <p class="all"><a routerLink="/merchants">{{ text().all }}</a></p>
+  </ds-card>
+  } @else if (merchant(); as merchant) { @if (merchant.status === 'SUSPENDED') {
+  <ds-alert tone="warning">{{ text().suspended }}</ds-alert>
+  }
+  <ds-card [heading]="text().information">
+    <dl class="fields">
+      <div>
+        <dt>{{ text().status }}</dt>
+        <dd><adm-merchant-status-badge [status]="merchant.status" /></dd>
+      </div>
+      <div>
+        <dt>{{ text().id }}</dt>
+        <dd class="id">{{ merchant.id }}</dd>
+      </div>
+      <div>
+        <dt>{{ text().createdAt }}</dt>
+        <dd>
+          <time [attr.datetime]="merchant.createdAt"
+            >{{ format.dateTime(merchant.createdAt) }}</time
+          >
+        </dd>
+      </div>
+      <div>
+        <dt>{{ text().updatedAt }}</dt>
+        <dd>
+          <time [attr.datetime]="merchant.updatedAt"
+            >{{ format.dateTime(merchant.updatedAt) }}</time
+          >
+        </dd>
+      </div>
+    </dl>
+  </ds-card>
+  <mm-payment-methods [merchant]="merchant" (changed)="resource.reload()" />
+  <mm-merchant-applications [merchant]="merchant" />
+
+  <ds-confirm-dialog
+    [destructive]="merchant.status === 'ACTIVE'"
+    [heading]="
+      merchant.status === 'ACTIVE'
+        ? text().suspendTitle(merchant.name)
+        : text().activateTitle(merchant.name)
+    "
+    [confirmLabel]="merchant.status === 'ACTIVE' ? text().suspend : text().activate"
+    [busy]="statusChange.busy()"
+    [(open)]="confirming"
+    (confirmed)="changeStatus(merchant)"
+  >
+    {{ merchant.status === 'ACTIVE' ? text().suspendWarning : text().activateWarning }}
+  </ds-confirm-dialog>
+  } @else {
+  <ds-card aria-busy="true"><ds-skeleton class="placeholder" /></ds-card>
+  }
+</ds-page-container>

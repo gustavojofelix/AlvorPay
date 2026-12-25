@@ -1,0 +1,15 @@
+.name {
+  font-weight: var(--ap-weight-medium);
+  overflow-wrap: anywhere;
+}
+
+.secondary {
+  color: var(--ap-text-secondary);
+}
+
+.id {
+  color: var(--ap-text-secondary);
+  font-family: var(--ap-font-mono);
+  font-size: var(--ap-text-sm);
+  overflow-wrap: anywhere;
+}

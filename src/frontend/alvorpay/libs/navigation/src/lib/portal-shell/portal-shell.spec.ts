@@ -68,6 +68,15 @@ describe('PortalShell', () => {
     expect(TestBed.inject(SessionStore).merchant()?.id).toBe('b');
   });
 
+  it('names the area only for people without a merchant', async () => {
+    fixture.componentRef.setInput('area', 'Administração');
+    await fixture.whenStable();
+    expect(shell.textContent).not.toContain('Administração');
+    TestBed.inject(SessionStore).clear();
+    await fixture.whenStable();
+    expect(shell.textContent).toContain('Administração');
+  });
+
   it('returns to the sign-in page after signing out', async () => {
     gateway.signOut.mockReturnValue(of(undefined));
     button('Terminar sessão').click();

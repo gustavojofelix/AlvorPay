@@ -1,0 +1,30 @@
+.outcome {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ap-space-3) var(--ap-space-4);
+}
+
+.outcome + ds-alert {
+  margin-top: var(--ap-space-4);
+}
+
+.amount {
+  font-size: var(--ap-text-hero);
+  font-weight: var(--ap-weight-semibold);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.note {
+  margin-top: var(--ap-space-5);
+  color: var(--ap-text-muted);
+}
+
+.all {
+  text-align: center;
+}
+
+.placeholder {
+  height: 14rem;
+}

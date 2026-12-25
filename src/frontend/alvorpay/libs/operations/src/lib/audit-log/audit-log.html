@@ -1,0 +1,46 @@
+<ds-page-container>
+  <ds-page-header [heading]="text().title" [description]="text().description">
+    <button dsButton type="button" [loading]="list.refreshing()" (click)="list.reload()">
+      {{ text().refresh }}
+    </button>
+  </ds-page-header>
+  <ds-card>
+    @if (merchant(); as id) {
+    <p class="active">
+      <span>{{ text().oneMerchant }}: {{ list.rows()[0]?.merchant?.name ?? id }}</span>
+      <a routerLink="/audit-logs">{{ text().clear }}</a>
+    </p>
+    } @if (list.error(); as error) {
+    <sh-error-state [error]="error" (retried)="list.reload()" />
+    } @else if (list.loading() || list.rows().length > 0) {
+    <ds-data-table
+      [caption]="text().title"
+      [columns]="columns()"
+      [rows]="list.rows()"
+      [loading]="list.loading()"
+    >
+      <ng-template dsCell="date" [dsCellOf]="list.rows()" let-entry>
+        <time [attr.datetime]="entry.occurredAt">{{ format.dateTime(entry.occurredAt) }}</time>
+      </ng-template>
+      <ng-template dsCell="action" [dsCellOf]="list.rows()" let-entry>
+        <strong class="action">{{ describe(entry.action) }}</strong>
+      </ng-template>
+      <ng-template dsCell="merchant" [dsCellOf]="list.rows()" let-entry>
+        @if (entry.merchant; as merchant) {
+        <a [routerLink]="['/merchants', merchant.id]">{{ merchant.name }}</a>
+        } @else { {{ text().noMerchant }} }
+      </ng-template>
+      <ng-template dsCell="actor" [dsCellOf]="list.rows()" let-entry>{{ entry.actor }}</ng-template>
+      <ng-template dsCell="origin" [dsCellOf]="list.rows()" let-entry>
+        <span class="secondary">{{ entry.origin }}</span>
+      </ng-template>
+      <ng-template dsCell="resource" [dsCellOf]="list.rows()" let-entry>
+        <span class="resource">{{ entry.resourceType }} {{ entry.resourceId }}</span>
+      </ng-template>
+    </ds-data-table>
+    } @else {
+    <ds-empty-state icon="audit" [heading]="text().none" />
+    }
+    <sh-list-pagination [list]="list" />
+  </ds-card>
+</ds-page-container>

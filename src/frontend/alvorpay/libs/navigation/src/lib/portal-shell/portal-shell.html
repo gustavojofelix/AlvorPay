@@ -28,7 +28,9 @@
       </ds-menu>
       } @else {
       <span class="merchant">{{ merchant.name }}</span>
-      } }
+      } } @else if (area()) {
+      <span class="merchant">{{ area() }}</span>
+      }
       <ng-container ngProjectAs="[dsTools]">
         <sh-preferences-menu />
         @if (session.user(); as user) {

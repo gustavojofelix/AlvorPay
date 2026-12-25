@@ -1,0 +1,9 @@
+.form {
+  display: grid;
+  justify-items: start;
+  gap: var(--ap-space-4);
+
+  ds-field {
+    width: 100%;
+  }
+}

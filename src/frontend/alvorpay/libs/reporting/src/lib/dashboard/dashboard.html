@@ -29,7 +29,7 @@
     <ng-container ngProjectAs="[dsAside]">
       <ds-card [heading]="text().statuses">
         @if (store.summary(); as summary) {
-        <rp-status-distribution [summary]="summary" />
+        <pay-status-distribution [summary]="summary" />
         } @else {
         <ds-skeleton class="placeholder" />
         }

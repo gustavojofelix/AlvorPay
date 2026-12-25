@@ -1,0 +1,13 @@
+<form class="form" novalidate (submit)="$event.preventDefault(); submit()">
+  @if (error(); as message) {
+  <ds-alert tone="danger">{{ message }}</ds-alert>
+  }
+  <ds-field
+    [label]="label()"
+    [hint]="hint()"
+    [error]="name.touched && name.invalid ? text().invalid(maxLength) : null"
+  >
+    <ds-input autocomplete="off" [formControl]="name" />
+  </ds-field>
+  <button dsButton variant="primary" type="submit" [loading]="busy()">{{ submitLabel() }}</button>
+</form>

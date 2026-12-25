@@ -1,0 +1,63 @@
+<ds-page-container>
+  <ds-page-header [heading]="text().title" [description]="text().description(days)">
+    <button dsButton type="button" [loading]="loading()" (click)="reload()">
+      {{ text().refresh }}
+    </button>
+  </ds-page-header>
+
+  @if (overview.error(); as error) {
+  <ds-card><sh-error-state [error]="error" (retried)="overview.reload()" /></ds-card>
+  }
+  <ds-dashboard-layout>
+    @if (!overview.error()) {
+    <ng-container ngProjectAs="[dsStats]">
+      <ds-stat-card [label]="text().openReviews" [value]="figures()?.openReviews ?? null">
+        <a routerLink="/reviews">{{ text().seeReviews }}</a>
+      </ds-stat-card>
+      <ds-stat-card [label]="text().inProgress" [value]="figures()?.inProgress ?? null" />
+      <ds-stat-card [label]="text().successRate" [value]="figures()?.successRate ?? null" />
+      <ds-stat-card [label]="text().deadWebhooks" [value]="figures()?.deadWebhooks ?? null" />
+      <ds-stat-card [label]="text().activeMerchants" [value]="figures()?.activeMerchants ?? null">
+        {{ figures()?.suspended }}
+      </ds-stat-card>
+    </ng-container>
+    }
+    <ds-card [heading]="text().attention" [description]="text().attentionDescription">
+      @if (reviews.error(); as error) {
+      <sh-error-state [error]="error" (retried)="reviews.reload()" />
+      } @else if (!reviews.hasValue() || openReviews().length > 0) {
+      <op-reviews-table [reviews]="openReviews()" [loading]="!reviews.hasValue()" />
+      } @else {
+      <ds-empty-state icon="success" [heading]="text().noReviews" />
+      }
+    </ds-card>
+    @if (!overview.error()) {
+    <ds-card [heading]="text().statuses">
+      @if (figures(); as figures) { @if (figures.hasPayments) {
+      <pay-status-distribution [summary]="figures.overview" />
+      } @else {
+      <ds-empty-state [heading]="text().noPayments" />
+      } } @else {
+      <ds-skeleton class="placeholder" />
+      }
+    </ds-card>
+    }
+  </ds-dashboard-layout>
+
+  <ds-card [heading]="text().recent">
+    <a dsButton small dsCardActions routerLink="/transactions">{{ text().seeTransactions }}</a>
+    @if (payments.error(); as error) {
+    <sh-error-state [error]="error" (retried)="payments.reload()" />
+    } @else if (!payments.hasValue() || recent().length > 0) {
+    <pay-payments-table
+      showMerchant
+      detailsLink="/transactions"
+      [caption]="text().recent"
+      [payments]="recent()"
+      [loading]="!payments.hasValue()"
+    />
+    } @else {
+    <ds-empty-state [heading]="text().noneYet" />
+    }
+  </ds-card>
+</ds-page-container>

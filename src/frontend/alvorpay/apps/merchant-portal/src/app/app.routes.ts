@@ -1,5 +1,7 @@
 import { Routes } from '@angular/router';
 import { AUTHENTICATION_ROUTES, signedInGuard } from '@alvorpay/authentication';
+import { API_KEY_ROUTES } from '@alvorpay/developer-tools';
+import { WEBHOOK_ROUTES } from '@alvorpay/webhooks';
 import { developmentRoutes } from '../environments/environment';
 
 export const appRoutes: Routes = [
@@ -23,15 +25,8 @@ export const appRoutes: Routes = [
         path: '',
         loadChildren: () => import('@alvorpay/merchant').then((f) => f.MERCHANT_ROUTES),
       },
-      {
-        path: '',
-        loadChildren: () =>
-          import('@alvorpay/developer-tools').then((f) => f.DEVELOPER_TOOLS_ROUTES),
-      },
-      {
-        path: '',
-        loadChildren: () => import('@alvorpay/webhooks').then((f) => f.WEBHOOK_ROUTES),
-      },
+      ...API_KEY_ROUTES,
+      ...WEBHOOK_ROUTES,
       {
         path: '**',
         loadComponent: () => import('@alvorpay/shared/ui').then((f) => f.NotFoundPage),

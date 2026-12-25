@@ -1,0 +1,24 @@
+<figure class="block">
+  <figcaption class="bar">
+    <span class="label">{{ label() }}</span>
+    <span class="result" aria-live="polite">
+      @if (copied() === true) { {{ text().copied }} } @else if (copied() === false) { {{
+      text().copyFailed }} }
+    </span>
+    <button
+      dsIconButton
+      type="button"
+      [icon]="copied() ? 'check' : 'copy'"
+      [label]="text().copy(label())"
+      (click)="copy()"
+    ></button>
+  </figcaption>
+  <!-- Focus lets people who use a keyboard scroll it. -->
+  <pre
+    class="code"
+    [class.wrap]="wrap()"
+    tabindex="0"
+    role="region"
+    [attr.aria-label]="label()"
+  ><code>@for (token of tokens(); track $index) {<span [class]="token.kind">{{ token.text }}</span>}</code></pre>
+</figure>

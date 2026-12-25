@@ -11,7 +11,12 @@ The portals need these before they can show real data. Nothing here is an agreed
 | Filters for status, method and dates, and a partial reference search | Transactions | Only an exact `merchantReference`. The page offers no more than that | A decision on the contract |
 | The status history of a payment | Payment details | Recorded in the database, but no endpoint returns it. The page shows only the creation and last update | A decision on the contract |
 | Totals by day, status and method for a range of dates | Dashboard | None | A decision on who owns reports |
-| Applications, API keys, webhooks and delivery history | Later pages | Admin commands only | ADR-016 |
+| Applications of a merchant | Application selector | Admin commands only | ADR-016 |
+| API keys: list, create and revoke | API keys | Admin commands only | ADR-016 |
+| Webhooks: read, register and remove the address; add and revoke secrets | Webhooks | Admin commands only | ADR-016 |
+| Webhook deliveries: a list with a status filter, one with its attempts, and sending again | Webhooks | Recorded in the database. Admin commands list and resend only the ones that were given up | ADR-016 |
+| Test payments for a signed-in user, in the sandbox only: create, read and list, with the full request and response | Sandbox | `/api/v1/payments` needs an API key, which must not reach a browser | ADR-016; a decision on the contract |
+| A log of API requests by application | Request log | None. Requests are traced for operations, not stored for merchants | A decision on whether to build it, and on masking and retention |
 | Changing the details of a user or merchant | Settings, which shows them but cannot change them | Admin commands only | ADR-016; OD-R5 for merchant details |
 | Refunds | Later pages | Planned for Phase 6 | Verified provider capability |
 
@@ -22,9 +27,11 @@ The portals need these before they can show real data. Nothing here is an agreed
 3. **Success rate.** The dashboard divides `SUCCEEDED` by all payments that have finished, and leaves out those in progress. Confirm that finance staff expect this.
 4. **Cross-site request forgery.** Which cookie and header names?
 5. **Payment methods.** Which methods may a portal offer? No provider capability is verified, so the demo names are illustrations and not a promise of availability.
+6. **Sandbox results.** The page offers the phone endings of `MockPaymentProvider` (000, 001, 002, 005 and 007). Will the public sandbox keep them, or use provider sandboxes?
+7. **Base address.** The documentation uses the variable `ALVORPAY_URL`, because no public address is decided.
 
 ## Connecting a backend
 
 1. Write an HTTP class that extends the gateway, and a contract test for it.
-2. Provide it in `apps/merchant-portal/src/environments/environment.ts` instead of the unavailable one.
+2. Provide it in `src/environments/environment.ts` of each portal that uses it, instead of the unavailable one.
 3. Remove the row from this page.

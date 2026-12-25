@@ -1,0 +1,71 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.block {
+  overflow: hidden;
+  background: var(--ap-surface-sunken);
+  border: 1px solid var(--ap-border);
+  border-radius: var(--ap-radius-md);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: var(--ap-space-2);
+  padding: var(--ap-space-1) var(--ap-space-1) var(--ap-space-1) var(--ap-space-4);
+  color: var(--ap-text-secondary);
+  font-size: var(--ap-text-sm);
+  border-bottom: 1px solid var(--ap-border);
+}
+
+.label {
+  flex: 1;
+  min-width: 0;
+  font-weight: var(--ap-weight-medium);
+  overflow-wrap: anywhere;
+}
+
+.code {
+  max-height: 32rem;
+  margin: 0;
+  padding: var(--ap-space-4);
+  overflow: auto;
+  color: var(--ap-text);
+  font-family: var(--ap-font-mono);
+  font-size: var(--ap-text-sm);
+  line-height: 1.65;
+  // Joined characters would hide what must be typed, such as three equals signs.
+  font-variant-ligatures: none;
+  tab-size: 2;
+
+  &.wrap {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+}
+
+code {
+  font: inherit;
+}
+
+.comment {
+  color: var(--ap-text-muted);
+}
+
+.name {
+  color: var(--ap-link);
+}
+
+.text {
+  color: var(--ap-success-text);
+}
+
+.value {
+  color: var(--ap-warning-text);
+}

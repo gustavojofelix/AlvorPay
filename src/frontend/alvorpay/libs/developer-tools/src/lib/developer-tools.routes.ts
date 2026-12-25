@@ -1,13 +1,33 @@
 import { Routes } from '@angular/router';
-import { defineTranslations } from '@alvorpay/shared/services';
-import { PlannedPage } from '@alvorpay/shared/ui';
 
-export const DEVELOPER_TOOLS_ROUTES: Routes = [
+export const API_KEY_ROUTES: Routes = [
   {
     path: 'api-keys',
-    component: PlannedPage,
-    data: {
-      text: defineTranslations({ pt: { title: 'Chaves de API' }, en: { title: 'API keys' } }),
-    },
+    loadComponent: () => import('./api-keys/api-keys').then((f) => f.ApiKeysPage),
+  },
+];
+
+export const SANDBOX_ROUTES: Routes = [
+  {
+    path: 'sandbox',
+    loadComponent: () => import('./sandbox/sandbox').then((f) => f.SandboxPage),
+  },
+  {
+    path: 'sandbox/transactions',
+    loadComponent: () =>
+      import('./sandbox-transactions/sandbox-transactions').then((f) => f.SandboxTransactionsPage),
+  },
+  {
+    path: 'sandbox/transactions/:id',
+    loadComponent: () =>
+      import('./sandbox-payment/sandbox-payment').then((f) => f.SandboxPaymentPage),
+  },
+  {
+    path: 'logs',
+    loadComponent: () => import('./logs/logs').then((f) => f.LogsPage),
+  },
+  {
+    path: 'logs/:id',
+    loadComponent: () => import('./log-details/log-details').then((f) => f.LogDetailsPage),
   },
 ];

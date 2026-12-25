@@ -1,8 +1,9 @@
 import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
-import { Router, RouterOutlet } from '@angular/router';
+import { Router, RouterLink, RouterOutlet } from '@angular/router';
 import { MerchantAccount, SessionStore } from '@alvorpay/authentication';
 import {
   Avatar,
+  Button,
   Dialog,
   EmptyState,
   IconButton,
@@ -17,12 +18,13 @@ import { initials } from '@alvorpay/shared/utilities';
 import { DemonstrationNotice, PreferencesMenu } from '@alvorpay/shared/ui';
 import { PORTAL_SHELL_TEXTS } from './texts';
 
-/** The frame around every signed-in page. Each portal passes its own sections. */
+/** The frame around the pages of a portal. Visitors who are not signed in get a link to do so. Each portal passes its own sections. */
 @Component({
   selector: 'nav-portal-shell',
   imports: [
     AppShell,
     Avatar,
+    Button,
     DemonstrationNotice,
     Dialog,
     EmptyState,
@@ -31,6 +33,7 @@ import { PORTAL_SHELL_TEXTS } from './texts';
     Menu,
     MenuItem,
     PreferencesMenu,
+    RouterLink,
     RouterOutlet,
     Sidebar,
     TopBar,

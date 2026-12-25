@@ -1,0 +1,22 @@
+@use 'tokens';
+
+:host {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ap-space-5);
+}
+
+.facts {
+  @include tokens.fields;
+}
+
+.messages {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--ap-space-4);
+
+  @include tokens.from-desktop {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

@@ -1,0 +1,71 @@
+@use 'tokens';
+
+.fields {
+  @include tokens.fields;
+}
+
+.error {
+  margin-bottom: var(--ap-space-4);
+}
+
+.placeholder {
+  height: 12rem;
+}
+
+.secrets {
+  display: grid;
+  gap: var(--ap-space-3);
+  margin-top: var(--ap-space-6);
+  padding-top: var(--ap-space-5);
+  border-top: 1px solid var(--ap-border);
+}
+
+.heading {
+  font-size: var(--ap-text-md);
+}
+
+.muted {
+  color: var(--ap-text-muted);
+  font-size: var(--ap-text-sm);
+}
+
+.list {
+  display: grid;
+  gap: var(--ap-space-3);
+}
+
+.secret {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ap-space-2) var(--ap-space-4);
+
+  strong {
+    display: block;
+    font-weight: var(--ap-weight-medium);
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ap-space-2);
+  margin-top: var(--ap-space-5);
+}
+
+.intro {
+  margin-bottom: var(--ap-space-4);
+  color: var(--ap-text-secondary);
+}
+
+.form {
+  display: grid;
+  justify-items: start;
+  gap: var(--ap-space-4);
+  max-width: 36rem;
+
+  ds-field {
+    width: 100%;
+  }
+}

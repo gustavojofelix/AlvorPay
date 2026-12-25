@@ -1,0 +1,35 @@
+<ds-page-container>
+  <ds-page-header [heading]="text().title" [description]="text().description">
+    @if (applicationId()) {
+    <button dsButton type="button" [loading]="page.isLoading()" (click)="page.reload()">
+      {{ text().refresh }}
+    </button>
+    }
+    <a dsButton variant="primary" routerLink="/sandbox">{{ text().create }}</a>
+  </ds-page-header>
+  <apl-application-picker />
+  @if (applicationId()) {
+  <ds-card>
+    @if (page.error(); as error) {
+    <sh-error-state [error]="error" (retried)="page.reload()" />
+    } @else if (loading() || payments().length > 0) {
+    <pay-payments-table
+      [detailsLink]="address"
+      [caption]="text().title"
+      [payments]="payments()"
+      [loading]="loading()"
+    />
+    } @else {
+    <ds-empty-state icon="sandbox" [heading]="text().none" />
+    } @if (cursor().length > 0 || nextCursor()) {
+    <ds-pagination
+      [summary]="summary()"
+      [hasPrevious]="cursor().length > 0"
+      [hasNext]="nextCursor() !== null"
+      (previous)="previous()"
+      (next)="next()"
+    />
+    }
+  </ds-card>
+  }
+</ds-page-container>

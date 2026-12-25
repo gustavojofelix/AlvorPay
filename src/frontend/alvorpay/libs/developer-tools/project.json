@@ -5,5 +5,14 @@
   "prefix": "dt",
   "projectType": "library",
   "tags": ["type:feature", "scope:developer-tools"],
-  "targets": {}
+  "targets": {
+    "test": {
+      "executor": "@angular/build:unit-test",
+      "options": {
+        "buildTarget": "merchant-portal:build:development",
+        "tsConfig": "libs/developer-tools/tsconfig.spec.json",
+        "watch": false
+      }
+    }
+  }
 }

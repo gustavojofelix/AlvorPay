@@ -12,6 +12,7 @@
           class="link"
           routerLinkActive="active"
           ariaCurrentWhenActive="page"
+          [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
           [routerLink]="item.link"
           (click)="navigated.emit()"
         >

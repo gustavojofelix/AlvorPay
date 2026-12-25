@@ -122,7 +122,10 @@ Sign-in is decided in [ADR-016](decisions/ADR/ADR-016.md). Frontend work started
 - [x] Settings for language and theme
 - [ ] Account and merchant details in the settings. Shown read-only with demo data; real data and changes need endpoints
 - [ ] Refunds
-- [ ] Applications, credentials and webhooks, including sending a dead delivery again
+- [x] Developer documentation and API reference in the developer portal
+- [ ] API keys and webhooks, including sending a dead delivery again. The pages exist in both portals with demo data; they need endpoints
+- [ ] Sandbox and request log. The pages exist with demo data; the backend has neither
+- [ ] Applications: creating and renaming them
 - [ ] Correcting a payment that stays unresolved, with a second approver
 - [ ] Administration, onboarding and discrepancies
 

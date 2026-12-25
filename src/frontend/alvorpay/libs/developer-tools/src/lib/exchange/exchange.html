@@ -1,0 +1,28 @@
+<dl class="facts">
+  <div>
+    <dt>{{ text().status }}</dt>
+    <dd>
+      <ds-badge [tone]="success() ? 'success' : 'danger'" [icon]="success() ? 'success' : 'error'">
+        {{ exchange().status }}
+      </ds-badge>
+    </dd>
+  </div>
+  <div>
+    <dt>{{ text().duration }}</dt>
+    <dd>{{ text().milliseconds(format.number(exchange().durationMilliseconds)) }}</dd>
+  </div>
+  <div>
+    <dt>{{ text().at }}</dt>
+    <dd>
+      <time [attr.datetime]="exchange().at">{{ format.dateTime(exchange().at) }}</time>
+    </dd>
+  </div>
+  <div>
+    <dt>{{ text().traceId }}</dt>
+    <dd class="id">{{ exchange().traceId }}</dd>
+  </div>
+</dl>
+<div class="messages">
+  <ds-code-block [label]="text().request" [code]="request()" />
+  <ds-code-block [label]="text().response" [code]="response()" />
+</div>

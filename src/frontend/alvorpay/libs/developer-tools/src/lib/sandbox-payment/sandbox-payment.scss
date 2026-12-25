@@ -1,0 +1,20 @@
+.outcome {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ap-space-2) var(--ap-space-4);
+}
+
+.amount {
+  font-size: var(--ap-text-2xl);
+  font-weight: var(--ap-weight-semibold);
+}
+
+.muted {
+  margin-top: var(--ap-space-3);
+  color: var(--ap-text-muted);
+}
+
+.placeholder {
+  height: 14rem;
+}

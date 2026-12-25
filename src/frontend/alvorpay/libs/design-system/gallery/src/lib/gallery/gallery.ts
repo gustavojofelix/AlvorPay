@@ -7,6 +7,7 @@ import {
   Card,
   Cell,
   Checkbox,
+  CodeBlock,
   ConfirmDialog,
   DataTable,
   DatePicker,
@@ -47,6 +48,7 @@ import { PreferencesMenu } from '@alvorpay/shared/ui';
     Card,
     Cell,
     Checkbox,
+    CodeBlock,
     ConfirmDialog,
     DataTable,
     DatePicker,
@@ -75,6 +77,7 @@ import { PreferencesMenu } from '@alvorpay/shared/ui';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GalleryPage {
+  protected readonly code = '{\n  "amount": 15000,\n  "currency": "MZN"\n}';
   protected readonly toaster = inject(Toaster);
   protected readonly tones: readonly Tone[] = ['neutral', 'info', 'success', 'warning', 'danger'];
   protected readonly colours = [

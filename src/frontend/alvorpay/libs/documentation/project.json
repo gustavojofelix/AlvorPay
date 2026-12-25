@@ -1,0 +1,18 @@
+{
+  "name": "documentation",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/documentation/src",
+  "prefix": "doc",
+  "projectType": "library",
+  "tags": ["type:feature", "scope:documentation"],
+  "targets": {
+    "test": {
+      "executor": "@angular/build:unit-test",
+      "options": {
+        "buildTarget": "merchant-portal:build:development",
+        "tsConfig": "libs/documentation/tsconfig.spec.json",
+        "watch": false
+      }
+    }
+  }
+}

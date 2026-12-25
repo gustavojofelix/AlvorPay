@@ -6,6 +6,8 @@ export interface SidebarItem {
   readonly label: string;
   readonly icon: IconName;
   readonly link: string;
+  /** Set it when another item has an address below this one, so that only one is marked. */
+  readonly exact?: boolean;
 }
 
 export interface SidebarSection {

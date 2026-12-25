@@ -74,6 +74,14 @@ describe('PortalShell', () => {
     await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/login'));
   });
 
+  it('offers visitors a link to sign in, and nothing of an account', async () => {
+    TestBed.inject(SessionStore).clear();
+    await fixture.whenStable();
+    expect(shell.querySelector('a[href="/login"]')?.textContent).toContain('Iniciar sessão');
+    expect(button('Conta de')).toBeUndefined();
+    expect(button('Notificações')).toBeUndefined();
+  });
+
   it('says so when signing out fails', async () => {
     gateway.signOut.mockReturnValue(throwError(() => new ApiError('offline')));
     button('Terminar sessão').click();

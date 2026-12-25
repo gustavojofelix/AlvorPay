@@ -1,0 +1,57 @@
+<ds-card [heading]="text().title" [description]="text().description">
+  <button
+    dsButton
+    dsCardActions
+    small
+    type="button"
+    [loading]="page.isLoading()"
+    (click)="page.reload()"
+  >
+    {{ text().refresh }}
+  </button>
+  <ds-select
+    class="filter"
+    [label]="text().filter"
+    [options]="filters()"
+    [value]="status() ?? ''"
+    (valueChange)="filter($event)"
+  />
+  @if (page.error(); as error) {
+  <sh-error-state [error]="error" (retried)="page.reload()" />
+  } @else if (loading() || rows().length > 0) {
+  <ds-data-table
+    [caption]="text().title"
+    [columns]="columns()"
+    [rows]="rows()"
+    [loading]="loading()"
+  >
+    <ng-template dsCell="event" [dsCellOf]="rows()" let-row>
+      <a class="event" [routerLink]="['/webhooks/deliveries', row.id]">{{ row.eventType }}</a>
+    </ng-template>
+    <ng-template dsCell="payment" [dsCellOf]="rows()" let-row>
+      <span class="payment">{{ row.paymentId }}</span>
+    </ng-template>
+    <ng-template dsCell="status" [dsCellOf]="rows()" let-row>
+      <wh-delivery-status-badge [status]="row.status" />
+    </ng-template>
+    <ng-template dsCell="attempts" [dsCellOf]="rows()" let-row>
+      {{ format.number(row.attemptCount) }}
+    </ng-template>
+    <ng-template dsCell="date" [dsCellOf]="rows()" let-row>
+      <time [attr.datetime]="row.createdAt">{{ format.dateTime(row.createdAt) }}</time>
+    </ng-template>
+  </ds-data-table>
+  } @else if (status()) {
+  <ds-empty-state icon="search" [heading]="text().noneFiltered" />
+  } @else {
+  <ds-empty-state icon="webhooks" [heading]="text().none" [description]="text().noneDescription" />
+  } @if (cursor().length > 0 || nextCursor()) {
+  <ds-pagination
+    [summary]="summary()"
+    [hasPrevious]="cursor().length > 0"
+    [hasNext]="nextCursor() !== null"
+    (previous)="previous()"
+    (next)="next()"
+  />
+  }
+</ds-card>

@@ -1,0 +1,32 @@
+<ds-page-container>
+  <ds-page-header [heading]="heading()" [breadcrumbs]="breadcrumbs()">
+    @if (exchange()) {
+    <button dsButton type="button" [loading]="resource.isLoading()" (click)="resource.reload()">
+      {{ text().refresh }}
+    </button>
+    }
+  </ds-page-header>
+  <!-- A link to this page may belong to another application than the one that is chosen. -->
+  @if (!payment()) {
+  <apl-application-picker />
+  } @if (resource.error(); as error) {
+  <ds-card><sh-error-state [error]="error" (retried)="resource.reload()" /></ds-card>
+  } @else if (exchange(); as exchange) { @if (payment(); as payment) {
+  <ds-card [heading]="text().current">
+    <div class="outcome">
+      <p class="amount">{{ format.money(payment.amount) }}</p>
+      <pay-status-badge [status]="payment.status" />
+      <span>{{ methodNames[payment.method] }}</span>
+    </div>
+    @if (isOpen()) {
+    <p class="muted">{{ text().open }}</p>
+    }
+  </ds-card>
+  }
+  <ds-card [heading]="text().inspection" [description]="text().inspectionDescription">
+    <dt-exchange [exchange]="exchange" />
+  </ds-card>
+  } @else if (applicationId()) {
+  <ds-card><ds-skeleton class="placeholder" /></ds-card>
+  }
+</ds-page-container>

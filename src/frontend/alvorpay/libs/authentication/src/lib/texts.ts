@@ -24,7 +24,7 @@ export const AUTHENTICATION_TEXTS = defineTranslations({
     },
     login: {
       title: 'Iniciar sessão',
-      description: 'Aceda ao portal do comerciante.',
+      description: 'Use a sua conta AlvorPay.',
       submit: 'Iniciar sessão',
       forgot: 'Esqueceu-se da palavra-passe?',
       noAccount: 'Ainda não tem conta?',
@@ -76,7 +76,7 @@ export const AUTHENTICATION_TEXTS = defineTranslations({
     },
     login: {
       title: 'Sign in',
-      description: 'Open the merchant portal.',
+      description: 'Use your AlvorPay account.',
       submit: 'Sign in',
       forgot: 'Forgot your password?',
       noAccount: 'No account yet?',

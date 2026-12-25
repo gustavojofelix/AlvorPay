@@ -1,0 +1,8 @@
+<ds-tabs
+  [label]="text().label"
+  [tabs]="tabs()"
+  [selected]="selected()"
+  (selectedChange)="choose($event)"
+>
+  <ds-code-block [label]="name()" [code]="code()" />
+</ds-tabs>

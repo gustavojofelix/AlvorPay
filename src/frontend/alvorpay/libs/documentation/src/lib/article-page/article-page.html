@@ -1,0 +1,98 @@
+<ds-page-container>
+  <div class="layout">
+    <article class="article">
+      <header>
+        <h1 class="title">{{ article().title }}</h1>
+        <p class="lead"><doc-rich-text [source]="article().lead" /></p>
+      </header>
+      @for (section of article().sections; track section.id) {
+      <section class="section" [attr.aria-labelledby]="section.id">
+        <h2 class="heading" [id]="section.id">{{ section.heading }}</h2>
+        @for (block of section.blocks; track $index) { @switch (block.kind) { @case ('text') {
+        <p><doc-rich-text [source]="block.text" /></p>
+        } @case ('note') {
+        <ds-alert role="note" [tone]="block.tone"><doc-rich-text [source]="block.text" /></ds-alert>
+        } @case ('list') {
+        <ul class="list">
+          @for (item of block.items; track $index) {
+          <li><doc-rich-text [source]="item" /></li>
+          }
+        </ul>
+        } @case ('steps') {
+        <ol class="list numbered">
+          @for (item of block.items; track $index) {
+          <li><doc-rich-text [source]="item" /></li>
+          }
+        </ol>
+        } @case ('code') {
+        <ds-code-block [label]="block.label" [code]="block.code" />
+        } @case ('examples') {
+        <doc-code-examples [examples]="block.examples" />
+        } @case ('endpoint') {
+        <p class="endpoint">
+          <span class="method">{{ block.method }}</span> <span>{{ block.path }}</span>
+        </p>
+        } @case ('table') {
+        <!-- Focus lets people who use a keyboard scroll it. -->
+        <div class="scroll" role="region" tabindex="0" [attr.aria-label]="block.caption">
+          <table class="table">
+            <caption class="ap-visually-hidden">
+              {{ block.caption }}
+            </caption>
+            <thead>
+              <tr>
+                @for (heading of block.headings; track $index) {
+                <th scope="col">{{ heading }}</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of block.rows; track $index) {
+              <tr>
+                @for (cell of row; track $index) {
+                <td><doc-rich-text [source]="cell" /></td>
+                }
+              </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        } @case ('links') {
+        <ul class="cards">
+          @for (link of block.links; track link.link) {
+          <li>
+            <a class="card" [routerLink]="link.link">
+              <ds-icon class="icon" [name]="link.icon" />
+              <span>
+                <span class="name">{{ link.title }}</span>
+                <span class="description">{{ link.description }}</span>
+              </span>
+            </a>
+          </li>
+          }
+        </ul>
+        } } }
+      </section>
+      }
+      <nav class="around" [attr.aria-label]="text().around">
+        @if (previous(); as page) {
+        <a class="step" [routerLink]="page.path">
+          <span class="direction">{{ text().previous }}</span> {{ titleOf(page) }}
+        </a>
+        } @if (next(); as page) {
+        <a class="step next" [routerLink]="page.path">
+          <span class="direction">{{ text().next }}</span> {{ titleOf(page) }}
+        </a>
+        }
+      </nav>
+    </article>
+    <nav class="contents" [attr.aria-label]="text().contents">
+      <p class="direction">{{ text().contents }}</p>
+      <ul>
+        @for (section of article().sections; track section.id) {
+        <li><a [routerLink]="page().path" [fragment]="section.id">{{ section.heading }}</a></li>
+        }
+      </ul>
+    </nav>
+  </div>
+</ds-page-container>

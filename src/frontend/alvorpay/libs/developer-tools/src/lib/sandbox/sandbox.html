@@ -1,0 +1,76 @@
+<ds-page-container>
+  <ds-page-header [heading]="text().title" [description]="text().description">
+    <a dsButton routerLink="/sandbox/transactions">{{ text().payments }}</a>
+  </ds-page-header>
+  <apl-application-picker />
+  @if (applicationId()) {
+  <div class="columns">
+    <ds-card [heading]="text().form" [description]="text().errorsAllowed">
+      <form class="form" novalidate [formGroup]="form" (ngSubmit)="send()">
+        <ds-field [label]="text().scenario" [hint]="text().scenarioHint">
+          <ds-select
+            [options]="scenarios()"
+            [placeholder]="text().otherScenario"
+            [value]="scenario()"
+            (valueChange)="chooseScenario($event)"
+          />
+        </ds-field>
+        <ds-field [label]="text().phone" [hint]="text().phoneHint">
+          <ds-input type="tel" autocomplete="off" formControlName="customerPhoneNumber" />
+        </ds-field>
+        <ds-field [label]="text().reference" [hint]="text().referenceHint">
+          <ds-input autocomplete="off" formControlName="merchantReference" />
+        </ds-field>
+        <ds-field
+          [label]="text().amount"
+          [hint]="amountHint()"
+          [error]="form.controls.amount.invalid ? text().amountError : null"
+        >
+          <ds-input autocomplete="off" formControlName="amount" />
+        </ds-field>
+        <ds-field [label]="text().method">
+          <ds-select [options]="methods" formControlName="method" />
+        </ds-field>
+        <ds-field [label]="text().key" [hint]="text().keyHint">
+          <ds-input autocomplete="off" formControlName="idempotencyKey" />
+        </ds-field>
+        <div class="actions">
+          <button dsButton variant="primary" type="submit" [loading]="sending()">
+            {{ text().send }}
+          </button>
+          <button dsButton type="button" (click)="renewKey()">{{ text().newKey }}</button>
+        </div>
+      </form>
+    </ds-card>
+    <ds-card [heading]="text().preview">
+      @if (command(); as code) {
+      <ds-code-block label="cURL" [code]="code" />
+      } @else {
+      <p>{{ text().amountError }}</p>
+      }
+    </ds-card>
+  </div>
+
+  <ds-card [heading]="text().result">
+    <div class="result" aria-live="polite">
+      @if (error(); as message) {
+      <ds-alert tone="danger">{{ message }}</ds-alert>
+      } @else if (exchange(); as exchange) { @if (replayed()) {
+      <ds-alert>{{ text().replayed }}</ds-alert>
+      } @if (paymentId(); as id) {
+      <p>
+        <a [routerLink]="['/sandbox/transactions', id]">{{ text().follow }}</a>
+      </p>
+      }
+      <dt-exchange [exchange]="exchange" />
+      } @else {
+      <ds-empty-state
+        icon="sandbox"
+        [heading]="text().resultEmpty"
+        [description]="text().resultEmptyDescription"
+      />
+      }
+    </div>
+  </ds-card>
+  }
+</ds-page-container>

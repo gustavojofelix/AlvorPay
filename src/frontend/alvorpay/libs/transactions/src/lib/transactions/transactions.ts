@@ -12,7 +12,7 @@ import {
 } from '@alvorpay/design-system/components';
 import { PageContainer, PageHeader } from '@alvorpay/design-system/layouts';
 import { PaymentsGateway, PaymentsTable } from '@alvorpay/payments';
-import { I18n, usePageTitle } from '@alvorpay/shared/services';
+import { I18n, cursorTrail, resetListOnChange, usePageTitle } from '@alvorpay/shared/services';
 import { ErrorState } from '@alvorpay/shared/ui';
 import { TRANSACTIONS_TEXTS } from './texts';
 
@@ -44,14 +44,7 @@ const PAGE_SIZE = 20;
 export class TransactionsPage {
   /** From the address. */
   readonly reference = input<string>();
-  /**
-   * From the address: the cursor of every page after the first, up to this one.
-   * A cursor only leads forward, so going back needs the earlier ones.
-   */
-  readonly cursor = input([], {
-    transform: (value: string | readonly string[] | undefined): readonly string[] =>
-      typeof value === 'string' ? [value] : (value ?? []),
-  });
+  readonly cursor = input([], { transform: cursorTrail });
 
   private readonly gateway = inject(PaymentsGateway);
   private readonly router = inject(Router);
@@ -92,15 +85,7 @@ export class TransactionsPage {
     usePageTitle(() => this.text().title);
     effect(() => this.form.setValue({ reference: this.reference() ?? '' }));
 
-    let shown = this.merchantId();
-    effect(() => {
-      const merchantId = this.merchantId();
-      if (merchantId && shown && merchantId !== shown) {
-        // The search and the page belong to the merchant that was open before.
-        void this.router.navigate(['/transactions'], { replaceUrl: true });
-      }
-      shown = merchantId;
-    });
+    resetListOnChange(this.merchantId, '/transactions');
   }
 
   protected search(): void {

@@ -1,0 +1,25 @@
+@use 'tokens';
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--ap-space-6);
+
+  @include tokens.from-desktop {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.form,
+.result {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ap-space-4);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ap-space-2);
+}

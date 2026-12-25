@@ -1,0 +1,98 @@
+<ds-card [heading]="text().title">
+  @if (error(); as message) {
+  <ds-alert class="error" tone="danger">{{ message }}</ds-alert>
+  } @if (resource.error(); as error) {
+  <sh-error-state [error]="error" (retried)="resource.reload()" />
+  } @else if (!resource.hasValue()) {
+  <ds-skeleton class="placeholder" />
+  } @else if (resource.value(); as endpoint) {
+  <dl class="fields">
+    <div class="wide">
+      <dt>{{ text().address }}</dt>
+      <dd class="id">{{ endpoint.url }}</dd>
+    </div>
+    <div class="wide">
+      <dt>{{ text().createdAt }}</dt>
+      <dd>
+        <time [attr.datetime]="endpoint.createdAt">{{ format.dateTime(endpoint.createdAt) }}</time>
+      </dd>
+    </div>
+  </dl>
+
+  <section class="secrets">
+    <h3 class="heading">{{ text().secrets }}</h3>
+    <p class="muted">{{ text().secretsDescription }}</p>
+    @if (endpoint.secrets.length > 1) {
+    <ds-alert>{{ text().replacing }}</ds-alert>
+    }
+    <ul class="list">
+      @for (secret of endpoint.secrets; track secret.id) {
+      <li class="secret">
+        <span>
+          <strong>{{ text().secret($index + 1) }}</strong>
+          <span class="muted">{{ text().secretCreatedAt(format.dateTime(secret.createdAt)) }}</span>
+        </span>
+        @if (endpoint.secrets.length > 1) {
+        <button dsButton small type="button" (click)="revoking.set(secret.id)">
+          {{ text().revoke($index + 1) }}
+        </button>
+        }
+      </li>
+      }
+    </ul>
+  </section>
+
+  <div class="actions">
+    @if (endpoint.secrets.length < maxSecrets) {
+    <button dsButton type="button" [loading]="busy() === 'add'" (click)="addSecret()">
+      {{ text().addSecret }}
+    </button>
+    }
+    <button dsButton variant="ghost" type="button" (click)="removing.set(true)">
+      {{ text().remove }}
+    </button>
+  </div>
+  } @else {
+  <p class="intro">{{ text().noneDescription }}</p>
+  <form class="form" novalidate [formGroup]="form" (ngSubmit)="register()">
+    <ds-field
+      [label]="text().address"
+      [hint]="text().addressHint"
+      [error]="form.controls.url.touched && form.controls.url.invalid ? text().addressError : null"
+    >
+      <ds-input type="url" autocomplete="off" formControlName="url" />
+    </ds-field>
+    <button dsButton variant="primary" type="submit" [loading]="busy() === 'register'">
+      {{ text().register }}
+    </button>
+  </form>
+  }
+</ds-card>
+
+<ds-confirm-dialog
+  destructive
+  [heading]="text().revokeTitle"
+  [confirmLabel]="text().revokeConfirm"
+  [busy]="busy() === 'revoke'"
+  [open]="revoking() !== null"
+  (openChange)="$event || revoking.set(null)"
+  (confirmed)="revoke()"
+>
+  {{ text().revokeWarning }}
+</ds-confirm-dialog>
+<ds-confirm-dialog
+  destructive
+  [heading]="text().removeTitle"
+  [confirmLabel]="text().remove"
+  [busy]="busy() === 'remove'"
+  [(open)]="removing"
+  (confirmed)="remove()"
+>
+  {{ text().removeWarning }}
+</ds-confirm-dialog>
+<sh-new-secret
+  [heading]="text().newSecretTitle"
+  [label]="text().secretLabel"
+  [secret]="newSecret()"
+  (closed)="newSecret.set(null)"
+/>

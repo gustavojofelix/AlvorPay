@@ -1,17 +1,34 @@
 import { Routes } from '@angular/router';
-import { defineTranslations } from '@alvorpay/shared/services';
-import { PlannedPage } from '@alvorpay/shared/ui';
+import {
+  AUTHENTICATION_ROUTES,
+  openToEveryoneGuard,
+  signedInGuard,
+} from '@alvorpay/authentication';
+import { API_KEY_ROUTES, SANDBOX_ROUTES } from '@alvorpay/developer-tools';
+import { WEBHOOK_ROUTES } from '@alvorpay/webhooks';
 
-/** The pages arrive in a later phase. See docs/frontend/frontend-architecture.md. */
+/** The documentation is open to everyone, because it holds no data of any merchant. */
 export const appRoutes: Routes = [
+  ...AUTHENTICATION_ROUTES,
   {
-    path: '**',
-    component: PlannedPage,
-    data: {
-      text: defineTranslations({
-        pt: { title: 'Portal do programador' },
-        en: { title: 'Developer portal' },
-      }),
-    },
+    path: '',
+    loadComponent: () => import('./developer-shell/developer-shell').then((f) => f.DeveloperShell),
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'docs' },
+      {
+        path: '',
+        canActivate: [openToEveryoneGuard],
+        loadChildren: () => import('@alvorpay/documentation').then((f) => f.DOCUMENTATION_ROUTES),
+      },
+      {
+        path: '',
+        canActivate: [signedInGuard],
+        children: [...SANDBOX_ROUTES, ...API_KEY_ROUTES, ...WEBHOOK_ROUTES],
+      },
+      {
+        path: '**',
+        loadComponent: () => import('@alvorpay/shared/ui').then((f) => f.NotFoundPage),
+      },
+    ],
   },
 ];

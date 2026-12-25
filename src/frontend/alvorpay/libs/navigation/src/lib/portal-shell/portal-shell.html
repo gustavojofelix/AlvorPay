@@ -31,6 +31,7 @@
       } }
       <ng-container ngProjectAs="[dsTools]">
         <sh-preferences-menu />
+        @if (session.user(); as user) {
         <button
           dsIconButton
           type="button"
@@ -38,13 +39,14 @@
           [label]="text().notifications"
           (click)="notificationsOpen.set(true)"
         ></button>
-        @if (session.user(); as user) {
         <ds-menu [label]="text().account(user.name, initials(user.name))">
           <ds-avatar dsMenuTrigger [name]="user.name" />
           <button dsMenuItem type="button" icon="signOut" (click)="signOut()">
             {{ text().signOut }}
           </button>
         </ds-menu>
+        } @else {
+        <a dsButton small routerLink="/login">{{ text().signIn }}</a>
         }
       </ng-container>
     </ds-top-bar>

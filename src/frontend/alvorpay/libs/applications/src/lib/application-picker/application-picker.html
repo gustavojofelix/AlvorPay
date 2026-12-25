@@ -1,0 +1,17 @@
+@if (store.selected(); as selected) {
+<ds-field class="field" [label]="text().label">
+  <ds-select [options]="options()" [value]="selected.id" (valueChange)="store.choose($event)" />
+</ds-field>
+} @else if (store.resource.error(); as error) {
+<ds-card><sh-error-state [error]="error" (retried)="store.resource.reload()" /></ds-card>
+} @else if (store.resource.hasValue()) {
+<ds-card>
+  <ds-empty-state
+    icon="applications"
+    [heading]="text().none"
+    [description]="text().noneDescription"
+  />
+</ds-card>
+} @else {
+<ds-skeleton class="placeholder" />
+}

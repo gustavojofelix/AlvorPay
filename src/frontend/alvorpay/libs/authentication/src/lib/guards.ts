@@ -18,6 +18,12 @@ export const signedInGuard: CanActivateFn = async (_, state) => {
   );
 };
 
+/** For pages that everyone can read. It does not wait, so they open without the server. */
+export const openToEveryoneGuard: CanActivateFn = () => {
+  void inject(SessionStore).restore();
+  return true;
+};
+
 /** Keeps signed-in users away from the sign-in pages. */
 export const signedOutGuard: CanActivateFn = async () => {
   const session = inject(SessionStore);

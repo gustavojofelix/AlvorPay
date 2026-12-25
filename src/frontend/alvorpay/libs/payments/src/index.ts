@@ -1,3 +1,5 @@
+export * from './lib/api/payment-dto';
+export * from './lib/api/to-payment';
 export * from './lib/payment';
 export * from './lib/payment-field-names';
 export * from './lib/payment-method-names';

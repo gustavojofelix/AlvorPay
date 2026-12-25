@@ -1,0 +1,5 @@
+@for (part of parts(); track $index) {@switch (part.kind) {@case ('code') {<code
+  >{{ part.text }}</code
+>} @case ('link') {<a [routerLink]="part.link">{{ part.text }}</a>} @default {<ng-container
+  >{{ part.text }}</ng-container
+>}}}

@@ -5,5 +5,14 @@
   "prefix": "wh",
   "projectType": "library",
   "tags": ["type:feature", "scope:webhooks"],
-  "targets": {}
+  "targets": {
+    "test": {
+      "executor": "@angular/build:unit-test",
+      "options": {
+        "buildTarget": "merchant-portal:build:development",
+        "tsConfig": "libs/webhooks/tsconfig.spec.json",
+        "watch": false
+      }
+    }
+  }
 }

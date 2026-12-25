@@ -1,0 +1,8 @@
+<ds-page-container>
+  <ds-page-header [heading]="text().title" [description]="text().description" />
+  <apl-application-picker />
+  @if (applicationId(); as id) {
+  <wh-endpoint [applicationId]="id" (changed)="deliveries.reload()" />
+  <wh-deliveries #deliveries [applicationId]="id" [status]="status()" [cursor]="cursor()" />
+  }
+</ds-page-container>

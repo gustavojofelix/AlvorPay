@@ -1,0 +1,13 @@
+<ds-page-container>
+  <ds-page-header [heading]="heading()" [breadcrumbs]="breadcrumbs()" />
+  <!-- A link to this page may belong to another application than the one that is chosen. -->
+  @if (!exchange()) {
+  <apl-application-picker />
+  } @if (resource.error(); as error) {
+  <ds-card><sh-error-state [error]="error" (retried)="resource.reload()" /></ds-card>
+  } @else if (exchange(); as exchange) {
+  <ds-card><dt-exchange [exchange]="exchange" /></ds-card>
+  } @else if (applicationId()) {
+  <ds-card><ds-skeleton class="placeholder" /></ds-card>
+  }
+</ds-page-container>

@@ -1,0 +1,17 @@
+.filter {
+  display: block;
+  max-width: 14rem;
+  margin-bottom: var(--ap-space-4);
+}
+
+.event,
+.payment {
+  font-family: var(--ap-font-mono);
+  font-size: var(--ap-text-sm);
+  overflow-wrap: anywhere;
+}
+
+ds-pagination {
+  display: block;
+  margin-top: var(--ap-space-4);
+}

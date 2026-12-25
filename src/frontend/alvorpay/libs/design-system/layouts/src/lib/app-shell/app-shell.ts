@@ -1,12 +1,16 @@
+import { ViewportScroller } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
   effect,
+  inject,
   input,
   model,
   viewChild,
 } from '@angular/core';
+
+const SPACE_ABOVE_HEADING = 24;
 
 /**
  * Sidebar, top bar and page. On a narrow screen the sidebar becomes a drawer.
@@ -25,9 +29,15 @@ export class AppShell {
   readonly drawerOpen = model(false);
   private readonly drawer = viewChild.required<ElementRef<HTMLElement>>('drawer');
   private readonly main = viewChild.required<ElementRef<HTMLElement>>('main');
+  private readonly top = viewChild.required<ElementRef<HTMLElement>>('top');
   private returnFocusTo: Element | null = null;
 
   constructor() {
+    // The top bar would cover a heading that a link leads to. Its height depends on what is in it.
+    inject(ViewportScroller).setOffset(() => [
+      0,
+      this.top().nativeElement.offsetHeight + SPACE_ABOVE_HEADING,
+    ]);
     effect(() => {
       if (this.drawerOpen()) {
         this.returnFocusTo = document.activeElement;

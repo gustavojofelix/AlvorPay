@@ -1,8 +1,11 @@
 import { EnvironmentProviders, Provider } from '@angular/core';
 import { Routes } from '@angular/router';
+import { provideUnavailableApplications } from '@alvorpay/applications';
 import { provideUnavailableAuthentication } from '@alvorpay/authentication';
+import { provideUnavailableDeveloperTools } from '@alvorpay/developer-tools';
 import { provideUnavailablePayments } from '@alvorpay/payments';
 import { AppConfig } from '@alvorpay/shared/models';
+import { provideUnavailableWebhooks } from '@alvorpay/webhooks';
 
 /**
  * Production. Builds replace this file for development and testing (see project.json).
@@ -18,6 +21,9 @@ export const config: AppConfig = {
 export const integrations: (Provider | EnvironmentProviders)[] = [
   provideUnavailableAuthentication(),
   provideUnavailablePayments(),
+  provideUnavailableApplications(),
+  provideUnavailableDeveloperTools(),
+  provideUnavailableWebhooks(),
 ];
 
 export const developmentRoutes: Routes = [];

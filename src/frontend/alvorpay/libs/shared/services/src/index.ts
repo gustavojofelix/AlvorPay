@@ -5,6 +5,7 @@ export * from './lib/http/provide-api-client';
 export * from './lib/http/to-api-error';
 export * from './lib/i18n/i18n';
 export * from './lib/i18n/translations';
+export * from './lib/list-address';
 export * from './lib/preferences';
 export * from './lib/theme';
 export * from './lib/page-title';

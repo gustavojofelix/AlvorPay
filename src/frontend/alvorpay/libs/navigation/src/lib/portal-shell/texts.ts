@@ -9,6 +9,7 @@ export const PORTAL_SHELL_TEXTS = defineTranslations({
     merchant: (name: string) => `Comerciante: ${name}. Mudar`,
     /** The initials are what the button shows, so people who use voice control may say them. */
     account: (name: string, letters: string) => `Conta de ${name}, ${letters}`,
+    signIn: 'Iniciar sessão',
     signOut: 'Terminar sessão',
     signOutFailed: 'Não foi possível terminar a sessão. Continua com a sessão iniciada.',
     notifications: 'Notificações',
@@ -22,6 +23,7 @@ export const PORTAL_SHELL_TEXTS = defineTranslations({
     navigation: 'Main menu',
     merchant: (name) => `Merchant: ${name}. Change`,
     account: (name, letters) => `Account of ${name}, ${letters}`,
+    signIn: 'Sign in',
     signOut: 'Sign out',
     signOutFailed: 'Signing out failed. You are still signed in.',
     notifications: 'Notifications',

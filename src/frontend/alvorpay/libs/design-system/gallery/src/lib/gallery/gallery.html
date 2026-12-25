@@ -90,6 +90,10 @@
       <ds-pagination summary="2 pagamentos" [hasPrevious]="false" [hasNext]="true" />
     </ds-card>
 
+    <ds-card heading="Código">
+      <ds-code-block label="Resposta" [code]="code" />
+    </ds-card>
+
     <ds-card heading="Separadores">
       <ds-tabs label="Exemplo" [tabs]="options" [(selected)]="tab">Conteúdo de {{ tab() }}</ds-tabs>
     </ds-card>

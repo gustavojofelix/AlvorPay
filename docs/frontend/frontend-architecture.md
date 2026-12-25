@@ -6,8 +6,8 @@ The workspace is in [src/frontend/alvorpay](../../src/frontend/alvorpay/README.m
 
 | Application | Port | State |
 |---|---|---|
-| `merchant-portal` | 4200 | Sign-in pages, shell, dashboard, transactions, payment details and settings. Other pages say that they are in development |
-| `developer-portal` | 4201 | Starting point only |
+| `merchant-portal` | 4200 | Sign-in pages, shell, dashboard, transactions, payment details, API keys, webhooks and settings. Other pages say that they are in development |
+| `developer-portal` | 4201 | Documentation and API reference, open to everyone; sandbox, request log, API keys and webhooks after signing in |
 | `admin-portal` | 4202 | Starting point only |
 | `checkout` | 4203 | Starting point only |
 
@@ -21,13 +21,16 @@ The workspace is in [src/frontend/alvorpay](../../src/frontend/alvorpay/README.m
 | `design-system/tokens`, `typography` | design | Design tokens and global styles, in SCSS |
 | `design-system/icons`, `components`, `layouts` | design | Icons, logo, components and page layouts |
 | `design-system/gallery` | feature | Every component on one page, at `/design-system` in development |
-| `shared/ui` | ui | Error state, preferences menu, demonstration notice, planned page |
+| `shared/ui` | ui | Error state, preferences menu, demonstration notice, planned page, dialog for a new secret |
 | `payments` | domain | Payment types, gateways, payments table, status badge and demo data |
 | `authentication`, `navigation` | platform | Session, guards, sign-in pages; the shell of a portal |
+| `applications` | platform | The application that the developer pages show, and its selector |
 | `reporting` | feature | Dashboard |
 | `transactions` | feature | Transactions and payment details; refunds are planned |
 | `merchant` | feature | Settings; applications and team are planned |
-| `webhooks`, `developer-tools` | feature | Routes for planned pages |
+| `webhooks` | feature | Address, signing secrets, event history and attempts. Used by both portals |
+| `developer-tools` | feature | API keys, used by both portals; sandbox and request log |
+| `documentation` | feature | Articles and API reference, in both languages |
 
 A library may use its own type and those above it in this list: model, util, service, design, ui, domain, platform. Features cannot import other features. ESLint enforces this in `eslint.config.mjs`.
 
@@ -48,8 +51,14 @@ Demo payments are generated from the merchant and the day. Totals and lists come
 
 [Backend dependencies](backend-dependencies.md) lists what is missing.
 
+## Developer documentation
+
+The articles are data in `libs/documentation/src/lib/content`, and one component shows them all. They repeat [API conventions](../api/api-conventions.md) and [Merchant webhooks](../api/webhooks.md) for merchants, so change both together. Tests check that the two languages have the same structure, code and links, but not that the text matches the API. Run the code examples after changing them.
+
 ## Rules worth knowing
 
+- A new API key or signing secret stays in the memory of one page until its dialog closes. Never store or log it.
+- No portal may hold an API key to call the API. The sandbox therefore needs its own endpoint for signed-in users.
 - The search and page of a list are in the address, so that reloading and going back keep them. A cursor leads only forward, so the address holds the cursor of every page so far.
 - Amounts are integers in minor units. Formatting works on digits and never divides.
 - Show the currency code, not a symbol. Dates use Mozambican time, whatever the browser says.

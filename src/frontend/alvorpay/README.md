@@ -11,6 +11,8 @@ npm start
 
 Open <http://localhost:4200>. Sign in with any email and password: the data is invented and nothing is sent. The address `recusado@exemplo.co.mz` shows a refused sign-in. Every component is at <http://localhost:4200/design-system>.
 
+The developer portal starts with `npm run start:developer`, at <http://localhost:4201>. Its documentation needs no sign-in.
+
 | Command                   | Does                                               |
 | ------------------------- | -------------------------------------------------- |
 | `npm run build`           | Builds the four applications for production        |

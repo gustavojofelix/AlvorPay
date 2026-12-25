@@ -31,6 +31,12 @@
       "@alvorpay/webhooks": ["./libs/webhooks/src/index.ts"],
       "@alvorpay/reporting": ["./libs/reporting/src/index.ts"],
       "@alvorpay/developer-tools": ["./libs/developer-tools/src/index.ts"],
+      "@alvorpay/applications": ["./libs/applications/src/index.ts"],
+      "@alvorpay/applications/testing": ["./libs/applications/src/testing.ts"],
+      "@alvorpay/applications/demo": ["./libs/applications/src/demo.ts"],
+      "@alvorpay/documentation": ["./libs/documentation/src/index.ts"],
+      "@alvorpay/developer-tools/demo": ["./libs/developer-tools/src/demo.ts"],
+      "@alvorpay/webhooks/demo": ["./libs/webhooks/src/demo.ts"],
       "@alvorpay/payments/demo": ["./libs/payments/src/demo.ts"],
       "@alvorpay/authentication/demo": ["./libs/authentication/src/demo.ts"]
     },

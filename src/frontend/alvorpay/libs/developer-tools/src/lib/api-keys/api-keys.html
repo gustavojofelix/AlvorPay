@@ -1,0 +1,84 @@
+<ds-page-container>
+  <ds-page-header [heading]="text().title" [description]="text().description">
+    @if (resource.hasValue() && !isFull()) {
+    <button
+      dsButton
+      variant="primary"
+      type="button"
+      [loading]="busy() === 'create'"
+      (click)="create()"
+    >
+      {{ text().create }}
+    </button>
+    }
+  </ds-page-header>
+  <apl-application-picker />
+  @if (error(); as message) {
+  <ds-alert tone="danger">{{ message }}</ds-alert>
+  } @if (applicationId()) {
+  <ds-card [heading]="text().keys" [description]="isFull() ? text().full : text().limit">
+    @if (resource.error(); as error) {
+    <sh-error-state [error]="error" (retried)="resource.reload()" />
+    } @else if (loading() || keys().length > 0) {
+    <ds-data-table
+      [caption]="text().keys"
+      [columns]="columns()"
+      [rows]="keys()"
+      [loading]="loading()"
+    >
+      <ng-template dsCell="keyId" [dsCellOf]="keys()" let-row>
+        <span class="key">{{ row.keyId }}</span>
+      </ng-template>
+      <ng-template dsCell="environment" [dsCellOf]="keys()" let-row>
+        {{ text().environments[row.environment] }}
+      </ng-template>
+      <ng-template dsCell="status" [dsCellOf]="keys()" let-row>
+        @if (row.revokedAt) {
+        <ds-badge icon="cancelled">{{ text().revoked }}</ds-badge>
+        } @else {
+        <ds-badge tone="success" icon="success">{{ text().active }}</ds-badge>
+        }
+      </ng-template>
+      <ng-template dsCell="createdAt" [dsCellOf]="keys()" let-row>
+        <time [attr.datetime]="row.createdAt">{{ format.dateTime(row.createdAt) }}</time>
+      </ng-template>
+      <ng-template dsCell="actions" [dsCellOf]="keys()" let-row>
+        @if (row.revokedAt; as revokedAt) {
+        <span class="muted">{{ text().revokedAt }} {{ format.dateTime(revokedAt) }}</span>
+        } @else {
+        <button
+          dsButton
+          small
+          type="button"
+          [attr.aria-label]="text().revokeKey(row.keyId)"
+          (click)="revoking.set(row)"
+        >
+          {{ text().revoke }}
+        </button>
+        }
+      </ng-template>
+    </ds-data-table>
+    } @else {
+    <ds-empty-state icon="apiKey" [heading]="text().none" [description]="text().noneDescription" />
+    }
+  </ds-card>
+  }
+</ds-page-container>
+
+<ds-confirm-dialog
+  destructive
+  [heading]="text().revokeTitle"
+  [confirmLabel]="text().revokeConfirm"
+  [busy]="busy() === 'revoke'"
+  [open]="revoking() !== null"
+  (openChange)="$event || revoking.set(null)"
+  (confirmed)="revoke()"
+>
+  {{ text().revokeWarning(revoking()?.keyId ?? '') }}
+</ds-confirm-dialog>
+<sh-new-secret
+  [heading]="text().newKey"
+  [label]="text().keyLabel"
+  [secret]="newKey()"
+  (closed)="newKey.set(null)"
+/>

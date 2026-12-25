@@ -17,7 +17,6 @@ export const MERCHANT_ROUTES: Routes = [
   },
   {
     path: 'settings',
-    component: PlannedPage,
-    data: { text: defineTranslations({ pt: { title: 'Definições' }, en: { title: 'Settings' } }) },
+    loadComponent: () => import('./settings/settings').then((f) => f.SettingsPage),
   },
 ];

@@ -114,6 +114,8 @@ Needs: OD-T9. Frontend work started early with invented data. [Backend dependenc
 - [ ] Sign-in and route guards. The pages and guards exist with a demo adapter; real sign-in waits for OD-T9
 - [ ] Merchant dashboard. The page exists with demo data; totals need an endpoint
 - [ ] Transactions and payment details. The pages exist with demo data; they need a payments endpoint for signed-in users
+- [x] Settings for language and theme
+- [ ] Account and merchant details in the settings. Shown read-only with demo data; real data and changes need endpoints
 - [ ] Refunds
 - [ ] Applications, credentials and webhooks, including sending a dead delivery again
 - [ ] Correcting a payment that stays unresolved, with a second approver

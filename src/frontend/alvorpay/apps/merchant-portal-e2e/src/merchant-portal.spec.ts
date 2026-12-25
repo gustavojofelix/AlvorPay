@@ -118,3 +118,14 @@ test('finds a payment by its reference', async ({ page }) => {
   await page.getByRole('link', { name: 'Limpar pesquisa' }).click();
   await expect(links).toHaveCount(20);
 });
+
+test('changes the preferences in the settings, and remembers them', async ({ page }) => {
+  await signIn(page);
+  await page.goto('/settings');
+  await page.getByRole('radio', { name: 'English' }).check();
+  await page.getByRole('radio', { name: 'Dark' }).check();
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeVisible();
+  await expect(page.getByRole('radio', { name: 'Dark' })).toBeChecked();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+});

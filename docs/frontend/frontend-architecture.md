@@ -6,7 +6,7 @@ The workspace is in [src/frontend/alvorpay](../../src/frontend/alvorpay/README.m
 
 | Application | Port | State |
 |---|---|---|
-| `merchant-portal` | 4200 | Sign-in pages, shell, dashboard, transactions and payment details. Other pages say that they are in development |
+| `merchant-portal` | 4200 | Sign-in pages, shell, dashboard, transactions, payment details and settings. Other pages say that they are in development |
 | `developer-portal` | 4201 | Starting point only |
 | `admin-portal` | 4202 | Starting point only |
 | `checkout` | 4203 | Starting point only |
@@ -26,7 +26,8 @@ The workspace is in [src/frontend/alvorpay](../../src/frontend/alvorpay/README.m
 | `authentication`, `navigation` | platform | Session, guards, sign-in pages; the shell of a portal |
 | `reporting` | feature | Dashboard |
 | `transactions` | feature | Transactions and payment details; refunds are planned |
-| `merchant`, `webhooks`, `developer-tools` | feature | Routes for planned pages |
+| `merchant` | feature | Settings; applications and team are planned |
+| `webhooks`, `developer-tools` | feature | Routes for planned pages |
 
 A library may use its own type and those above it in this list: model, util, service, design, ui, domain, platform. Features cannot import other features. ESLint enforces this in `eslint.config.mjs`.
 

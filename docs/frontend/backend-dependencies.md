@@ -12,6 +12,7 @@ The portals need these before they can show real data. Nothing here is an agreed
 | The status history of a payment | Payment details | Recorded in the database, but no endpoint returns it. The page shows only the creation and last update | A decision on the contract |
 | Totals by day, status and method for a range of dates | Dashboard | None | A decision on who owns reports |
 | Applications, API keys, webhooks and delivery history | Later pages | Admin commands only | OD-T9 |
+| Changing the details of a user or merchant | Settings, which shows them but cannot change them | Admin commands only | OD-T9; OD-R5 for merchant details |
 | Refunds | Later pages | Planned for Phase 6 | Verified provider capability |
 
 ## Questions for the backend

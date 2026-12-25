@@ -16,34 +16,7 @@
 }
 
 .fields {
-  display: grid;
-  gap: var(--ap-space-5);
-  margin: 0;
-
-  @include tokens.from-tablet {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-.wide {
-  grid-column: 1 / -1;
-}
-
-dt {
-  color: var(--ap-text-muted);
-  font-size: var(--ap-text-sm);
-}
-
-dd {
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-
-// One click selects the whole ID, to quote it to support staff.
-.id {
-  font-family: var(--ap-font-mono);
-  font-size: var(--ap-text-sm);
-  user-select: all;
+  @include tokens.fields;
 }
 
 .all {

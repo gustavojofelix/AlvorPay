@@ -1,3 +1,5 @@
+@use 'breakpoints';
+
 @mixin focus-ring($offset: 2px) {
   outline: 2px solid var(--ap-focus);
   outline-offset: $offset;
@@ -57,4 +59,36 @@
   border: 1px solid var(--ap-border);
   border-radius: var(--ap-radius-md);
   box-shadow: var(--ap-shadow-overlay);
+}
+
+/// Names and values in a `dl`, with each pair in a `div`. `wide` takes a whole row, and `id` is for identifiers.
+@mixin fields {
+  display: grid;
+  gap: var(--ap-space-5);
+  margin: 0;
+
+  @include breakpoints.from-tablet {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .wide {
+    grid-column: 1 / -1;
+  }
+
+  dt {
+    color: var(--ap-text-muted);
+    font-size: var(--ap-text-sm);
+  }
+
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  // One click selects the whole ID, to quote it to support staff.
+  .id {
+    font-family: var(--ap-font-mono);
+    font-size: var(--ap-text-sm);
+    user-select: all;
+  }
 }

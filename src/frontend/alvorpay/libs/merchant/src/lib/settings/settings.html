@@ -1,0 +1,61 @@
+<ds-page-container>
+  <ds-page-header [heading]="text().title" />
+
+  <ds-card [heading]="text().preferences" [description]="text().preferencesDescription">
+    <div class="preferences">
+      <ds-radio-group
+        [legend]="preferenceText().language"
+        [options]="languages"
+        [value]="i18n.language()"
+        (valueChange)="chooseLanguage($event)"
+      />
+      <ds-radio-group
+        [legend]="preferenceText().theme"
+        [options]="themes()"
+        [value]="theme.preference()"
+        (valueChange)="chooseTheme($event)"
+      />
+    </div>
+  </ds-card>
+
+  @if (session.merchant(); as merchant) {
+  <ds-card [heading]="text().merchant" [description]="text().readOnly">
+    @if (merchant.status === 'SUSPENDED') {
+    <ds-alert class="suspended" tone="warning">{{ text().suspended }}</ds-alert>
+    }
+    <dl class="fields">
+      <div>
+        <dt>{{ text().name }}</dt>
+        <dd>{{ merchant.name }}</dd>
+      </div>
+      <div>
+        <dt>{{ text().status }}</dt>
+        <dd>
+          <ds-badge
+            [tone]="merchant.status === 'ACTIVE' ? 'success' : 'warning'"
+            [icon]="merchant.status === 'ACTIVE' ? 'success' : 'warning'"
+            >{{ text().statuses[merchant.status] }}</ds-badge
+          >
+        </dd>
+      </div>
+      <div class="wide">
+        <dt>{{ text().merchantId }}</dt>
+        <dd class="id">{{ merchant.id }}</dd>
+      </div>
+    </dl>
+  </ds-card>
+  } @if (session.user(); as user) {
+  <ds-card [heading]="text().account" [description]="text().readOnly">
+    <dl class="fields">
+      <div>
+        <dt>{{ text().name }}</dt>
+        <dd>{{ user.name }}</dd>
+      </div>
+      <div>
+        <dt>{{ text().email }}</dt>
+        <dd>{{ user.email }}</dd>
+      </div>
+    </dl>
+  </ds-card>
+  }
+</ds-page-container>

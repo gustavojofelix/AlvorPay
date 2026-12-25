@@ -39,5 +39,12 @@ for (const theme of ['light', 'dark'] as const) {
       await expect(page.getByText('ID do pagamento')).toBeVisible();
       await expectNoViolations(page);
     });
+
+    test('the settings have no violations', async ({ page }) => {
+      await signIn(page);
+      await page.goto('/settings');
+      await expect(page.getByRole('radio').first()).toBeVisible();
+      await expectNoViolations(page);
+    });
   });
 }

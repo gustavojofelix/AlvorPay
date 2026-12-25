@@ -5,5 +5,14 @@
   "prefix": "mc",
   "projectType": "library",
   "tags": ["type:feature", "scope:merchant"],
-  "targets": {}
+  "targets": {
+    "test": {
+      "executor": "@angular/build:unit-test",
+      "options": {
+        "buildTarget": "merchant-portal:build:development",
+        "tsConfig": "libs/merchant/tsconfig.spec.json",
+        "watch": false
+      }
+    }
+  }
 }

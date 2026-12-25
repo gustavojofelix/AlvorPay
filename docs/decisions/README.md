@@ -16,8 +16,9 @@ An Architecture Decision Record (ADR) captures one significant decision, its con
 | [ADR-010](ADR/ADR-010.md) | API key format and verification | Accepted |
 | [ADR-011](ADR/ADR-011.md) | Payment work driven by the database | Accepted |
 | [ADR-012](ADR/ADR-012.md) | Webhook delivery, secrets and address checks | Accepted |
+| [ADR-013](ADR/ADR-013.md) | Separate database accounts and row-level security | Accepted |
 
-ADRs 003, 006 and 008 record rules already set in [CLAUDE.md](../../CLAUDE.md). The project owner approved 002, 004, 005, 007, 009, 010, 011 and 012 on 25 December 2026.
+ADRs 003, 006 and 008 record rules already set in [CLAUDE.md](../../CLAUDE.md). The project owner approved 002, 004, 005, 007, 009, 010, 011, 012 and 013 on 25 December 2026.
 
 ## When to write one
 

@@ -47,11 +47,10 @@ public sealed class AdministrationTests(Containers containers)
     [InlineData("UPDATE audit.audit_entries SET actor = 'someone else'")]
     [InlineData("DELETE FROM audit.audit_entries")]
     [InlineData("TRUNCATE audit.audit_entries")]
-    public async Task The_database_refuses_to_change_audit_entries(string sql)
+    public async Task The_database_refuses_to_change_audit_entries_even_for_its_owner(string sql)
     {
         await using PlatformHarness harness = await PlatformHarness.StartAsync(containers);
-        await using NpgsqlCommand command =
-            harness.Services.GetRequiredService<NpgsqlDataSource>().CreateCommand(sql);
+        await using NpgsqlCommand command = harness.Owner.CreateCommand(sql);
 
         PostgresException exception =
             await Assert.ThrowsAsync<PostgresException>(() => command.ExecuteNonQueryAsync(Cancellation));

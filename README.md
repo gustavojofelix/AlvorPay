@@ -39,7 +39,7 @@ AlvorPay connects merchants to licensed payment partners. It must not hold or se
 
 You need the .NET 10 SDK and Docker.
 
-1. Copy [.env.example](.env.example) to `.env` and replace the placeholder passwords.
+1. Copy [.env.example](.env.example) to `.env` and replace the placeholder passwords. The owner and the application each have a database password; use different ones.
 2. Start PostgreSQL and RabbitMQ:
 
    ```shell
@@ -67,7 +67,7 @@ You need the .NET 10 SDK and Docker.
    dotnet run --project src/Hosts/AlvorPay.Admin -- generate-encryption-key
    ```
 
-5. Create or update the database:
+5. Create or update the database, and the account that the API and worker use:
 
    ```shell
    dotnet run --project src/Hosts/AlvorPay.Admin -- migrate

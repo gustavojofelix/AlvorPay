@@ -1,6 +1,6 @@
 # Security architecture
 
-API keys, rate limits, tenant filters, audit records and webhook protection are implemented. The other controls are planned. None implies PCI DSS or other certification.
+API keys, rate limits, tenant isolation, audit records and webhook protection are implemented. The other controls are planned. None implies PCI DSS or other certification.
 
 ## Main threats
 
@@ -39,7 +39,11 @@ Each request, message or command has one tenant, set once:
 - **The platform:** a named operation that may cross merchants, such as looking up an API key.
 - **None:** no merchant data is visible.
 
-New merchant-owned entities implement `IMerchantOwned`; a test fails if one has no filter. Raw SQL bypasses all of this. Row-level security in PostgreSQL would close that gap and is still to be evaluated ([ADR-004](../decisions/ADR/ADR-004.md)).
+New merchant-owned entities implement `IMerchantOwned`; a test fails if one has no filter.
+
+PostgreSQL repeats the check with row-level security, which also covers raw SQL. The API, worker and admin commands use a database account that cannot change tables, erase financial history or bypass row-level security, and they refuse any account that can bypass it. Only `AlvorPay.Admin migrate` uses the account that owns the tables.
+
+This guards against mistakes in AlvorPay's own code. It does not stop an attacker who can run any SQL as the application account. [ADR-013](../decisions/ADR/ADR-013.md) gives the details and limits.
 
 ## Rate limits
 

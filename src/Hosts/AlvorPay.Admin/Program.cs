@@ -22,6 +22,7 @@ builder.Services.AddMerchantsModule(builder.Configuration);
 builder.Services.AddPaymentsAdministration();
 builder.Services.AddWebhooksModule(builder.Configuration);
 builder.Services.AddAuditModule();
+builder.Services.AddSingleton<DatabaseMigrator>();
 builder.Services.AddSingleton<AdminCommands>();
 
 using IHost host = builder.Build();

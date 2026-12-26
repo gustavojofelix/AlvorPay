@@ -24,9 +24,10 @@ internal static partial class ArchitectureRules
         ["Identity"] = ["Audit"],
         ["Merchants"] = ["Identity", "Audit"],
         ["Payments"] = ["Merchants", "Providers", "Audit"],
-        ["Providers"] = ["Merchants"],
+        ["Providers"] = ["Merchants", "Audit"],
         ["Webhooks"] = ["Payments", "Merchants", "Audit"],
         ["Reconciliation"] = ["Payments", "Providers", "Audit"],
+        ["Billing"] = ["Merchants", "Audit"],
         ["Audit"] = [],
     };
 

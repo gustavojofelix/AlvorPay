@@ -17,6 +17,8 @@ internal sealed class WebhookDeliveryConfiguration : IEntityTypeConfiguration<We
         builder.Property(delivery => delivery.EndpointId).HasColumnName("endpoint_id");
         builder.Property(delivery => delivery.EventId).HasColumnName("event_id");
         builder.Property(delivery => delivery.EventType).HasColumnName("event_type").HasMaxLength(100);
+        builder.Property(delivery => delivery.PaymentId).HasColumnName("payment_id");
+        builder.Property(delivery => delivery.RefundId).HasColumnName("refund_id");
 
         // Text, not jsonb, because the signature covers these exact characters.
         builder.Property(delivery => delivery.Payload).HasColumnName("payload").HasColumnType("text");
@@ -33,6 +35,9 @@ internal sealed class WebhookDeliveryConfiguration : IEntityTypeConfiguration<We
             .OnDelete(DeleteBehavior.Restrict).HasConstraintName("fk_webhook_attempts_webhook_deliveries");
         builder.HasIndex(delivery => new { delivery.EndpointId, delivery.EventId }).IsUnique()
             .HasDatabaseName("ux_webhook_deliveries_endpoint_id_event_id");
+        builder.HasIndex(delivery => new { delivery.MerchantId, delivery.Id })
+            .HasDatabaseName("ix_webhook_deliveries_merchant_id_id");
+        builder.HasIndex(delivery => delivery.PaymentId).HasDatabaseName("ix_webhook_deliveries_payment_id");
         builder.HasIndex(delivery => delivery.NextAttemptAt)
             .HasDatabaseName("ix_webhook_deliveries_next_attempt_at").HasFilter("next_attempt_at IS NOT NULL");
         builder.HasIndex(delivery => new { delivery.EndpointId, delivery.LeasedUntil })

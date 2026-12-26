@@ -43,7 +43,7 @@ public sealed class PaymentTests
             {
                 "Created>Pending", "Created>Failed", "Created>Expired", "Created>Cancelled",
                 "Pending>Processing", "Pending>Succeeded", "Pending>Failed", "Pending>Expired", "Pending>Cancelled",
-                "Processing>Succeeded", "Processing>Failed", "Processing>Expired",
+                "Processing>Succeeded", "Processing>Failed", "Processing>Expired", "Processing>Cancelled",
             }.Order(StringComparer.Ordinal),
             allowed.Order(StringComparer.Ordinal));
     }
@@ -81,6 +81,7 @@ public sealed class PaymentTests
     [InlineData(PaymentOutcome.Succeeded, PaymentStatus.Succeeded)]
     [InlineData(PaymentOutcome.Failed, PaymentStatus.Failed)]
     [InlineData(PaymentOutcome.Expired, PaymentStatus.Expired)]
+    [InlineData(PaymentOutcome.Cancelled, PaymentStatus.Cancelled)]
     public void Evidence_decides_the_status_and_repeating_it_changes_nothing(
         PaymentOutcome outcome,
         PaymentStatus expected)

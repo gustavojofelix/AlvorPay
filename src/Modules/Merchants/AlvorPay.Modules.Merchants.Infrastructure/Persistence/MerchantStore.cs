@@ -24,11 +24,25 @@ internal sealed class MerchantStore(MerchantsDbContext context, Outbox<Merchants
         context.Credentials.AsNoTracking()
             .Where(credential => credential.KeyId == keyId)
             .Join(
-                context.Merchants,
-                credential => credential.MerchantId,
-                merchant => merchant.Id,
-                (credential, merchant) => new CredentialLookup(credential, merchant.Status))
+                context.Applications,
+                credential => credential.ApplicationId,
+                application => application.Id,
+                (credential, application) => new CredentialLookup(credential, application.DisabledAt == null))
             .SingleOrDefaultAsync(cancellationToken);
+
+    public async Task RecordUseAsync(
+        ApiCredential credential,
+        DateTimeOffset now,
+        CancellationToken cancellationToken)
+    {
+        DateTimeOffset outdated = now - TimeSpan.FromMinutes(1);
+        if (credential.LastUsedAt is null || credential.LastUsedAt < outdated)
+        {
+            await context.Credentials
+                .Where(row => row.Id == credential.Id && (row.LastUsedAt == null || row.LastUsedAt < outdated))
+                .ExecuteUpdateAsync(row => row.SetProperty(key => key.LastUsedAt, now), cancellationToken);
+        }
+    }
 
     public void Add(Merchant merchant) => context.Add(merchant);
 

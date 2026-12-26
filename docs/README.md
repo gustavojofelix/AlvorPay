@@ -17,8 +17,11 @@
 
 ## API and data
 - [API conventions](api/api-conventions.md)
+- [Authentication and access](api/authentication.md)
+- [Checkout sessions](api/checkout.md)
 - [Webhooks](api/webhooks.md)
 - [Database standards](database/database-standards.md)
+- [Database schema](database/schema.md)
 
 ## Frontend
 - [Frontend architecture](frontend/frontend-architecture.md)
@@ -27,9 +30,13 @@
 ## Integrations
 - [Provider contract](integrations/provider-contract.md)
 - [Provider capabilities](integrations/provider-capabilities.md)
+- [Mock provider](integrations/mock-provider.md): scenarios for development and tests
 
 ## Operations
 - [Environments and operations](operations/environments.md)
+- [Deployment](operations/deployment.md)
+- [Backup and recovery](operations/backup-and-recovery.md)
+- [Runbooks](operations/runbooks.md)
 
 ## Decisions and progress
 - [How decisions work, and the ADR index](decisions/README.md)

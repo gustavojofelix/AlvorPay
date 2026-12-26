@@ -2,9 +2,14 @@ using AlvorPay.BuildingBlocks.Domain.Tenancy;
 using AlvorPay.BuildingBlocks.Infrastructure.Tenancy;
 using AlvorPay.IntegrationTests.Support;
 using AlvorPay.Modules.Audit.Infrastructure;
+using AlvorPay.Modules.Billing.Infrastructure.Persistence;
+using AlvorPay.Modules.Identity.Infrastructure.Persistence;
 using AlvorPay.Modules.Merchants.Domain;
 using AlvorPay.Modules.Merchants.Infrastructure.Persistence;
 using AlvorPay.Modules.Payments.Infrastructure.Persistence;
+using AlvorPay.Modules.Providers.Infrastructure.Persistence;
+using AlvorPay.Modules.Reconciliation.Domain;
+using AlvorPay.Modules.Reconciliation.Infrastructure.Persistence;
 using AlvorPay.Modules.Webhooks.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
@@ -15,10 +20,15 @@ namespace AlvorPay.IntegrationTests.Platform;
 public sealed class TenantIsolationTests(Containers containers)
 {
     private static readonly Type[] ModuleContexts =
-        [typeof(MerchantsDbContext), typeof(PaymentsDbContext), typeof(WebhooksDbContext), typeof(AuditDbContext)];
+    [
+        typeof(IdentityDbContext), typeof(MerchantsDbContext), typeof(PaymentsDbContext),
+        typeof(ProvidersDbContext),
+        typeof(WebhooksDbContext), typeof(AuditDbContext), typeof(ReconciliationDbContext), typeof(BillingDbContext),
+    ];
 
-    // Audit entries can describe platform actions, which have no merchant. See the remarks on the class.
-    private static readonly Type[] UnfilteredByDesign = [typeof(AuditEntry)];
+    // Audit entries can describe platform actions, which have no merchant. See the remarks on the class. Only
+    // staff read reconciliation, and an unexpected line in a statement belongs to no merchant.
+    private static readonly Type[] UnfilteredByDesign = [typeof(AuditEntry), typeof(ReconciliationItem)];
 
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
 

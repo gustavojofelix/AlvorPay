@@ -13,7 +13,8 @@ namespace AlvorPay.Modules.Merchants.Infrastructure;
 /// </summary>
 internal sealed class ScopedApplicationAuthenticator(
     IServiceScopeFactory scopeFactory,
-    IOptions<ApiCredentialOptions> options) : IApplicationAuthenticator
+    IOptions<ApiCredentialOptions> options,
+    TimeProvider timeProvider) : IApplicationAuthenticator
 {
     public async Task<AuthenticatedApplication?> AuthenticateAsync(
         string apiKey,
@@ -23,7 +24,8 @@ internal sealed class ScopedApplicationAuthenticator(
         scope.ServiceProvider.GetRequiredService<TenantContext>().UsePlatform("API key lookup");
         ApplicationAuthenticator authenticator = new(
             scope.ServiceProvider.GetRequiredService<IMerchantStore>(),
-            options.Value.Environment!.Value);
+            options.Value.Environment!.Value,
+            timeProvider);
         return await authenticator.AuthenticateAsync(apiKey, cancellationToken);
     }
 }

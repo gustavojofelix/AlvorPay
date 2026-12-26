@@ -24,7 +24,23 @@ public static class EnumText
         where TEnum : struct, Enum =>
         new(value => ToText(value), text => Enum.Parse<TEnum>(text.Replace("_", string.Empty), true));
 
-    private static string ToText<TEnum>(TEnum value)
+    /// <returns>Null unless the text is exactly one of the enum's values.</returns>
+    public static TEnum? Parse<TEnum>(string? text)
+        where TEnum : struct, Enum
+    {
+        foreach (TEnum value in Enum.GetValues<TEnum>())
+        {
+            if (value.ToText() == text)
+            {
+                return value;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>The text that the database and the API use, such as <c>AMOUNT_MISMATCH</c>.</summary>
+    public static string ToText<TEnum>(this TEnum value)
         where TEnum : struct, Enum
     {
         StringBuilder text = new();

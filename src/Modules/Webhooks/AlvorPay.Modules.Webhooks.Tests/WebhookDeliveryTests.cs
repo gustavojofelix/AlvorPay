@@ -97,8 +97,9 @@ public sealed class WebhookDeliveryTests
     }
 
     private static WebhookDelivery Create() => WebhookDelivery.Create(
-        WebhookEndpoint.Register(Guid.NewGuid(), Guid.NewGuid(), "https://merchant.co.mz/", Start).Value,
-        Guid.NewGuid(), "payment.succeeded", "{}", Start);
+        WebhookEndpoint.Register(
+            Guid.NewGuid(), Guid.NewGuid(), "https://merchant.co.mz/", WebhookEventTypes.Default, Start).Value,
+        Guid.NewGuid(), "payment.succeeded", Guid.NewGuid(), refundId: null, "{}", Start);
 
     private void Fail(WebhookDelivery delivery, int extraDelayPercent) =>
         delivery.Record(delivery.Begin(true, Lease, _now)!.Id, Failure, extraDelayPercent, _now);

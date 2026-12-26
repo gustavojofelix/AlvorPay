@@ -1,19 +1,21 @@
 # Security architecture
 
-API keys, rate limits, tenant isolation, audit records and webhook protection are implemented. The other controls are planned. None implies PCI DSS or other certification.
+The controls on this page are implemented, except where it says otherwise. None implies PCI DSS or other certification, and nobody outside the project has reviewed them.
 
 ## Main threats
 
-| Threat | Planned control |
+| Threat | Control |
 |---|---|
 | A merchant reads another merchant's data | Scoping on every query, plus tests that attempt cross-merchant access |
-| A stolen API secret | Hashed storage, rotation, revocation, rate limits and usage alerts |
-| A forged provider callback | Verification in the adapter; confirmation by status query where authenticity is weak |
+| A stolen API secret | Hashed storage, scopes, rotation, revocation and rate limits. Usage alerts are not built |
+| A forged provider callback | Verification in the adapter, or a status query where the provider cannot prove its messages |
 | A replayed request or webhook | Idempotency keys, signed timestamps and unique event IDs |
 | Webhook URL aimed at internal systems | HTTPS only, blocked private address ranges checked at connection time, no redirects |
-| Staff misuse | Least privilege, audit records and a second approver for sensitive actions |
-| Secrets or personal data in logs | Structured logging with redaction, tested automatically |
-| Card data exposure | Hosted checkout, so card details never reach AlvorPay |
+| Staff misuse | Separate roles, a second factor and audit records. A second approver is not built |
+| Secrets or personal data in logs | Personal data is never passed to the logs, and SQL is logged without its values |
+| Card data exposure | No card payments yet. Later a page of the acquirer, so card details never reach AlvorPay |
+| Another website acting for a signed-in person | Strict cookies, a token for every change and no CORS |
+| A stolen database copy | Passwords, keys, sessions and links are hashed; signing secrets and authenticator keys are encrypted |
 
 ## Credentials
 
@@ -24,14 +26,20 @@ Different secrets need different storage:
 | Merchant API secrets | Secure hash | AlvorPay only needs to verify them |
 | Webhook signing secrets | Encrypted with AES-256-GCM, key held in the secrets manager | HMAC signing needs the original value, so a hash cannot work |
 | Provider credentials | Secrets manager | Needed in original form and highly sensitive |
+| Passwords, session tokens, email links and recovery codes | Secure hash | AlvorPay only needs to verify them |
+| Authenticator keys | Encrypted with AES-256-GCM, with a key of their own | Checking a code needs the original value |
 
 API secrets are randomly generated, displayed once and identified by a non-secret key ID. Two may be active at the same time so merchants can rotate without downtime. [ADR-010](../decisions/ADR/ADR-010.md) gives the details.
 
-To replace the webhook encryption key, add the new one under another ID in `Webhooks:EncryptionKeys` and make it the `ActiveEncryptionKey` for the worker and the admin program. Keep the old key until every secret that uses it has been revoked. The keys need a backup: without them, no webhook can be signed.
+To replace the webhook encryption key, add the new one under another ID in `Webhooks:EncryptionKeys` and make it the `ActiveEncryptionKey` for the API, the worker and the admin program. Keep the old key until every secret that uses it has been revoked. The keys need a backup: without them, no webhook can be signed.
+
+## People
+
+Portal users sign in with a password and an authenticator app. [Authentication and access](../api/authentication.md) lists the rules and roles, and [ADR-016](../decisions/ADR/ADR-016.md) the decision. A merchant role gives no access to the administration, and a staff role none to a merchant's portal.
 
 ## Tenant isolation
 
-The merchant and application come from the authenticated credential, never from the request body. A request for another merchant's resource returns 404, so it does not reveal that the resource exists.
+The merchant and application of an API request come from the key, never from the request body. A person chooses a merchant in the path, and AlvorPay checks the membership on every request. A request for another merchant's resource returns 404, so it does not reveal that the resource exists.
 
 Each request, message or command has one tenant, set once:
 
@@ -47,11 +55,23 @@ This guards against mistakes in AlvorPay's own code. It does not stop an attacke
 
 ## Rate limits
 
-By default an application may send 600 requests a minute, and a network address without a valid key 60. Each API instance counts separately, so the real limit grows with the number of instances. Behind a proxy, the API must be told to trust the forwarded address, or all anonymous clients share one limit. Both points are settled when hosting is chosen (OD-T8).
+| Who | Requests a minute |
+|---|---|
+| An application | 600 |
+| A signed-in person | 300 |
+| A network address that signs in, uses an email link or pays a checkout session | 10 |
+| A network address that reads checkout pages, or sends provider callbacks | 600 |
+| Any other network address | 60 |
+
+`RateLimits` changes them. Each API instance counts separately, so the real limit grows with the number of instances. Behind a proxy, list it in `TrustedProxies`, or all clients share one address. Forwarded addresses from anyone else are ignored.
+
+## Answers in a browser
+
+Every answer forbids caching, framing, content sniffing and any script. The production API refuses requests without https and tells browsers to use nothing else. Requests larger than 1 MB are refused.
 
 ## Callbacks
 
-Providers calls verification before trusting any content. The raw callback is retained in restricted, redacted form as evidence. If a provider offers no strong way to verify callbacks, a callback only prompts AlvorPay to query the provider for the true status.
+The adapter verifies the exact bytes before anything in them is trusted ([ADR-018](../decisions/ADR/ADR-018.md)). AlvorPay keeps the message ID, the outcome and the time. The raw message is not kept; an adapter for a real provider must decide what evidence it needs. If a provider offers no strong way to verify callbacks, a callback only prompts AlvorPay to query the provider for the true status.
 
 ## Card payments
 
@@ -59,11 +79,11 @@ Customers enter card details on a page hosted by a compliant acquirer. AlvorPay 
 
 ## Personal data
 
-Phone numbers and customer names are collected only when needed, masked in the portal and redacted in logs. Retention periods await legal advice (OD-R4 in [open decisions](../decisions/open-decisions.md)).
+Phone numbers are masked in every answer. Customer names and email addresses are optional and shown only to the merchant and Alvor staff. Retention periods await legal advice (OD-R4 in [open decisions](../decisions/open-decisions.md)).
 
 ## Before production
 
 - Threat model reviewed against the implemented design
-- Dependency, secret and container scanning in CI
+- Container scanning in CI. Dependencies and secrets are scanned already
 - Independent penetration test with findings resolved
 - Credential rotation and incident response rehearsed

@@ -10,4 +10,5 @@ public enum PaymentOutcome
     Succeeded,
     Failed,
     Expired,
+    Cancelled,
 }

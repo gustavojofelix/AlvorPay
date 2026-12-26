@@ -19,6 +19,8 @@ public sealed class ApiFactory : WebApplicationFactory<api::Program>
     {
         builder.UseSetting("ConnectionStrings:AlvorPay", UnreachableDatabase);
         builder.UseSetting("ApiCredentials:Environment", "Sandbox");
+        builder.UseIdentitySettings();
+        builder.UseWebhookSettings();
         builder.ConfigureTestServices(services => services.AddSingleton<IStartupFilter, FailingPaths>());
     }
 

@@ -18,6 +18,62 @@ public static class PaymentErrors
         "This payment method is not enabled for the merchant. Ask Alvor to enable it.",
         ErrorType.BusinessRule);
 
+    public static readonly Error MerchantNotVerified = new(
+        "MERCHANT_NOT_VERIFIED",
+        "Alvor must verify the merchant before it can collect real payments.",
+        ErrorType.Forbidden);
+
+    public static readonly Error AmountOutsideLimits = new(
+        "AMOUNT_OUTSIDE_LIMITS",
+        "The amount is smaller or larger than the merchant may collect in one payment.",
+        ErrorType.BusinessRule);
+
+    public static readonly Error DailyLimitReached = new(
+        "DAILY_LIMIT_REACHED",
+        "This payment would exceed what the merchant may collect today.",
+        ErrorType.BusinessRule);
+
+    public static readonly Error NotCancellable = new(
+        "PAYMENT_NOT_CANCELLABLE", "The payment has already finished.", ErrorType.BusinessRule);
+
+    public static readonly Error CancellationNotSupported = new(
+        "CANCELLATION_NOT_SUPPORTED",
+        "The payment was already sent, and its provider cannot stop it.",
+        ErrorType.BusinessRule);
+
+    public static readonly Error PaymentNotRefundable = new(
+        "PAYMENT_NOT_REFUNDABLE", "Only a succeeded payment can be refunded.", ErrorType.BusinessRule);
+
+    public static readonly Error RefundTooLarge = new(
+        "REFUND_TOO_LARGE",
+        "The refund is larger than what is left of the payment.",
+        ErrorType.BusinessRule);
+
+    public static readonly Error RefundNotSupported = new(
+        "REFUND_NOT_SUPPORTED", "The provider of this payment cannot give money back.", ErrorType.BusinessRule);
+
+    public static readonly Error PartialRefundNotSupported = new(
+        "PARTIAL_REFUND_NOT_SUPPORTED",
+        "The provider of this payment can only give back the whole amount.",
+        ErrorType.BusinessRule);
+
+    public static readonly Error RefundNotFound =
+        new("REFUND_NOT_FOUND", "The refund does not exist.", ErrorType.NotFound);
+
+    public static readonly Error SessionNotFound =
+        new("CHECKOUT_SESSION_NOT_FOUND", "The checkout session does not exist.", ErrorType.NotFound);
+
+    public static readonly Error SessionPaid =
+        new("CHECKOUT_SESSION_PAID", "This was already paid.", ErrorType.Conflict);
+
+    public static readonly Error SessionBusy = new(
+        "CHECKOUT_PAYMENT_IN_PROGRESS",
+        "A payment is already under way. Wait for its result.",
+        ErrorType.Conflict);
+
+    public static readonly Error SessionExpired =
+        new("CHECKOUT_SESSION_EXPIRED", "The checkout session has expired.", ErrorType.BusinessRule);
+
     public static readonly Error KeyInProgress = new(
         "IDEMPOTENCY_KEY_IN_PROGRESS",
         "A request with this idempotency key is still running. Try again shortly.",

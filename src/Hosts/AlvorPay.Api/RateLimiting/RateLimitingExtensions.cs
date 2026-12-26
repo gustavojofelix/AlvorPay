@@ -36,6 +36,23 @@ internal static class RateLimitingExtensions
     private static RateLimitPartition<string> SelectPartition(HttpContext context)
     {
         RateLimitOptions limits = context.RequestServices.GetRequiredService<IOptions<RateLimitOptions>>().Value;
+        if (context.GetEndpoint()?.Metadata.GetMetadata<StrictRateLimitAttribute>() is not null)
+        {
+            return CreatePartition(
+                $"strict:{context.Connection.RemoteIpAddress}", limits.StrictRequestsPerAddress);
+        }
+
+        if (context.GetEndpoint()?.Metadata.GetMetadata<PublicRateLimitAttribute>() is not null)
+        {
+            return CreatePartition(
+                $"public:{context.Connection.RemoteIpAddress}", limits.PublicRequestsPerAddress);
+        }
+
+        if (context.User.IsPerson())
+        {
+            return CreatePartition($"user:{context.User.GetUserId()}", limits.RequestsPerUser);
+        }
+
         return context.User.Identity?.IsAuthenticated == true
             ? CreatePartition($"application:{context.User.GetApplicationId()}", limits.RequestsPerApplication)
             : CreatePartition(

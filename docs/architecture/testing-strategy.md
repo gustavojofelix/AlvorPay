@@ -36,7 +36,7 @@ Use real PostgreSQL for database behaviour. An in-memory substitute does not rep
 
 ## Mock provider
 
-`MockPaymentProvider` can produce success, failure, lost requests and answers, wrong amounts and unknown outcomes on request. Callbacks are added with the first provider that uses them. It is unavailable in production, and a test proves that.
+`MockPaymentProvider` produces [every situation](../integrations/mock-provider.md) on request, including repeated and forged callbacks, refunds and faulty statements. It is unavailable in production, and a test proves that.
 
 ## Provider sandboxes
 

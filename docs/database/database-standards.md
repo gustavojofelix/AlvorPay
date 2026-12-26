@@ -21,7 +21,7 @@ Application checks can lose a race; constraints cannot. Examples:
 - unique application, operation and idempotency key
 - unique provider and provider reference, when a reference exists
 - one submission attempt for each payment
-- unique provider and callback identity, once callbacks exist
+- unique provider and callback identity
 - unique consumer and message ID in the inbox
 
 A merchant reference is **not** unique within an application. One order can need several payments, for example after a failure. The idempotency key is what prevents a duplicate.

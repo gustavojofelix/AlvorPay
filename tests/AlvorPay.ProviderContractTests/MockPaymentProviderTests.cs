@@ -12,6 +12,7 @@ public sealed class MockPaymentProviderTests : PaymentProviderContract
         {
             ProviderSituation.Refuses => MockScenario.InsufficientFunds,
             ProviderSituation.LosesTheAnswer => MockScenario.LostAnswerAfterCollecting,
+            ProviderSituation.WaitsForTheCustomer => MockScenario.CustomerDoesNotRespond,
             ProviderSituation.AnswersUnclearly => MockScenario.NeverKnown,
             _ => MockScenario.Success,
         };

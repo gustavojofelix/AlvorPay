@@ -63,6 +63,8 @@ public sealed class PaymentProcessor(
                 providers.SubmitAsync(work.ProviderCode, work.Submission, cancellationToken),
             PaymentWorkType.CheckStatus =>
                 providers.QueryStatusAsync(work.ProviderCode, work.Submission.Reference, cancellationToken),
+            PaymentWorkType.Cancel =>
+                providers.CancelAsync(work.ProviderCode, work.Submission.Reference, cancellationToken),
             _ => throw new ArgumentException("There is nothing to ask the provider.", nameof(work)),
         };
     }

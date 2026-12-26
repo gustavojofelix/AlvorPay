@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="FastEndpoints" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\BuildingBlocks\AlvorPay.BuildingBlocks.Infrastructure\AlvorPay.BuildingBlocks.Infrastructure.csproj" />
+    <ProjectReference Include="..\AlvorPay.Modules.Reconciliation.Application\AlvorPay.Modules.Reconciliation.Application.csproj" />
+  </ItemGroup>
+</Project>

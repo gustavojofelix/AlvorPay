@@ -20,10 +20,11 @@ Architecture tests enforce rules 1 and 3 to 6 through project references. For ru
 | Identity | Audit | Record access changes |
 | Merchants | Identity, Audit | Check membership and record changes |
 | Payments | Merchants, Providers, Audit | Check what an application may do, submit to a provider and record how a review was closed |
-| Providers | Merchants | Find the merchant's provider configuration |
+| Providers | Merchants, Audit | Find the merchant's provider configuration and record who turned a provider off |
 | Webhooks | Payments, Merchants, Audit | Consume payment events and find the owning application |
 | Reconciliation | Payments, Providers, Audit | Compare records and report discrepancies |
-| Audit | None | Every module may depend on it, so it depends on none |
+| Billing | Merchants, Audit | Name the merchant that is charged and record who changed what |
+| Audit | None | Every module may depend on it, so it depends on none. Merchants supplies the names for its log |
 
 A test compares this table with the enforced rules, so change both together. Adding a dependency is an architectural change and needs a reviewer's explicit agreement.
 
@@ -33,7 +34,7 @@ A test compares this table with the enforced rules, so change both together. Add
 - **Announcing something that happened:** publish an integration event through the outbox.
 - **Need another module to change its data:** ask through its contract. Never write its data directly.
 
-Provider callbacks show the pattern. Providers verifies and stores the callback, then publishes a normalised event. Payments consumes it and decides whether a transition is valid. Providers therefore never references Payments.
+Provider callbacks show the pattern. Payments receives the request and asks Providers whether it is authentic and what it means. Payments then stores it, ignores repeats and decides whether a transition is valid, all in one transaction ([ADR-018](../decisions/ADR/ADR-018.md)). Providers therefore never references Payments.
 
 ## Consistency
 

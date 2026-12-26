@@ -18,6 +18,8 @@ Phases run in order of dependency. Dates are not set, because several phases dep
 
 The portal can start after Phase 3 in parallel with Phases 4 to 7.
 
+On 26 December 2026 the project owner asked for the complete backend with the mock provider. Refunds, reconciliation and the portal's endpoints were therefore built before a provider was available. Phases 5, 6, 7 and 9 stay open for the real providers.
+
 ## Why OD-R1 should start now
 
 OD-R1, whether AlvorPay needs its own authorisation, only blocks Phase 10 on paper. In practice it could change who contracts with merchants and how money flows, which affects the merchant model and provider credentials in Phases 2 and 5. Legal advice should begin during Phase 1.

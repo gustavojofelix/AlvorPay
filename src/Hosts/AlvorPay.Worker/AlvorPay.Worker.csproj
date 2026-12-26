@@ -3,9 +3,12 @@
     <ProjectReference Include="..\..\BuildingBlocks\AlvorPay.BuildingBlocks.Hosting\AlvorPay.BuildingBlocks.Hosting.csproj" />
     <ProjectReference Include="..\..\BuildingBlocks\AlvorPay.BuildingBlocks.Infrastructure\AlvorPay.BuildingBlocks.Infrastructure.csproj" />
     <ProjectReference Include="..\..\Modules\Audit\AlvorPay.Modules.Audit.Infrastructure\AlvorPay.Modules.Audit.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\Modules\Identity\AlvorPay.Modules.Identity.Infrastructure\AlvorPay.Modules.Identity.Infrastructure.csproj" />
     <ProjectReference Include="..\..\Modules\Merchants\AlvorPay.Modules.Merchants.Infrastructure\AlvorPay.Modules.Merchants.Infrastructure.csproj" />
     <ProjectReference Include="..\..\Modules\Payments\AlvorPay.Modules.Payments.Infrastructure\AlvorPay.Modules.Payments.Infrastructure.csproj" />
     <ProjectReference Include="..\..\Modules\Webhooks\AlvorPay.Modules.Webhooks.Infrastructure\AlvorPay.Modules.Webhooks.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\Modules\Billing\AlvorPay.Modules.Billing.Infrastructure\AlvorPay.Modules.Billing.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\Modules\Reconciliation\AlvorPay.Modules.Reconciliation.Infrastructure\AlvorPay.Modules.Reconciliation.Infrastructure.csproj" />
     <ProjectReference Include="..\..\Modules\Providers\AlvorPay.Modules.Providers.Infrastructure\AlvorPay.Modules.Providers.Infrastructure.csproj" />
   </ItemGroup>
 </Project>

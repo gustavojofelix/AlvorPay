@@ -1,6 +1,6 @@
 # Provider contract
 
-Every provider adapter follows this contract so Payments can work without knowing which provider is used. The C# interfaces are `IPaymentProvider`, which every adapter implements, and one interface for each optional operation. So far that is `IPaymentStatusQuery`; the others are added when a verified provider needs them.
+Every provider adapter follows this contract so Payments can work without knowing which provider is used. The C# interfaces are `IPaymentProvider`, which every adapter implements, and one for each optional operation: `IPaymentStatusQuery`, `IPaymentCancellation`, `IPaymentRefunds`, `IProviderCallbackReader` and `IPaymentStatements`. Only the [mock provider](mock-provider.md) implements them. Expect changes when the first real specification arrives.
 
 ## Operations
 
@@ -9,6 +9,7 @@ Every provider adapter follows this contract so Payments can work without knowin
 | Submit payment | Start a collection | Required |
 | Describe capabilities | State what is supported | Required |
 | Query status | Find the outcome of a submission | Capability |
+| Cancel | Stop a collection that waits for the customer | Capability |
 | Verify and read callback | Turn a provider message into trusted evidence | Capability |
 | Refund or reverse | Return money | Capability; full and partial are separate |
 | Fetch statement | Supply reconciliation records | Capability |
@@ -23,6 +24,8 @@ Optional operations use separate interfaces. An adapter never implements an oper
 | Failed | Confirmed no collection | `FAILED` with a normalised reason |
 | Accepted | Received, not finished | `PROCESSING` |
 | Customer action needed | Prompt or redirect required | `PENDING` |
+| Cancelled | Confirmed that it was stopped | `CANCELLED` |
+| Expired | Confirmed that the customer did not pay in time | `EXPIRED` |
 | Unknown | Timeout, broken connection or unrecognised response | `PROCESSING`, then investigation |
 
 An unrecognised provider code is **unknown**, never failed. It also raises an alert so the mapping can be fixed.
@@ -35,6 +38,10 @@ An unrecognised provider code is **unknown**, never failed. It also raises an al
 - Convert money exactly. Reject an amount the provider cannot represent.
 - Keep the provider's code and reference for support, without exposing its models.
 - Redact credentials, phone numbers and signatures in logs.
+
+## Planned providers
+
+`ProviderCatalogue` lists M-Pesa, e-Mola and cards as `NOT_IMPLEMENTED`. Staff see them, but they can be neither enabled nor routed to. To add one, write its adapter and contract tests, register it in `ProvidersModule` and change its entry.
 
 ## Before an adapter is accepted
 

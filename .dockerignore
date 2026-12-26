@@ -1,0 +1,13 @@
+# Only the backend sources belong in an image. Secrets and local builds must never get in.
+**
+!Directory.Build.props
+!Directory.Packages.props
+!global.json
+!.editorconfig
+!src
+src/frontend
+**/bin
+**/obj
+**/.env*
+**/appsettings.*.local.json
+**/appsettings.Local.json

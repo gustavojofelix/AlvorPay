@@ -18,6 +18,8 @@ namespace AlvorPay.Modules.Webhooks.Infrastructure;
 public static class WebhooksModule
 {
     public const string PaymentFinishedQueue = "webhooks.payment-finished";
+    public const string PaymentProgressedQueue = "webhooks.payment-progressed";
+    public const string RefundStatusChangedQueue = "webhooks.refund-status-changed";
 
     /// <summary>
     /// Adds what administrative commands need. A missing encryption key matters only to commands that use
@@ -36,6 +38,20 @@ public static class WebhooksModule
         services.AddScoped<IWebhookStore, WebhookStore>();
         services.AddSingleton<ISecretProtector, AesSecretProtector>();
         services.AddScoped<WebhookAdministration>();
+        return services;
+    }
+
+    /// <summary>
+    /// Stops the host at startup when an encryption key is missing or malformed. For hosts that let
+    /// merchants register webhooks.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">A key is missing or malformed.</exception>
+    public static IServiceCollection RequireWebhookKeys(this IServiceCollection services, IConfiguration configuration)
+    {
+        ArgumentNullException.ThrowIfNull(configuration);
+        WebhookOptions options = new();
+        configuration.GetSection(WebhookOptions.SectionName).Bind(options);
+        AesSecretProtector.Validate(options);
         return services;
     }
 
@@ -69,6 +85,9 @@ public static class WebhooksModule
     /// <summary>Queues and sends webhooks in the background. Needed only by the worker.</summary>
     public static IServiceCollection AddWebhookProcessing(this IServiceCollection services) => services
         .AddIntegrationEventConsumer<WebhooksDbContext, PaymentFinished, QueuePaymentWebhook>(PaymentFinishedQueue)
+        .AddIntegrationEventConsumer<WebhooksDbContext, PaymentProgressed, QueuePaymentWebhook>(PaymentProgressedQueue)
+        .AddIntegrationEventConsumer<WebhooksDbContext, RefundStatusChanged, QueuePaymentWebhook>(
+            RefundStatusChangedQueue)
         .AddHostedService<WebhookWorker>()
         .AddHostedService<WebhooksMonitor>();
 }

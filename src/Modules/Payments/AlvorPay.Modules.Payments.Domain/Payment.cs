@@ -95,6 +95,28 @@ public sealed class Payment : IMerchantOwned
 
     public int CheckCount { get; private set; }
 
+    public PaymentDetails Details { get; private set; } = new();
+
+    /// <summary>The checkout session in which the customer paid, if there was one.</summary>
+    public Guid? CheckoutSessionId { get; private set; }
+
+    /// <summary>Separate from the status, because collecting money and paying it out are different things.</summary>
+    public SettlementStatus Settlement { get; private set; }
+
+    /// <summary>When someone asked to stop the payment after it was sent to the provider.</summary>
+    public DateTimeOffset? CancelRequestedAt { get; private set; }
+
+    /// <summary>When the provider was asked. It is asked once.</summary>
+    public DateTimeOffset? CancelSentAt { get; private set; }
+
+    /// <summary>Refunds that have succeeded or still could. Never more than the amount.</summary>
+    public long ReservedRefundMinorUnits { get; private set; }
+
+    public long RefundedMinorUnits { get; private set; }
+
+    public long RefundableMinorUnits =>
+        Status == PaymentStatus.Succeeded ? AmountMinorUnits - ReservedRefundMinorUnits : 0;
+
     public IReadOnlyList<PaymentAttempt> Attempts => _attempts;
 
     public IReadOnlyList<PaymentTransition> Transitions => _transitions;
@@ -112,7 +134,9 @@ public sealed class Payment : IMerchantOwned
         string providerCode,
         TimeSpan timeToSubmit,
         string? traceId,
-        DateTimeOffset now)
+        DateTimeOffset now,
+        PaymentDetails? details = null,
+        Guid? checkoutSessionId = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(merchantReference);
         ArgumentNullException.ThrowIfNull(amount);
@@ -134,7 +158,11 @@ public sealed class Payment : IMerchantOwned
             PaymentStatus.Created,
             now,
             now,
-            now + timeToSubmit);
+            now + timeToSubmit)
+        {
+            Details = details ?? new PaymentDetails(),
+            CheckoutSessionId = checkoutSessionId,
+        };
         payment.AddTransition(null, PaymentStatus.Created, TransitionSource.Api, null, traceId, now);
         payment.ChangeStatus(PaymentStatus.Pending, TransitionSource.Api, "QUEUED", traceId, now);
         payment.NextActionAt = now;
@@ -157,7 +185,13 @@ public sealed class Payment : IMerchantOwned
         if (_attempts.Count > 0)
         {
             NextActionAt = now + lease;
-            return PaymentWorkType.CheckStatus;
+            if (CancelRequestedAt is null || CancelSentAt is not null)
+            {
+                return PaymentWorkType.CheckStatus;
+            }
+
+            CancelSentAt = now;
+            return PaymentWorkType.Cancel;
         }
 
         if (now >= ExpiresAt)
@@ -208,6 +242,9 @@ public sealed class Payment : IMerchantOwned
             case PaymentOutcome.Expired:
                 Finish(PaymentStatus.Expired, evidence, "CUSTOMER_DID_NOT_RESPOND", traceId, now);
                 break;
+            case PaymentOutcome.Cancelled:
+                Finish(PaymentStatus.Cancelled, evidence, "CANCELLED", traceId, now);
+                break;
             case PaymentOutcome.CustomerActionNeeded when Status == PaymentStatus.Pending:
                 ScheduleCheck(now);
                 break;
@@ -215,6 +252,83 @@ public sealed class Payment : IMerchantOwned
                 KeepWaiting(evidence.Source, traceId, now);
                 break;
         }
+    }
+
+    /// <summary>
+    /// Stops the payment. At once if nothing was sent. Otherwise the worker asks the provider, whose answer
+    /// decides, because the customer may already have paid. Repeating it has no effect.
+    /// </summary>
+    public Result RequestCancellation(bool providerCanCancel, string? traceId, DateTimeOffset now)
+    {
+        if (Status == PaymentStatus.Cancelled || (CancelRequestedAt is not null && !Status.IsFinal()))
+        {
+            return Result.Success();
+        }
+
+        if (Status.IsFinal())
+        {
+            return Result.Failure(PaymentErrors.NotCancellable);
+        }
+
+        if (_attempts.Count == 0)
+        {
+            ChangeStatus(PaymentStatus.Cancelled, TransitionSource.Api, "CANCELLED", traceId, now);
+            return Result.Success();
+        }
+
+        if (!providerCanCancel)
+        {
+            return Result.Failure(PaymentErrors.CancellationNotSupported);
+        }
+
+        CancelRequestedAt = now;
+        UpdatedAt = now;
+
+        // While the submission is still running, its worker keeps the payment. The next check then cancels.
+        if (_attempts[^1].AnsweredAt is not null)
+        {
+            NextActionAt = now;
+        }
+
+        return Result.Success();
+    }
+
+    /// <summary>Sets an amount aside for a refund, so that all refunds together never exceed the payment.</summary>
+    public Result ReserveRefund(long minorUnits, DateTimeOffset now)
+    {
+        if (Status != PaymentStatus.Succeeded)
+        {
+            return Result.Failure(PaymentErrors.PaymentNotRefundable);
+        }
+
+        if (minorUnits <= 0 || minorUnits > RefundableMinorUnits)
+        {
+            return Result.Failure(PaymentErrors.RefundTooLarge);
+        }
+
+        ReservedRefundMinorUnits += minorUnits;
+        UpdatedAt = now;
+        return Result.Success();
+    }
+
+    /// <summary>Records the result of a refund that was reserved. A failed one frees its amount.</summary>
+    public void FinishRefund(long minorUnits, bool isSucceeded, DateTimeOffset now)
+    {
+        if (minorUnits <= 0 || minorUnits > ReservedRefundMinorUnits - RefundedMinorUnits)
+        {
+            throw new InvalidOperationException("The refund was not reserved.");
+        }
+
+        if (isSucceeded)
+        {
+            RefundedMinorUnits += minorUnits;
+        }
+        else
+        {
+            ReservedRefundMinorUnits -= minorUnits;
+        }
+
+        UpdatedAt = now;
     }
 
     /// <summary>Asks a person to look at the payment. Repeating an open reason has no effect.</summary>
@@ -360,6 +474,7 @@ public sealed class Payment : IMerchantOwned
         {
             NextActionAt = null;
             FailureReason = to == PaymentStatus.Succeeded ? null : reason;
+            Settlement = to == PaymentStatus.Succeeded ? SettlementStatus.Awaiting : SettlementStatus.NotDue;
         }
     }
 

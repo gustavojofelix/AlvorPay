@@ -14,4 +14,10 @@ public enum ReviewReason
 
     /// <summary>The provider contradicts a final status. The customer may have been charged.</summary>
     ContradictsFinalStatus,
+
+    /// <summary>The outcome of a refund is still unknown after many checks.</summary>
+    RefundOutcomeUnknown,
+
+    /// <summary>The provider gave back a different amount from the one requested.</summary>
+    RefundAmountMismatch,
 }

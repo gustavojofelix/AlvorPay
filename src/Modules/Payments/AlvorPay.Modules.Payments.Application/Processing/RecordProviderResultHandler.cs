@@ -16,18 +16,23 @@ public sealed class RecordProviderResultHandler(IPaymentStore store, TimeProvide
         ArgumentNullException.ThrowIfNull(work);
         ArgumentNullException.ThrowIfNull(result);
         Payment payment = await FindAsync(work, cancellationToken);
-        PaymentStatus before = payment.Status;
+        int known = payment.Transitions.Count;
         DateTimeOffset now = timeProvider.GetUtcNow();
         payment.Apply(
             new PaymentEvidence(
-                Translate(result.Outcome),
-                work.Type == PaymentWorkType.Submit ? TransitionSource.Submission : TransitionSource.StatusCheck,
+                ProviderEvidence.Translate(result.Outcome),
+                work.Type switch
+                {
+                    PaymentWorkType.Submit => TransitionSource.Submission,
+                    PaymentWorkType.Cancel => TransitionSource.Cancellation,
+                    _ => TransitionSource.StatusCheck,
+                },
                 result.ProviderReference,
                 result.CollectedAmount,
                 result.FailureReason),
             traceId,
             now);
-        store.Outbox.AnnounceIfFinished(payment, before, now);
+        store.Outbox.AnnounceChanges(payment, known);
         return await store.SaveAsync(cancellationToken);
     }
 
@@ -48,14 +53,4 @@ public sealed class RecordProviderResultHandler(IPaymentStore store, TimeProvide
     private async Task<Payment> FindAsync(PaymentWork work, CancellationToken cancellationToken) =>
         await store.FindAsync(work.PaymentId, cancellationToken)
         ?? throw new InvalidOperationException($"Payment {work.PaymentId} no longer exists.");
-
-    private static PaymentOutcome Translate(ProviderOutcome outcome) => outcome switch
-    {
-        ProviderOutcome.Accepted => PaymentOutcome.Accepted,
-        ProviderOutcome.CustomerActionNeeded => PaymentOutcome.CustomerActionNeeded,
-        ProviderOutcome.Succeeded => PaymentOutcome.Succeeded,
-        ProviderOutcome.Failed => PaymentOutcome.Failed,
-        ProviderOutcome.Expired => PaymentOutcome.Expired,
-        _ => PaymentOutcome.Unknown,
-    };
 }

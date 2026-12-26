@@ -6,37 +6,79 @@ using AlvorPay.Modules.Webhooks.Domain;
 namespace AlvorPay.Modules.Webhooks.Application.Delivery;
 
 /// <summary>
-/// Turns a finished payment into a delivery, if the application has a webhook. The caller saves it together
-/// with the inbox record, so a repeated event creates nothing.
+/// Turns what happened to a payment or refund into a delivery, if the application has a webhook that wants it.
+/// The caller saves it together with the inbox record, so a repeated event creates nothing.
 /// </summary>
 public sealed class QueuePaymentWebhook(IWebhookStore store, TimeProvider timeProvider)
-    : IIntegrationEventHandler<PaymentFinished>
+    : IIntegrationEventHandler<PaymentFinished>,
+        IIntegrationEventHandler<PaymentProgressed>,
+        IIntegrationEventHandler<RefundStatusChanged>
 {
-    public async Task HandleAsync(PaymentFinished integrationEvent, CancellationToken cancellationToken)
+    public Task HandleAsync(PaymentFinished integrationEvent, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(integrationEvent);
-        if (integrationEvent.ApplicationId is not { } applicationId)
+        return QueuePaymentAsync(
+            integrationEvent, integrationEvent.PaymentId, integrationEvent.Status, cancellationToken);
+    }
+
+    public Task HandleAsync(PaymentProgressed integrationEvent, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(integrationEvent);
+        return QueuePaymentAsync(
+            integrationEvent, integrationEvent.PaymentId, integrationEvent.Status, cancellationToken);
+    }
+
+    public Task HandleAsync(RefundStatusChanged integrationEvent, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(integrationEvent);
+        string type = integrationEvent.Status == "PENDING"
+            ? "refund.created"
+            : $"refund.{integrationEvent.Status.ToLowerInvariant()}";
+        return QueueAsync(
+            integrationEvent,
+            type,
+            integrationEvent.PaymentId,
+            integrationEvent.RefundId,
+            new { integrationEvent.RefundId, integrationEvent.PaymentId, integrationEvent.Status },
+            cancellationToken);
+    }
+
+    private Task QueuePaymentAsync(
+        IntegrationEvent source,
+        Guid paymentId,
+        string status,
+        CancellationToken cancellationToken) =>
+        QueueAsync(
+            source,
+            $"payment.{status.ToLowerInvariant()}",
+            paymentId,
+            refundId: null,
+            new { PaymentId = paymentId, Status = status },
+            cancellationToken);
+
+    private async Task QueueAsync<TData>(
+        IntegrationEvent source,
+        string type,
+        Guid paymentId,
+        Guid? refundId,
+        TData data,
+        CancellationToken cancellationToken)
+    {
+        if (source.ApplicationId is not { } applicationId)
         {
             throw new PermanentMessageException("The event names no application.");
         }
 
         WebhookEndpoint? endpoint = await store.FindActiveEndpointAsync(applicationId, cancellationToken);
-        if (endpoint is null)
+        if (endpoint?.Events.Contains(type) != true)
         {
             return;
         }
 
-        string type = $"payment.{integrationEvent.Status.ToLowerInvariant()}";
         string payload = JsonSerializer.Serialize(
-            new
-            {
-                integrationEvent.Id,
-                Type = type,
-                ApiVersion = "v1",
-                CreatedAt = integrationEvent.OccurredAt.UtcDateTime,
-                Data = new { integrationEvent.PaymentId, integrationEvent.Status },
-            },
+            new { source.Id, Type = type, ApiVersion = "v1", CreatedAt = source.OccurredAt.UtcDateTime, Data = data },
             JsonSerializerOptions.Web);
-        store.Add(WebhookDelivery.Create(endpoint, integrationEvent.Id, type, payload, timeProvider.GetUtcNow()));
+        store.Add(WebhookDelivery.Create(
+            endpoint, source.Id, type, paymentId, refundId, payload, timeProvider.GetUtcNow()));
     }
 }

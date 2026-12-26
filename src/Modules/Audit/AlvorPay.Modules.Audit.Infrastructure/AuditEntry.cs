@@ -25,4 +25,11 @@ public sealed class AuditEntry
     public required string ResourceType { get; init; }
 
     public required Guid ResourceId { get; init; }
+
+    public string? IpAddress { get; init; }
+
+    public string? CorrelationId { get; init; }
+
+    /// <summary>What changed, as a JSON object with short text values.</summary>
+    public string? Details { get; init; }
 }

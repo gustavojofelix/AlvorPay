@@ -17,7 +17,7 @@ using Microsoft.Extensions.Options;
 namespace AlvorPay.Admin;
 
 /// <summary>
-/// Administrative commands for Alvor staff, used until the portal has sign-in (OD-T9). Access to the
+/// Administrative commands for Alvor staff, for setting up a deployment and for emergencies. Access to the
 /// database credentials is the only protection, so the audit log relies on the operating system's user name.
 /// </summary>
 public sealed class AdminCommands(IServiceScopeFactory scopeFactory, IOptions<ApiCredentialOptions> credentials)
@@ -41,7 +41,7 @@ public sealed class AdminCommands(IServiceScopeFactory scopeFactory, IOptions<Ap
           list-payment-reviews                          Show payments that need a person to look at them
           close-payment-review <review ID> <resolution>
 
-        """ + WebhookCommands.Usage;
+        """ + IdentityCommands.Usage + WebhookCommands.Usage;
 
     private static readonly Actor Operator = new($"admin-cli:{Environment.UserName}", Environment.MachineName);
 
@@ -81,11 +81,14 @@ public sealed class AdminCommands(IServiceScopeFactory scopeFactory, IOptions<Ap
                 && Guid.TryParse(credential, out Guid credentialId) =>
                 Done(await services.GetRequiredService<RevokeCredentialHandler>().HandleAsync(
                     new RevokeCredential(applicationId, credentialId, Operator), cancellationToken)),
+            ["seed-demo", var email] => await DemoData.SeedAsync(
+                services, credentials.Value.Environment!.Value, email, Operator, cancellationToken),
             ["list-payment-reviews"] => await ListReviewsAsync(services, cancellationToken),
             ["close-payment-review", var id, var resolution] when Guid.TryParse(id, out Guid reviewId) =>
                 Done(await services.GetRequiredService<CloseReviewHandler>()
                     .HandleAsync(new CloseReview(reviewId, resolution, Operator), cancellationToken)),
-            _ => await WebhookCommands.RunAsync(args, services, Operator, cancellationToken),
+            _ => await IdentityCommands.RunAsync(args, services, Operator, cancellationToken)
+                ?? await WebhookCommands.RunAsync(args, services, Operator, cancellationToken),
         };
 
         if (result is null)
@@ -146,7 +149,7 @@ public sealed class AdminCommands(IServiceScopeFactory scopeFactory, IOptions<Ap
             : Result.Failure<string>(issued.Error);
     }
 
-    private static Result<string> Text(Result<Guid> result) =>
+    internal static Result<string> Text(Result<Guid> result) =>
         result.IsSuccess ? Result.Success(result.Value.ToString()) : Result.Failure<string>(result.Error);
 
     internal static Result<string> Done(Result result) =>

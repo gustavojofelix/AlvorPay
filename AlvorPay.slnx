@@ -16,6 +16,19 @@
     <Project Path="src/Modules/Audit/AlvorPay.Modules.Audit.Contracts/AlvorPay.Modules.Audit.Contracts.csproj" />
     <Project Path="src/Modules/Audit/AlvorPay.Modules.Audit.Infrastructure/AlvorPay.Modules.Audit.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/src/Modules/Billing/">
+    <Project Path="src/Modules/Billing/AlvorPay.Modules.Billing.Application/AlvorPay.Modules.Billing.Application.csproj" />
+    <Project Path="src/Modules/Billing/AlvorPay.Modules.Billing.Domain/AlvorPay.Modules.Billing.Domain.csproj" />
+    <Project Path="src/Modules/Billing/AlvorPay.Modules.Billing.Infrastructure/AlvorPay.Modules.Billing.Infrastructure.csproj" />
+    <Project Path="src/Modules/Billing/AlvorPay.Modules.Billing.Tests/AlvorPay.Modules.Billing.Tests.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Identity/">
+    <Project Path="src/Modules/Identity/AlvorPay.Modules.Identity.Application/AlvorPay.Modules.Identity.Application.csproj" />
+    <Project Path="src/Modules/Identity/AlvorPay.Modules.Identity.Contracts/AlvorPay.Modules.Identity.Contracts.csproj" />
+    <Project Path="src/Modules/Identity/AlvorPay.Modules.Identity.Domain/AlvorPay.Modules.Identity.Domain.csproj" />
+    <Project Path="src/Modules/Identity/AlvorPay.Modules.Identity.Infrastructure/AlvorPay.Modules.Identity.Infrastructure.csproj" />
+    <Project Path="src/Modules/Identity/AlvorPay.Modules.Identity.Tests/AlvorPay.Modules.Identity.Tests.csproj" />
+  </Folder>
   <Folder Name="/src/Modules/Merchants/">
     <Project Path="src/Modules/Merchants/AlvorPay.Modules.Merchants.Application/AlvorPay.Modules.Merchants.Application.csproj" />
     <Project Path="src/Modules/Merchants/AlvorPay.Modules.Merchants.Contracts/AlvorPay.Modules.Merchants.Contracts.csproj" />
@@ -34,6 +47,12 @@
     <Project Path="src/Modules/Providers/AlvorPay.Modules.Providers.Application/AlvorPay.Modules.Providers.Application.csproj" />
     <Project Path="src/Modules/Providers/AlvorPay.Modules.Providers.Contracts/AlvorPay.Modules.Providers.Contracts.csproj" />
     <Project Path="src/Modules/Providers/AlvorPay.Modules.Providers.Infrastructure/AlvorPay.Modules.Providers.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Reconciliation/">
+    <Project Path="src/Modules/Reconciliation/AlvorPay.Modules.Reconciliation.Application/AlvorPay.Modules.Reconciliation.Application.csproj" />
+    <Project Path="src/Modules/Reconciliation/AlvorPay.Modules.Reconciliation.Domain/AlvorPay.Modules.Reconciliation.Domain.csproj" />
+    <Project Path="src/Modules/Reconciliation/AlvorPay.Modules.Reconciliation.Infrastructure/AlvorPay.Modules.Reconciliation.Infrastructure.csproj" />
+    <Project Path="src/Modules/Reconciliation/AlvorPay.Modules.Reconciliation.Tests/AlvorPay.Modules.Reconciliation.Tests.csproj" />
   </Folder>
   <Folder Name="/src/Modules/Webhooks/">
     <Project Path="src/Modules/Webhooks/AlvorPay.Modules.Webhooks.Application/AlvorPay.Modules.Webhooks.Application.csproj" />

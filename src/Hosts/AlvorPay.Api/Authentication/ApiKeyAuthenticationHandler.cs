@@ -44,12 +44,9 @@ internal sealed class ApiKeyAuthenticationHandler(
             [
                 new Claim(ApplicationClaims.MerchantId, application.MerchantId.ToString()),
                 new Claim(ApplicationClaims.ApplicationId, application.ApplicationId.ToString()),
-                new Claim(
-                    ApplicationClaims.CanStartPaymentsClaim,
-                    application.CanStartPayments ? "true" : "false",
-                    ClaimValueTypes.Boolean),
             ],
             SchemeName);
+        identity.AddClaims(application.Scopes.Select(name => new Claim(PortalClaims.Permission, name)));
         return AuthenticateResult.Success(new AuthenticationTicket(new ClaimsPrincipal(identity), SchemeName));
     }
 

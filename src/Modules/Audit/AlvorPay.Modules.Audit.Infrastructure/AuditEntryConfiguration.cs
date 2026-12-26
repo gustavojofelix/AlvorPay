@@ -18,6 +18,9 @@ internal sealed class AuditEntryConfiguration : IEntityTypeConfiguration<AuditEn
         builder.Property(entry => entry.Action).HasColumnName("action").HasMaxLength(100);
         builder.Property(entry => entry.ResourceType).HasColumnName("resource_type").HasMaxLength(100);
         builder.Property(entry => entry.ResourceId).HasColumnName("resource_id");
+        builder.Property(entry => entry.IpAddress).HasColumnName("ip_address").HasMaxLength(45);
+        builder.Property(entry => entry.CorrelationId).HasColumnName("correlation_id").HasMaxLength(32);
+        builder.Property(entry => entry.Details).HasColumnName("details").HasColumnType("jsonb");
         builder.HasIndex(entry => new { entry.MerchantId, entry.OccurredAt })
             .HasDatabaseName("ix_audit_entries_merchant_id_occurred_at");
     }

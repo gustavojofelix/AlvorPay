@@ -24,6 +24,9 @@ public sealed class PaymentsMaintenance(
             .ExecuteDeleteAsync(cancellationToken);
         long openReviews = await context.Reviews.LongCountAsync(review => review.ClosedAt == null, cancellationToken);
         DateTimeOffset? oldest = await context.Payments.MinAsync(payment => payment.NextActionAt, cancellationToken);
+        DateTimeOffset? oldestRefund =
+            await context.Refunds.MinAsync(refund => refund.NextActionAt, cancellationToken);
+        oldest = oldestRefund < (oldest ?? DateTimeOffset.MaxValue) ? oldestRefund : oldest;
         telemetry.RecordBacklog(openReviews, oldest < now ? now - oldest.Value : TimeSpan.Zero);
     }
 }

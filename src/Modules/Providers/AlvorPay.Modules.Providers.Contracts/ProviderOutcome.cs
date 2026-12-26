@@ -23,4 +23,7 @@ public enum ProviderOutcome
 
     /// <summary>The provider confirms that the customer did not pay in time and no longer can.</summary>
     Expired,
+
+    /// <summary>The provider confirms that the payment was stopped and that no money moved.</summary>
+    Cancelled,
 }

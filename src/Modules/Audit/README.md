@@ -14,4 +14,8 @@
 
 Call `Outbox.Record` from the Contracts project in the same transaction as the action. The worker must run an outbox dispatcher for your module. The worker stores it, so the entry appears shortly afterwards.
 
-The entries have no automatic tenant filter, because some platform actions have no merchant. Any code that shows them to a merchant must filter by merchant itself.
+The entries have no automatic tenant filter, because some platform actions have no merchant. Any code that shows them to a merchant must filter by merchant itself, as `ListMerchantAuditEntriesEndpoint` does.
+
+## Reading the log
+
+Staff with the permission see every entry, with the network address. Owners and administrators of a merchant see the entries of their merchant without it. Audit depends on no other module, so Merchants supplies the names through `IMerchantNames`.

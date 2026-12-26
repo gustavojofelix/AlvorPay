@@ -1,5 +1,37 @@
-# Local dependencies only. Ports are reachable from this computer and nowhere else.
+# For local use only. Ports are reachable from this computer and nowhere else.
+#   docker compose --env-file .env -f deploy/compose.yaml up -d --wait                  dependencies
+#   docker compose --env-file .env -f deploy/compose.yaml --profile app up -d --build --wait   and the hosts
+# Add --profile monitoring for Grafana.
 name: alvorpay
+
+x-host: &host
+  profiles: [app]
+  build:
+    context: ..
+    dockerfile: deploy/Dockerfile
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+# The settings that the API and the worker share. The account of the owner is not among them.
+x-settings: &settings
+  ASPNETCORE_ENVIRONMENT: Development
+  # The last value of a repeated keyword counts, so this replaces only the address.
+  ConnectionStrings__AlvorPay: "${ConnectionStrings__AlvorPay:?Copy .env.example to .env};Host=postgres;Port=5432"
+  ApiCredentials__Environment: ${ApiCredentials__Environment:-Sandbox}
+  Webhooks__ActiveEncryptionKey: local
+  Webhooks__EncryptionKeys__local: ${Webhooks__EncryptionKeys__local:?Generate a key, see .env.example}
+  Identity__ActiveEncryptionKey: local
+  Identity__EncryptionKeys__local: ${Identity__EncryptionKeys__local:?Generate a key, see .env.example}
+  Identity__PortalUrl: ${Identity__PortalUrl:-http://localhost:4200}
+  Payments__CheckoutUrl: ${Payments__CheckoutUrl:-}
+  Providers__EnableMock: ${Providers__EnableMock:-true}
+  Providers__Routes__MPESA: ${Providers__Routes__MPESA:-MOCK}
+  Providers__Routes__EMOLA: ${Providers__Routes__EMOLA:-MOCK}
+  Providers__Mock__CallbackSecret: ${Providers__Mock__CallbackSecret:-}
+  Providers__Mock__CallbackUrl: http://api:8080/api/v1/provider-callbacks/MOCK
+  OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:+http://monitoring:4317}
 
 services:
   postgres:
@@ -35,6 +67,74 @@ services:
       interval: 10s
       timeout: 10s
       retries: 12
+
+  # Receives every email that the worker sends. Read them at http://localhost:8025.
+  mailpit:
+    image: axllent/mailpit:v1.31.3
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+
+  # Applies migrations, then stops. It also runs other commands, such as: run --rm admin seed-demo you@example.com
+  admin:
+    <<: *host
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      target: admin
+    command: [migrate]
+    environment:
+      <<: *settings
+      ConnectionStrings__AlvorPayOwner: "${ConnectionStrings__AlvorPayOwner:?Copy .env.example to .env};Host=postgres;Port=5432"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api:
+    <<: *host
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      target: api
+    environment:
+      <<: *settings
+    ports:
+      - "127.0.0.1:5080:8080"
+    depends_on:
+      admin:
+        condition: service_completed_successfully
+
+  worker:
+    <<: *host
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      target: worker
+    environment:
+      <<: *settings
+      RabbitMq__HostName: rabbitmq
+      RabbitMq__UserName: ${RabbitMq__UserName}
+      RabbitMq__Password: ${RabbitMq__Password}
+      Email__Host: mailpit
+      Email__Port: "1025"
+      Email__UseTls: "false"
+      Email__From: ${Email__From:-no-reply@alvorpay.localhost}
+    ports:
+      - "127.0.0.1:5081:8080"
+    depends_on:
+      admin:
+        condition: service_completed_successfully
+      rabbitmq:
+        condition: service_healthy
+
+  # An OpenTelemetry Collector with Prometheus, Tempo, Loki and Grafana in one image. Not for production.
+  # The API and worker send data to it when OTEL_EXPORTER_OTLP_ENDPOINT is set. Open http://localhost:3000.
+  monitoring:
+    image: grafana/otel-lgtm:0.44.0
+    profiles: [monitoring]
+    ports:
+      - "127.0.0.1:3000:3000"
+      - "127.0.0.1:4317:4317"
 
 volumes:
   postgres-data:

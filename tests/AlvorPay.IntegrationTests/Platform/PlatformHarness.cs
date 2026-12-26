@@ -9,10 +9,14 @@ using AlvorPay.BuildingBlocks.Infrastructure.Persistence;
 using AlvorPay.IntegrationTests.Support;
 using AlvorPay.IntegrationTests.Webhooks;
 using AlvorPay.Modules.Audit.Infrastructure;
+using AlvorPay.Modules.Billing.Infrastructure;
+using AlvorPay.Modules.Identity.Infrastructure;
+using AlvorPay.Modules.Identity.Infrastructure.Email;
 using AlvorPay.Modules.Merchants.Infrastructure;
 using AlvorPay.Modules.Payments.Contracts;
 using AlvorPay.Modules.Payments.Infrastructure;
 using AlvorPay.Modules.Providers.Infrastructure;
+using AlvorPay.Modules.Reconciliation.Infrastructure;
 using AlvorPay.Modules.Webhooks.Application.Delivery;
 using AlvorPay.Modules.Webhooks.Infrastructure;
 using AlvorPay.Modules.Webhooks.Infrastructure.Persistence;
@@ -30,6 +34,9 @@ namespace AlvorPay.IntegrationTests.Platform;
 /// <summary>The real API, worker and administrative commands on a migrated database of their own.</summary>
 public sealed class PlatformHarness : IAsyncDisposable
 {
+    /// <summary>Signs the callbacks of the mock provider.</summary>
+    public const string CallbackSecret = "callback-test-secret";
+
     private readonly Containers _containers;
     private readonly string _name;
     private readonly string _connectionString;
@@ -40,9 +47,17 @@ public sealed class PlatformHarness : IAsyncDisposable
         ["Providers:EnableMock"] = "true",
         ["Providers:Routes:MPESA"] = "MOCK",
         ["Providers:Routes:EMOLA"] = "MOCK",
+        ["Providers:Mock:CallbackSecret"] = CallbackSecret,
+        ["Payments:CheckoutUrl"] = "https://checkout.test/c",
         ["Webhooks:ActiveEncryptionKey"] = "test",
         ["Webhooks:EncryptionKeys:test"] = AesSecretProtector.GenerateKey(),
         ["Webhooks:Timeout"] = "00:00:03",
+        ["Identity:ActiveEncryptionKey"] = "test",
+        ["Identity:EncryptionKeys:test"] = AesSecretProtector.GenerateKey(),
+        ["Identity:PortalUrl"] = "https://portal.test",
+        ["Email:Host"] = "mail.invalid",
+        ["Email:From"] = "no-reply@alvorpay.test",
+        ["RateLimits:StrictRequestsPerAddress"] = "1000",
     };
 
     private PlatformHarness(Containers containers)
@@ -68,6 +83,9 @@ public sealed class PlatformHarness : IAsyncDisposable
         services.AddLogging();
         services.AddSingleton<TimeProvider>(Time);
         services.AddPostgres(configuration);
+        services.AddIdentityModule(configuration);
+        services.AddIdentityEmails(configuration, new HostingEnvironment { EnvironmentName = "Test" });
+        services.AddSingleton<IEmailSender>(Mailbox);
         services.AddMerchantsModule(configuration);
         services.AddProvidersModule(configuration, new HostingEnvironment { EnvironmentName = "Test" });
         services.AddPaymentsModule(configuration);
@@ -76,6 +94,10 @@ public sealed class PlatformHarness : IAsyncDisposable
         services.AddSingleton(WebhookReceiver.CreateSender);
         services.AddScoped<QueuePaymentWebhook>();
         services.AddSingleton<InboxProcessor<WebhooksDbContext, PaymentFinished, QueuePaymentWebhook>>();
+        services.AddSingleton<InboxProcessor<WebhooksDbContext, PaymentProgressed, QueuePaymentWebhook>>();
+        services.AddSingleton<InboxProcessor<WebhooksDbContext, RefundStatusChanged, QueuePaymentWebhook>>();
+        services.AddReconciliationModule();
+        services.AddBillingModule();
         services.AddAuditModule();
         services.AddSingleton(configuration);
         services.AddSingleton<DatabaseMigrator>();
@@ -92,6 +114,9 @@ public sealed class PlatformHarness : IAsyncDisposable
 
     /// <summary>The clock used by <see cref="Services"/>. The API and worker hosts use the real time.</summary>
     public AdjustableTime Time { get; } = new();
+
+    /// <summary>The emails that <see cref="Services"/> sent.</summary>
+    public Mailbox Mailbox { get; } = new();
 
     public static async Task<PlatformHarness> StartAsync(Containers containers)
     {

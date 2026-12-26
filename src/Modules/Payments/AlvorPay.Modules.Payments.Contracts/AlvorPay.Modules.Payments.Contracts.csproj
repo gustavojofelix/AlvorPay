@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
     <ProjectReference Include="..\..\..\BuildingBlocks\AlvorPay.BuildingBlocks.Contracts\AlvorPay.BuildingBlocks.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\BuildingBlocks\AlvorPay.BuildingBlocks.Domain\AlvorPay.BuildingBlocks.Domain.csproj" />
   </ItemGroup>
 </Project>

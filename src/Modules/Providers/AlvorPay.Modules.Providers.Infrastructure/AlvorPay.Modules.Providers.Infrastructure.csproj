@@ -1,6 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="FastEndpoints" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\..\..\BuildingBlocks\AlvorPay.BuildingBlocks.Infrastructure\AlvorPay.BuildingBlocks.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\Audit\AlvorPay.Modules.Audit.Contracts\AlvorPay.Modules.Audit.Contracts.csproj" />
     <ProjectReference Include="..\AlvorPay.Modules.Providers.Application\AlvorPay.Modules.Providers.Application.csproj" />
   </ItemGroup>
 </Project>

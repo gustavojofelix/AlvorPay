@@ -18,6 +18,9 @@ public interface IMerchantStore
     /// <summary>Finds the application, merchant and credential for a public key ID.</summary>
     Task<CredentialLookup?> FindCredentialAsync(string keyId, CancellationToken cancellationToken);
 
+    /// <summary>Remembers when a key was last used, at most once a minute.</summary>
+    Task RecordUseAsync(ApiCredential credential, DateTimeOffset now, CancellationToken cancellationToken);
+
     void Add(Merchant merchant);
 
     void Add(ApplicationEntity application);

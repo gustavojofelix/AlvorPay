@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using AlvorPay.BuildingBlocks.Contracts;
 
 namespace AlvorPay.Modules.Audit.Contracts;
@@ -11,8 +12,9 @@ public static class AuditTrail
         string action,
         string resourceType,
         Guid resourceId,
-        Guid merchantId,
-        DateTimeOffset now)
+        Guid? merchantId,
+        DateTimeOffset now,
+        IReadOnlyDictionary<string, string>? details = null)
     {
         ArgumentNullException.ThrowIfNull(outbox);
         ArgumentNullException.ThrowIfNull(actor);
@@ -26,6 +28,9 @@ public static class AuditTrail
             Action = action,
             ResourceType = resourceType,
             ResourceId = resourceId,
+            IpAddress = actor.IpAddress,
+            CorrelationId = Activity.Current?.TraceId.ToString(),
+            Details = details,
         });
     }
 }

@@ -17,7 +17,9 @@ internal sealed class ApplicationAccount(string name, string password)
     private static readonly string[] Deletable = ["outbox_messages", "inbox_messages", "idempotency_records"];
 
     /// <summary>Histories that only ever grow.</summary>
-    private static readonly string[] AppendOnly = ["audit_entries", "payment_transitions"];
+    private static readonly string[] AppendOnly =
+        ["audit_entries", "payment_transitions", "refund_transitions", "provider_callbacks", "statement_entries",
+        "invoice_events"];
 
     private readonly string _quotedName = $"\"{name.Replace("\"", "\"\"", StringComparison.Ordinal)}\"";
 

@@ -1,8 +1,10 @@
 # Merchant webhooks
 
-AlvorPay sends a signed request to your application when a payment reaches its final status. [ADR-012](../decisions/ADR/ADR-012.md) records the design.
+AlvorPay sends a signed request to your application when something happens to a payment or refund. [ADR-012](../decisions/ADR/ADR-012.md) records the design.
 
-Alvor staff register the address for you until the portal exists. You receive a signing secret that starts with `whsec_`. It is shown once.
+A member with the developer, administrator or owner role registers the address in the portal, one for each application. You receive a signing secret that starts with `whsec_`. It is shown once. Alvor staff can also do it with the admin program.
+
+To change the address, remove the webhook and register it again.
 
 ## Events
 
@@ -11,7 +13,16 @@ Alvor staff register the address for you until the portal exists. You receive a 
 | `payment.succeeded` | The customer paid |
 | `payment.failed` | The customer was not charged |
 | `payment.expired` | The payment ran out of time, and the customer was not charged |
-| `payment.cancelled` | The payment was cancelled before the customer was charged. Not in use yet |
+| `payment.cancelled` | The payment was cancelled before the customer was charged |
+
+A new webhook receives those four. You can choose these instead or as well:
+
+| Type | Meaning |
+|---|---|
+| `payment.created`, `payment.pending`, `payment.processing` | The payment moved on, without a result yet |
+| `refund.created`, `refund.processing` | A refund was requested or is under way |
+| `refund.succeeded` | The customer got the money back |
+| `refund.failed` | No money was given back |
 
 ```json
 {
@@ -25,7 +36,9 @@ Alvor staff register the address for you until the portal exists. You receive a 
 
 The content is small on purpose. Read the payment through the API for its amount and reference. Ignore event types and fields that you do not know, because new ones can be added.
 
-Refund events are added with refunds. Payments that finished before the webhook was registered are not announced.
+For a refund, `data` also has a `refundId`, and `status` is the status of the refund. Only what happens after the webhook was registered is announced.
+
+Events can overtake each other, so `payment.processing` can arrive after `payment.succeeded`. Never go back from a final status.
 
 ## Checking a request
 
@@ -53,7 +66,7 @@ v1=0f65c88a9f4b97fde6989c5e644d682daf513f4103e018bf51d3170cded1e794
 
 - Any 2xx status counts as delivered. Everything else is a failure, including a redirect.
 - A failed delivery is repeated after 10 seconds, 1, 5 and 15 minutes, then 1, 2, 4, 8 and 12 hours. Up to 20% is added to each wait.
-- After ten failures, AlvorPay stops. Staff can send the event again once your server works.
+- After ten failures, AlvorPay stops. Once your server works, you can send the event again from the portal, where you also see every attempt.
 - An event can arrive more than once, and events can arrive in any order.
 - AlvorPay keeps the time, status and duration of every attempt, and the first 500 bytes of an unsuccessful answer. Do not put personal data in error pages.
 

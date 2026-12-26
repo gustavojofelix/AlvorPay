@@ -66,8 +66,10 @@ public sealed class ApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
     public void The_api_refuses_to_start_without_knowing_which_keys_to_accept()
     {
         using WebApplicationFactory<api::Program> unconfigured = new WebApplicationFactory<api::Program>()
-            .WithWebHostBuilder(builder => builder.UseSetting(
-                "ConnectionStrings:AlvorPay", ApiFactory.UnreachableDatabase));
+            .WithWebHostBuilder(builder => builder
+                .UseIdentitySettings()
+                .UseWebhookSettings()
+                .UseSetting("ConnectionStrings:AlvorPay", ApiFactory.UnreachableDatabase));
 
         OptionsValidationException exception =
             Assert.Throws<OptionsValidationException>(() => unconfigured.CreateClient());
@@ -83,6 +85,7 @@ public sealed class ApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
         using WebApplicationFactory<api::Program> unsafeHost = new WebApplicationFactory<api::Program>()
             .WithWebHostBuilder(builder => builder
                 .UseEnvironment(environment)
+                .UseIdentitySettings()
                 .UseSetting("ConnectionStrings:AlvorPay", ApiFactory.UnreachableDatabase)
                 .UseSetting("ApiCredentials:Environment", keys)
                 .UseSetting("Providers:EnableMock", "true"));
@@ -91,5 +94,22 @@ public sealed class ApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
             Assert.Throws<InvalidOperationException>(() => unsafeHost.CreateClient());
 
         Assert.Contains("mock provider", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Production_refuses_to_start_without_a_second_factor()
+    {
+        using WebApplicationFactory<api::Program> unsafeHost = new WebApplicationFactory<api::Program>()
+            .WithWebHostBuilder(builder => builder
+                .UseEnvironment("Production")
+                .UseIdentitySettings()
+                .UseSetting("ConnectionStrings:AlvorPay", ApiFactory.UnreachableDatabase)
+                .UseSetting("ApiCredentials:Environment", "Live")
+                .UseSetting("Identity:RequireSecondFactor", "false"));
+
+        InvalidOperationException exception =
+            Assert.Throws<InvalidOperationException>(() => unsafeHost.CreateClient());
+
+        Assert.Contains("RequireSecondFactor", exception.Message, StringComparison.Ordinal);
     }
 }

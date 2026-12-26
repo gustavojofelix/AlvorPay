@@ -1,29 +1,54 @@
 using System.Text.Json.Serialization;
 using AlvorPay.Api;
 using AlvorPay.Api.Authentication;
+using AlvorPay.Api.HttpSecurity;
 using AlvorPay.Api.RateLimiting;
 using AlvorPay.BuildingBlocks.Hosting;
 using AlvorPay.BuildingBlocks.Infrastructure.Persistence;
+using AlvorPay.Modules.Audit.Infrastructure;
+using AlvorPay.Modules.Billing.Infrastructure;
+using AlvorPay.Modules.Identity.Infrastructure;
 using AlvorPay.Modules.Merchants.Infrastructure;
 using AlvorPay.Modules.Payments.Infrastructure;
 using AlvorPay.Modules.Providers.Infrastructure;
+using AlvorPay.Modules.Reconciliation.Infrastructure;
+using AlvorPay.Modules.Webhooks.Infrastructure;
 using FastEndpoints;
 using FastEndpoints.OpenApi;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.OpenApi;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
-builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
+builder.WebHost.ConfigureKestrel(options =>
+{
+    options.AddServerHeader = false;
+    options.Limits.MaxRequestBodySize = HttpSecurityExtensions.MaxRequestBytes;
+});
 builder.AddTelemetry("alvorpay-api");
 builder.Services.AddApiProblemDetails();
+builder.Services.AddTrustedProxies(builder.Configuration);
 
 // The API writes to the outbox and never contacts RabbitMQ, so a broker outage does not stop it.
 builder.Services.AddPostgres(builder.Configuration);
+builder.Services.AddIdentityModule(builder.Configuration);
+builder.Services.AddIdentitySignIn(builder.Configuration, builder.Environment);
 builder.Services.AddMerchantsModule(builder.Configuration);
 builder.Services.AddProvidersModule(builder.Configuration, builder.Environment);
 builder.Services.AddPaymentsModule(builder.Configuration);
+builder.Services.AddWebhooksModule(builder.Configuration);
+builder.Services.RequireWebhookKeys(builder.Configuration);
+builder.Services.AddReconciliationModule();
+builder.Services.AddBillingModule();
+builder.Services.AddAuditModule();
 
-builder.Services.AddAuthentication(ApiKeyAuthenticationHandler.SchemeName)
+const string byPath = "ByPath";
+builder.Services.AddAuthentication(byPath)
+    .AddPolicyScheme(byPath, displayName: null, options => options.ForwardDefaultSelector = context =>
+        ApiAreas.IsForPeople(context.Request.Path)
+            ? SessionAuthenticationHandler.SchemeName
+            : ApiKeyAuthenticationHandler.SchemeName)
+    .AddScheme<AuthenticationSchemeOptions, SessionAuthenticationHandler>(
+        SessionAuthenticationHandler.SchemeName, configureOptions: null)
     .AddScheme<AuthenticationSchemeOptions, ApiKeyAuthenticationHandler>(
         ApiKeyAuthenticationHandler.SchemeName, configureOptions: null);
 builder.Services.AddAuthorization();
@@ -33,7 +58,17 @@ builder.Services.AddApiRateLimiting(builder.Configuration);
 builder.Services.AddFastEndpoints(options =>
 {
     options.DisableAutoDiscovery = true;
-    options.Assemblies = [typeof(MerchantsModule).Assembly, typeof(PaymentsModule).Assembly];
+    options.Assemblies =
+    [
+        typeof(IdentityModule).Assembly,
+        typeof(MerchantsModule).Assembly,
+        typeof(ProvidersModule).Assembly,
+        typeof(PaymentsModule).Assembly,
+        typeof(WebhooksModule).Assembly,
+        typeof(ReconciliationModule).Assembly,
+        typeof(BillingModule).Assembly,
+        typeof(AuditModule).Assembly,
+    ];
 });
 builder.Services.OpenApiDocument(options =>
 {
@@ -53,11 +88,14 @@ builder.Services.OpenApiDocument(options =>
 });
 
 WebApplication app = builder.Build();
+app.UseHttpSecurity();
 app.UseApiProblemDetails();
 app.UseAuthentication();
-app.UseMiddleware<TenantMiddleware>();
+app.UseMiddleware<AccessMiddleware>();
 app.UseRateLimiter();
 app.UseAuthorization();
+
+app.UseMiddleware<EmptyBodyMiddleware>();
 app.UseFastEndpoints(options =>
 {
     options.Endpoints.RoutePrefix = "api/v1";

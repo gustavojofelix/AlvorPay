@@ -2,7 +2,7 @@
 
 AlvorPay is a payment gateway and orchestration platform by Alvor Software Development. It gives applications one API for collecting payments through M-Pesa, e-Mola, Visa and Mastercard, starting in Mozambique.
 
-> **Status: payments with a mock provider only.** Nothing here can collect real money. See the [implementation tracker](docs/IMPLEMENTATION_TRACKER.md).
+> **Status: the backend works with a mock provider only.** Nothing here can collect real money. See the [implementation tracker](docs/IMPLEMENTATION_TRACKER.md).
 
 AlvorPay connects merchants to licensed payment partners. It must not hold or settle customer funds unless the required authorisation and contracts are in place. Whether the platform itself needs authorisation is an [open decision](docs/decisions/open-decisions.md) that blocks production use.
 
@@ -40,7 +40,7 @@ AlvorPay connects merchants to licensed payment partners. It must not hold or se
 You need the .NET 10 SDK and Docker.
 
 1. Copy [.env.example](.env.example) to `.env` and replace the placeholder passwords. The owner and the application each have a database password; use different ones.
-2. Start PostgreSQL and RabbitMQ:
+2. Start PostgreSQL, RabbitMQ and a mail catcher:
 
    ```shell
    docker compose --env-file .env -f deploy/compose.yaml up -d --wait
@@ -61,7 +61,7 @@ You need the .NET 10 SDK and Docker.
    set -a; . ./.env; set +a
    ```
 
-4. Create an encryption key for webhook secrets. Put it in `.env` as `Webhooks__EncryptionKeys__local`, then load `.env` again:
+4. Create two encryption keys, by running this twice. Put them in `.env` as `Webhooks__EncryptionKeys__local` and `Identity__EncryptionKeys__local`, then load `.env` again:
 
    ```shell
    dotnet run --project src/Hosts/AlvorPay.Admin -- generate-encryption-key
@@ -84,11 +84,27 @@ You need the .NET 10 SDK and Docker.
 
 7. Check <http://localhost:5080/health/ready> and <http://localhost:5081/health/ready>. Both should answer `Healthy`.
 
-The RabbitMQ console is at <http://localhost:15672>, and the API description at <http://localhost:5080/openapi/v1.json>.
+The RabbitMQ console is at <http://localhost:15672>, caught emails at <http://localhost:8025>, and the API description at <http://localhost:5080/openapi/v1.json>.
+
+### Everything in containers
+
+After steps 1 and 4, this replaces steps 2, 5 and 6:
+
+```shell
+docker compose --env-file .env -f deploy/compose.yaml --profile app up -d --build --wait
+```
+
+Run admin commands with `docker compose --env-file .env -f deploy/compose.yaml run --rm admin <command>`.
 
 ### Get an API key
 
-Each command prints the ID that the next one needs:
+The quickest way creates a merchant, an application and a key, and invites you as its owner and as Alvor staff:
+
+```shell
+dotnet run --project src/Hosts/AlvorPay.Admin -- seed-demo you@example.com
+```
+
+To do it step by step, each command prints the ID that the next one needs:
 
 ```shell
 dotnet run --project src/Hosts/AlvorPay.Admin -- register-merchant "My merchant"
@@ -107,11 +123,11 @@ curl -i http://localhost:5080/api/v1/payments -H "Authorization: Bearer <API key
 curl -H "Authorization: Bearer <API key>" http://localhost:5080/api/v1/payments/<payment ID>
 ```
 
-The first answer is `PENDING`. With the worker running, the second is `SUCCEEDED` after about a second. The [phone number](src/Modules/Providers/README.md#mock-provider) chooses other outcomes.
+The first answer is `PENDING`. With the worker running, the second is `SUCCEEDED` after about a second. The [phone number](docs/integrations/mock-provider.md) chooses other outcomes.
 
 ### Receive webhooks
 
-Register a public https address, and AlvorPay announces finished payments there. It never contacts private addresses, so testing on your own computer needs a public tunnel.
+Register a public https address, and AlvorPay announces finished payments there. More [events](docs/api/webhooks.md#events) can be added at the end of the command. It never contacts private addresses, so testing on your own computer needs a public tunnel.
 
 ```shell
 dotnet run --project src/Hosts/AlvorPay.Admin -- register-webhook <application ID> https://example.com/hooks

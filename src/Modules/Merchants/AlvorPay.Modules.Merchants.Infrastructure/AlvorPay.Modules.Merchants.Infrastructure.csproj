@@ -5,6 +5,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\..\BuildingBlocks\AlvorPay.BuildingBlocks.Infrastructure\AlvorPay.BuildingBlocks.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\Identity\AlvorPay.Modules.Identity.Contracts\AlvorPay.Modules.Identity.Contracts.csproj" />
     <ProjectReference Include="..\AlvorPay.Modules.Merchants.Application\AlvorPay.Modules.Merchants.Application.csproj" />
   </ItemGroup>
 </Project>

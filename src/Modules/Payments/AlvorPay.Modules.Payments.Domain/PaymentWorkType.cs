@@ -10,4 +10,7 @@ public enum PaymentWorkType
 
     /// <summary>Ask the provider what happened. The attempt may already have been sent.</summary>
     CheckStatus,
+
+    /// <summary>Ask the provider to stop the payment. The customer may be faster.</summary>
+    Cancel,
 }

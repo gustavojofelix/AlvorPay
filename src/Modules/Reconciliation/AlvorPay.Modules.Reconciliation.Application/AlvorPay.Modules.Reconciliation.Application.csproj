@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\BuildingBlocks\AlvorPay.BuildingBlocks.Contracts\AlvorPay.BuildingBlocks.Contracts.csproj" />
+    <ProjectReference Include="..\..\Audit\AlvorPay.Modules.Audit.Contracts\AlvorPay.Modules.Audit.Contracts.csproj" />
+    <ProjectReference Include="..\..\Payments\AlvorPay.Modules.Payments.Contracts\AlvorPay.Modules.Payments.Contracts.csproj" />
+    <ProjectReference Include="..\..\Providers\AlvorPay.Modules.Providers.Contracts\AlvorPay.Modules.Providers.Contracts.csproj" />
+    <ProjectReference Include="..\AlvorPay.Modules.Reconciliation.Domain\AlvorPay.Modules.Reconciliation.Domain.csproj" />
+  </ItemGroup>
+</Project>

@@ -3,9 +3,9 @@
 Hosts start the application and wire modules together. They contain configuration, middleware and dependency registration, never business rules.
 
 - `AlvorPay.Api` serves the HTTP API under `/api/v1`.
-- `AlvorPay.Worker` submits and checks payments, sends webhooks, and runs message consumers, outbox dispatch and clean-up jobs. It is separate so that slow jobs cannot affect the API. It serves HTTP only for health checks.
+- `AlvorPay.Worker` submits and checks payments and refunds, sends webhooks and emails, compares statements, drafts invoices, and runs message consumers, outbox dispatch and clean-up jobs. It is separate so that slow jobs cannot affect the API. It serves HTTP only for health checks.
 
-- `AlvorPay.Admin` is a command-line program for Alvor staff. It applies migrations and manages merchants, applications, API keys, webhooks and payment reviews. It stands in for the portal until staff can sign in ([ADR-016](../../docs/decisions/ADR/ADR-016.md)).
+- `AlvorPay.Admin` is a command-line program for Alvor staff. It applies migrations, invites the first staff member, prepares demo data and helps in emergencies. Everything else is also possible through the API ([ADR-016](../../docs/decisions/ADR/ADR-016.md)).
 
 `migrate` connects as the owner of the database. Everything else uses the application account, which cannot change tables, and refuses to work with an account that bypasses row-level security ([ADR-013](../../docs/decisions/ADR/ADR-013.md)).
 

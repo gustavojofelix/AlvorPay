@@ -9,18 +9,22 @@ public sealed partial class PaymentProviders : IPaymentProviders
     private readonly Dictionary<string, IPaymentProvider> _byCode;
     private readonly Dictionary<string, IPaymentProvider> _byMethod = [];
     private readonly ILogger<PaymentProviders> _logger;
+    private readonly IProviderMonitor? _monitor;
 
     /// <param name="providers">Every enabled adapter.</param>
     /// <param name="routes">Payment method to provider code.</param>
     /// <param name="logger">Receives provider faults.</param>
+    /// <param name="monitor">Remembers whether providers answer.</param>
     /// <exception cref="InvalidOperationException">A route names a provider that cannot serve it.</exception>
     public PaymentProviders(
         IEnumerable<IPaymentProvider> providers,
         IReadOnlyDictionary<string, string> routes,
-        ILogger<PaymentProviders> logger)
+        ILogger<PaymentProviders> logger,
+        IProviderMonitor? monitor = null)
     {
         ArgumentNullException.ThrowIfNull(routes);
         _logger = logger;
+        _monitor = monitor;
         _byCode = providers.ToDictionary(provider => provider.Code);
         foreach (IPaymentProvider provider in _byCode.Values)
         {
@@ -48,11 +52,10 @@ public sealed partial class PaymentProviders : IPaymentProviders
     }
 
     public ProviderDescription? FindForMethod(string method) =>
-        _byMethod.TryGetValue(method, out IPaymentProvider? provider)
-            ? new ProviderDescription(
-                provider.Code,
-                new ProviderCapabilities(StatusQuery: provider is IPaymentStatusQuery))
-            : null;
+        _byMethod.TryGetValue(method, out IPaymentProvider? provider) ? Describe(provider) : null;
+
+    public ProviderDescription? Find(string providerCode) =>
+        _byCode.TryGetValue(providerCode, out IPaymentProvider? provider) ? Describe(provider) : null;
 
     public Task<ProviderResult> SubmitAsync(
         string providerCode,
@@ -79,6 +82,61 @@ public sealed partial class PaymentProviders : IPaymentProviders
                 : Task.FromResult(ProviderResult.Unknown),
             cancellationToken);
 
+    public Task<ProviderResult> CancelAsync(
+        string providerCode,
+        string reference,
+        CancellationToken cancellationToken) =>
+        CallAsync(
+            providerCode,
+            reference,
+            (provider, token) => provider is IPaymentCancellation cancellation
+                ? cancellation.CancelAsync(reference, token)
+                : Task.FromResult(ProviderResult.Unknown),
+            cancellationToken);
+
+    public Task<ProviderResult> RefundAsync(
+        string providerCode,
+        RefundSubmission submission,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(submission);
+        return CallAsync(
+            providerCode,
+            submission.Reference,
+            (provider, token) => provider is IPaymentRefunds refunds
+                ? refunds.RefundAsync(submission, token)
+                : Task.FromResult(ProviderResult.Unknown),
+            cancellationToken);
+    }
+
+    public Task<ProviderResult> QueryRefundAsync(
+        string providerCode,
+        string reference,
+        CancellationToken cancellationToken) =>
+        CallAsync(
+            providerCode,
+            reference,
+            (provider, token) => provider is IPaymentRefunds refunds
+                ? refunds.QueryRefundAsync(reference, token)
+                : Task.FromResult(ProviderResult.Unknown),
+            cancellationToken);
+
+    public VerifiedCallback? ReadCallback(string providerCode, ProviderCallback callback) =>
+        _byCode.TryGetValue(providerCode, out IPaymentProvider? provider)
+        && provider is IProviderCallbackReader reader
+            ? reader.Read(callback)
+            : null;
+
+    private static ProviderDescription Describe(IPaymentProvider provider) => new(
+        provider.Code,
+        new ProviderCapabilities(
+            StatusQuery: provider is IPaymentStatusQuery,
+            Cancellation: provider is IPaymentCancellation,
+            FullRefund: provider is IPaymentRefunds,
+            PartialRefund: provider is IPaymentRefunds { SupportsPartialRefunds: true },
+            Callbacks: provider is IProviderCallbackReader,
+            Statements: provider is IPaymentStatements));
+
     private async Task<ProviderResult> CallAsync(
         string providerCode,
         string reference,
@@ -96,16 +154,22 @@ public sealed partial class PaymentProviders : IPaymentProviders
         timeout.CancelAfter(provider.Timeout);
         try
         {
-            return await call(provider, timeout.Token);
+            ProviderResult result = await call(provider, timeout.Token);
+            await RecordHealthAsync(providerCode, hasAnswered: true);
+            return result;
         }
 #pragma warning disable CA1031 // Whatever went wrong, the money may have moved, so the outcome is unknown.
         catch (Exception exception) when (!cancellationToken.IsCancellationRequested)
         {
             LogFault(_logger, exception, providerCode, reference);
+            await RecordHealthAsync(providerCode, hasAnswered: false);
             return ProviderResult.Unknown;
         }
 #pragma warning restore CA1031
     }
+
+    private Task RecordHealthAsync(string providerCode, bool hasAnswered) =>
+        _monitor?.RecordAsync(providerCode, hasAnswered) ?? Task.CompletedTask;
 
     [LoggerMessage(
         Level = LogLevel.Warning,

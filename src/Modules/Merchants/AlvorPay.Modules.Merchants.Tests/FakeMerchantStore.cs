@@ -18,6 +18,9 @@ internal sealed class FakeMerchantStore : IMerchantStore, IOutbox
 
     public List<AdministrativeActionPerformed> Audit { get; } = [];
 
+    /// <summary>The credential of each recorded use.</summary>
+    public List<Guid> Uses { get; } = [];
+
     public Result SaveResult { get; set; } = Result.Success();
 
     public IOutbox Outbox => this;
@@ -40,7 +43,13 @@ internal sealed class FakeMerchantStore : IMerchantStore, IOutbox
             .SingleOrDefault(candidate => candidate.KeyId == keyId);
         return Task.FromResult(credential is null
             ? null
-            : new CredentialLookup(credential, Merchants.Single(m => m.Id == credential.MerchantId).Status));
+            : new CredentialLookup(credential, Applications.Single(a => a.Id == credential.ApplicationId).IsActive));
+    }
+
+    public Task RecordUseAsync(ApiCredential credential, DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        Uses.Add(credential.Id);
+        return Task.CompletedTask;
     }
 
     public Task<Result> SaveAsync(CancellationToken cancellationToken)

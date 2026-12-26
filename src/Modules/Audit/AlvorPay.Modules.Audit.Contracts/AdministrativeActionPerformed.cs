@@ -21,4 +21,12 @@ public sealed record AdministrativeActionPerformed : IntegrationEvent
     public required string ResourceType { get; init; }
 
     public required Guid ResourceId { get; init; }
+
+    public string? IpAddress { get; init; }
+
+    /// <summary>The trace of the request, to find its logs.</summary>
+    public string? CorrelationId { get; init; }
+
+    /// <summary>What changed, as short values without secrets or personal data.</summary>
+    public IReadOnlyDictionary<string, string>? Details { get; init; }
 }

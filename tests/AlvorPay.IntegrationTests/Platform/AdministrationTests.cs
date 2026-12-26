@@ -1,3 +1,5 @@
+using System.Net;
+using AlvorPay.IntegrationTests.Payments;
 using AlvorPay.IntegrationTests.Support;
 using AlvorPay.Modules.Audit.Infrastructure;
 using AlvorPay.Modules.Merchants.Infrastructure.Persistence;
@@ -10,6 +12,23 @@ namespace AlvorPay.IntegrationTests.Platform;
 public sealed class AdministrationTests(Containers containers)
 {
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
+
+    [Fact]
+    public async Task Demo_data_is_ready_for_a_first_payment_and_is_added_once()
+    {
+        await using PlatformHarness harness = await PlatformHarness.StartAsync(containers);
+
+        string output = await harness.RunAsync("seed-demo", "demo@example.com");
+        (int exitCode, _, string error) = await harness.TryRunAsync("seed-demo", "demo@example.com");
+        string key = output.Split('\n').Single(line => line.StartsWith("API key:", StringComparison.Ordinal))
+            .Split(' ')[^1].Trim();
+        using HttpClient client = PlatformHarness.CreateClient(harness.StartApi(), key);
+        using HttpResponseMessage payment = await PaymentTester.PostAsync(client, PaymentTester.Body(), "key-1");
+
+        Assert.Equal(HttpStatusCode.Created, payment.StatusCode);
+        Assert.NotEqual(0, exitCode);
+        Assert.StartsWith("ALREADY_SEEDED", error, StringComparison.Ordinal);
+    }
 
     [Fact]
     public async Task Actions_reach_the_audit_log_once_and_without_secrets()

@@ -20,6 +20,8 @@ internal sealed class ApiCredentialConfiguration : IEntityTypeConfiguration<ApiC
             .HasConversion(
                 environment => environment.ToString().ToUpperInvariant(),
                 text => Enum.Parse<CredentialEnvironment>(text, true));
+        builder.PrimitiveCollection(credential => credential.Scopes).HasColumnName("scopes").HasColumnType("text[]");
+        builder.Property(credential => credential.LastUsedAt).HasColumnName("last_used_at");
         builder.Property(credential => credential.CreatedAt).HasColumnName("created_at");
         builder.Property(credential => credential.RevokedAt).HasColumnName("revoked_at");
         builder.HasOne<Merchant>().WithMany().HasForeignKey(credential => credential.MerchantId)

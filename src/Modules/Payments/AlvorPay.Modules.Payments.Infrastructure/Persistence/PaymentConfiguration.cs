@@ -18,6 +18,11 @@ internal sealed class PaymentConfiguration : IEntityTypeConfiguration<Payment>
             table.HasCheckConstraint("ck_payments_currency", "currency ~ '^[A-Z]{3}$'");
             table.HasCheckConstraint("ck_payments_status", EnumText.Check<PaymentStatus>("status"));
             table.HasCheckConstraint("ck_payments_method", EnumText.Check<PaymentMethod>("method"));
+            table.HasCheckConstraint("ck_payments_settlement", EnumText.Check<SettlementStatus>("settlement_status"));
+            table.HasCheckConstraint(
+                "ck_payments_refunds",
+                "refunded_minor_units >= 0 AND refunded_minor_units <= reserved_refund_minor_units "
+                + "AND reserved_refund_minor_units <= amount_minor_units");
         });
         builder.HasKey(payment => payment.Id).HasName("pk_payments");
         builder.Property(payment => payment.Id).HasColumnName("id").ValueGeneratedNever();
@@ -42,6 +47,14 @@ internal sealed class PaymentConfiguration : IEntityTypeConfiguration<Payment>
         builder.Property(payment => payment.ExpiresAt).HasColumnName("expires_at");
         builder.Property(payment => payment.NextActionAt).HasColumnName("next_action_at");
         builder.Property(payment => payment.CheckCount).HasColumnName("check_count");
+        builder.Property(payment => payment.CheckoutSessionId).HasColumnName("checkout_session_id");
+        builder.Property(payment => payment.Settlement).HasColumnName("settlement_status").HasEnumText();
+        builder.Property(payment => payment.CancelRequestedAt).HasColumnName("cancel_requested_at");
+        builder.Property(payment => payment.CancelSentAt).HasColumnName("cancel_sent_at");
+        builder.Property(payment => payment.ReservedRefundMinorUnits).HasColumnName("reserved_refund_minor_units");
+        builder.Property(payment => payment.RefundedMinorUnits).HasColumnName("refunded_minor_units");
+        builder.Ignore(payment => payment.RefundableMinorUnits);
+        builder.ComplexProperty(payment => payment.Details, details => details.MapPaymentDetails());
         builder.Property<uint>("Version").IsRowVersion();
 
         builder.HasMany(payment => payment.Attempts).WithOne().HasForeignKey(attempt => attempt.PaymentId)
@@ -51,6 +64,15 @@ internal sealed class PaymentConfiguration : IEntityTypeConfiguration<Payment>
         builder.HasMany(payment => payment.Reviews).WithOne().HasForeignKey(review => review.PaymentId)
             .OnDelete(DeleteBehavior.Restrict).HasConstraintName("fk_payment_reviews_payments");
 
+        builder.HasOne<CheckoutSession>().WithMany().HasForeignKey(payment => payment.CheckoutSessionId)
+            .OnDelete(DeleteBehavior.Restrict).HasConstraintName("fk_payments_checkout_sessions");
+
+        // Whatever the code does, a customer can never have two payments under way for one checkout.
+        builder.HasIndex(payment => payment.CheckoutSessionId).IsUnique()
+            .HasDatabaseName("ux_payments_checkout_session_open")
+            .HasFilter("checkout_session_id IS NOT NULL AND status IN ('CREATED', 'PENDING', 'PROCESSING', 'SUCCEEDED')");
+        builder.HasIndex(payment => new { payment.MerchantId, payment.CreatedAt })
+            .HasDatabaseName("ix_payments_merchant_id_created_at");
         builder.HasIndex(payment => new { payment.ApplicationId, payment.Id }).IsDescending(false, true)
             .HasDatabaseName("ix_payments_application_id_id");
         builder.HasIndex(payment => new { payment.ApplicationId, payment.MerchantReference })

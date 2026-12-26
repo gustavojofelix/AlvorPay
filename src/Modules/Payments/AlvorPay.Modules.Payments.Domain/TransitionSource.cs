@@ -7,4 +7,10 @@ public enum TransitionSource
     Submission,
     StatusCheck,
     TimeLimit,
+
+    /// <summary>The provider's answer to a request to stop the payment.</summary>
+    Cancellation,
+
+    /// <summary>A verified message from the provider.</summary>
+    Callback,
 }

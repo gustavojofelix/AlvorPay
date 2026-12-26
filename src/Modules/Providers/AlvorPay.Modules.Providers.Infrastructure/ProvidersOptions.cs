@@ -1,3 +1,5 @@
+using AlvorPay.Modules.Providers.Infrastructure.Mock;
+
 namespace AlvorPay.Modules.Providers.Infrastructure;
 
 public sealed class ProvidersOptions
@@ -9,4 +11,6 @@ public sealed class ProvidersOptions
 
     /// <summary>Enables the mock provider. Refused in production and where live keys are accepted.</summary>
     public bool EnableMock { get; set; }
+
+    public MockOptions Mock { get; } = new();
 }

@@ -3,8 +3,12 @@ extern alias worker;
 using System.Net;
 using AlvorPay.BuildingBlocks.Infrastructure.Messaging;
 using AlvorPay.BuildingBlocks.Infrastructure.Messaging.Outbox;
+using AlvorPay.Modules.Billing.Infrastructure.Persistence;
+using AlvorPay.Modules.Identity.Infrastructure.Persistence;
 using AlvorPay.Modules.Merchants.Infrastructure.Persistence;
 using AlvorPay.Modules.Payments.Infrastructure.Persistence;
+using AlvorPay.Modules.Providers.Infrastructure.Persistence;
+using AlvorPay.Modules.Reconciliation.Infrastructure.Persistence;
 using AlvorPay.Modules.Webhooks.Infrastructure;
 using AlvorPay.Modules.Webhooks.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Hosting;
@@ -50,7 +54,7 @@ public sealed class WorkerTests
         InvalidOperationException exception =
             Assert.Throws<InvalidOperationException>(() => factory.CreateClient());
 
-        Assert.Contains("EncryptionKeys", exception.Message, StringComparison.Ordinal);
+        Assert.Contains("Webhooks:EncryptionKeys", exception.Message, StringComparison.Ordinal);
     }
 
     /// <summary>A module without a dispatcher saves events that nobody ever receives.</summary>
@@ -61,7 +65,12 @@ public sealed class WorkerTests
         IServiceProvider services = factory.Services;
         List<Type> started = [.. services.GetServices<IHostedService>().Select(service => service.GetType())];
 
-        foreach (Type context in new[] { typeof(MerchantsDbContext), typeof(PaymentsDbContext), typeof(WebhooksDbContext) })
+        Type[] contexts =
+        [
+            typeof(IdentityDbContext), typeof(MerchantsDbContext), typeof(PaymentsDbContext), typeof(WebhooksDbContext),
+            typeof(ProvidersDbContext), typeof(ReconciliationDbContext), typeof(BillingDbContext),
+        ];
+        foreach (Type context in contexts)
         {
             Assert.Contains(typeof(OutboxDispatcher<>).MakeGenericType(context), started);
             Assert.Contains(typeof(MessagingCleanup<>).MakeGenericType(context), started);
@@ -70,6 +79,7 @@ public sealed class WorkerTests
 
     private static WebApplicationFactory<worker::Program> Create(string password, string? encryptionKey = null) =>
         new WebApplicationFactory<worker::Program>().WithWebHostBuilder(builder => builder
+            .UseIdentitySettings()
             .UseSetting("ConnectionStrings:AlvorPay", ApiFactory.UnreachableDatabase)
             .UseSetting("RabbitMq:HostName", "127.0.0.1")
             .UseSetting("RabbitMq:Port", "1")

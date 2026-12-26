@@ -7,6 +7,8 @@ public sealed class WebhookEndpointTests
 {
     private static readonly DateTimeOffset Now = new(2027, 1, 1, 12, 0, 0, TimeSpan.Zero);
 
+    private const string Url = "https://merchant.co.mz/hooks";
+
     [Theory]
     [InlineData("https://merchant.co.mz/hooks?source=alvorpay", true)]
     [InlineData("https://merchant.co.mz:8443/hooks", true)]
@@ -22,13 +24,36 @@ public sealed class WebhookEndpointTests
     [InlineData("/hooks", false)]
     [InlineData("", false)]
     public void Only_https_addresses_with_a_domain_name_are_accepted(string url, bool isAccepted) =>
-        Assert.Equal(isAccepted, WebhookEndpoint.Register(Guid.NewGuid(), Guid.NewGuid(), url, Now).IsSuccess);
+        Assert.Equal(isAccepted, Register(url, WebhookEventTypes.Default).IsSuccess);
+
+    [Theory]
+    [InlineData("payment.succeeded", "refund.failed")]
+    [InlineData("payment.created")]
+    public void Known_events_can_be_chosen(params string[] events)
+    {
+        WebhookEndpoint endpoint = Register(Url, WebhookEventTypes.Default).Value;
+
+        Assert.True(endpoint.ChooseEvents(events, Now).IsSuccess);
+        Assert.Equal(events, endpoint.Events);
+    }
+
+    [Theory]
+    [InlineData]
+    [InlineData("payment.succeeded", "payment.succeeded")]
+    [InlineData("payment.unknown")]
+    public void No_repeated_or_unknown_events_are_refused(params string[] events)
+    {
+        WebhookEndpoint endpoint = Register(Url, WebhookEventTypes.Default).Value;
+
+        Assert.Equal(WebhookErrors.InvalidEvents, endpoint.ChooseEvents(events, Now).Error);
+        Assert.Equal(WebhookErrors.InvalidEvents, Register(Url, events).Error);
+        Assert.Equal(WebhookEventTypes.Default, endpoint.Events);
+    }
 
     [Fact]
     public void A_secret_is_replaced_by_adding_one_before_revoking_the_other()
     {
-        WebhookEndpoint endpoint =
-            WebhookEndpoint.Register(Guid.NewGuid(), Guid.NewGuid(), "https://merchant.co.mz/", Now).Value;
+        WebhookEndpoint endpoint = Register(Url, WebhookEventTypes.Default).Value;
         Guid first = Guid.NewGuid();
         Guid second = Guid.NewGuid();
 
@@ -45,4 +70,7 @@ public sealed class WebhookEndpointTests
         Assert.Equal(WebhookErrors.SecretNotFound, again.Error);
         Assert.Equal(second, Assert.Single(endpoint.ActiveSecrets).Id);
     }
+
+    private static Result<WebhookEndpoint> Register(string url, IReadOnlyList<string> events) =>
+        WebhookEndpoint.Register(Guid.NewGuid(), Guid.NewGuid(), url, events, Now);
 }

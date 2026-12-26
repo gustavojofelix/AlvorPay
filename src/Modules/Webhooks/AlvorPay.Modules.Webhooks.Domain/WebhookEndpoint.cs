@@ -19,6 +19,7 @@ public sealed class WebhookEndpoint : IMerchantOwned
         Guid merchantId,
         Guid applicationId,
         string url,
+        IReadOnlyList<string> events,
         DateTimeOffset createdAt,
         DateTimeOffset updatedAt)
     {
@@ -26,6 +27,7 @@ public sealed class WebhookEndpoint : IMerchantOwned
         MerchantId = merchantId;
         ApplicationId = applicationId;
         Url = url;
+        Events = events;
         CreatedAt = createdAt;
         UpdatedAt = updatedAt;
     }
@@ -37,6 +39,9 @@ public sealed class WebhookEndpoint : IMerchantOwned
     public Guid ApplicationId { get; }
 
     public string Url { get; }
+
+    /// <summary>What the application wants to hear about. See <see cref="WebhookEventTypes"/>.</summary>
+    public IReadOnlyList<string> Events { get; private set; }
 
     public DateTimeOffset CreatedAt { get; }
 
@@ -55,11 +60,40 @@ public sealed class WebhookEndpoint : IMerchantOwned
         Guid merchantId,
         Guid applicationId,
         string url,
-        DateTimeOffset now) =>
-        IsAcceptable(url, out Uri? address)
+        IReadOnlyList<string> events,
+        DateTimeOffset now)
+    {
+        if (!IsAcceptable(url, out Uri? address))
+        {
+            return Result.Failure<WebhookEndpoint>(WebhookErrors.InvalidUrl);
+        }
+
+        return AreAcceptable(events)
             ? Result.Success(new WebhookEndpoint(
-                Guid.CreateVersion7(now), merchantId, applicationId, address!.AbsoluteUri, now, now))
-            : Result.Failure<WebhookEndpoint>(WebhookErrors.InvalidUrl);
+                Guid.CreateVersion7(now), merchantId, applicationId, address!.AbsoluteUri, events, now, now))
+            : Result.Failure<WebhookEndpoint>(WebhookErrors.InvalidEvents);
+    }
+
+    public static bool AreAcceptable(IReadOnlyList<string> events)
+    {
+        ArgumentNullException.ThrowIfNull(events);
+        return events.Count > 0
+            && events.Distinct().Count() == events.Count
+            && events.All(WebhookEventTypes.All.Contains);
+    }
+
+    /// <summary>Applies to events from now on. What is already waiting is still sent.</summary>
+    public Result ChooseEvents(IReadOnlyList<string> events, DateTimeOffset now)
+    {
+        if (!AreAcceptable(events))
+        {
+            return Result.Failure(WebhookErrors.InvalidEvents);
+        }
+
+        Events = events;
+        UpdatedAt = now;
+        return Result.Success();
+    }
 
     public Result AddSecret(Guid secretId, string encryptionKeyId, byte[] encryptedValue, DateTimeOffset now)
     {

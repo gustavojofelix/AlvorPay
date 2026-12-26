@@ -38,6 +38,27 @@ public sealed class PaymentApiTests(Containers containers)
         Assert.Equal(payment.GetProperty("createdAt").GetString(), read.GetProperty("createdAt").GetString());
     }
 
+    /// <summary>Clients differ in whether they name a content type when they send nothing.</summary>
+    [Theory]
+    [InlineData(null)]
+    [InlineData("application/json")]
+    public async Task An_empty_body_is_fine_only_where_none_is_needed(string? contentType)
+    {
+        await using PaymentTester tester = await PaymentTester.StartAsync(containers);
+        Guid id = await tester.CreateAsync();
+
+        (HttpStatusCode read, _) = await SendEmptyAsync(tester, HttpMethod.Get, $"payments/{id}", contentType);
+        (HttpStatusCode cancelled, _) =
+            await SendEmptyAsync(tester, HttpMethod.Post, $"payments/{id}/cancellation", contentType);
+        (HttpStatusCode created, string problem) =
+            await SendEmptyAsync(tester, HttpMethod.Post, "payments", contentType);
+
+        Assert.Equal(HttpStatusCode.OK, read);
+        Assert.True((int)cancelled is >= 200 and < 300, $"{cancelled}");
+        Assert.Equal(HttpStatusCode.BadRequest, created);
+        Assert.Contains("VALIDATION_FAILED", problem, StringComparison.Ordinal);
+    }
+
     [Theory]
     [InlineData("amount", 0)]
     [InlineData("amount", -100)]
@@ -116,7 +137,9 @@ public sealed class PaymentApiTests(Containers containers)
             .GetProperty(reference.Split('/')[^1]).GetProperty("properties");
 
         Assert.Equal(
-            PaymentTester.Body().Keys.Order(StringComparer.Ordinal),
+            PaymentTester.Body().Keys.Concat(
+                ["description", "customerName", "customerEmail", "returnUrl", "cancelUrl", "metadata", "expiresInMinutes"])
+                .Order(StringComparer.Ordinal),
             body.EnumerateObject().Select(property => property.Name).Order(StringComparer.Ordinal));
         Assert.Equal("Idempotency-Key", Assert.Single(
             path.GetProperty("post").GetProperty("parameters").EnumerateArray()).GetProperty("name").GetString());
@@ -314,5 +337,23 @@ public sealed class PaymentApiTests(Containers containers)
     {
         await using AsyncServiceScope scope = tester.Harness.CreateScope(platform: true);
         return await scope.ServiceProvider.GetRequiredService<PaymentsDbContext>().Payments.CountAsync(Cancellation);
+    }
+
+    private static async Task<(HttpStatusCode Status, string Body)> SendEmptyAsync(
+        PaymentTester tester,
+        HttpMethod method,
+        string path,
+        string? contentType)
+    {
+        using HttpRequestMessage request = new(method, $"/api/v1/{path}");
+        request.Headers.Add("Idempotency-Key", "empty");
+        if (contentType is not null)
+        {
+            request.Content = new ByteArrayContent([]);
+            request.Content.Headers.ContentType = new(contentType);
+        }
+
+        using HttpResponseMessage response = await tester.Client.SendAsync(request, Cancellation);
+        return (response.StatusCode, await response.Content.ReadAsStringAsync(Cancellation));
     }
 }

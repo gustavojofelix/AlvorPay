@@ -1,3 +1,4 @@
+using System.Text.Json;
 using AlvorPay.BuildingBlocks.Contracts;
 using AlvorPay.Modules.Audit.Contracts;
 
@@ -20,6 +21,11 @@ internal sealed class RecordAdministrativeAction(AuditDbContext context, TimePro
             Action = integrationEvent.Action,
             ResourceType = integrationEvent.ResourceType,
             ResourceId = integrationEvent.ResourceId,
+            IpAddress = integrationEvent.IpAddress,
+            CorrelationId = integrationEvent.CorrelationId,
+            Details = integrationEvent.Details is null
+                ? null
+                : JsonSerializer.Serialize(integrationEvent.Details),
         });
         return Task.CompletedTask;
     }

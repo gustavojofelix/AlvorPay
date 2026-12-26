@@ -17,9 +17,15 @@ public sealed class WebhookAdministration(
     private const string SecretPrefix = "whsec_";
     private const string Endpoint = "webhook-endpoint";
 
+    /// <param name="applicationId">The application that receives the webhooks.</param>
+    /// <param name="url">Where to send them.</param>
+    /// <param name="events">What to send, or null for <see cref="WebhookEventTypes.Default"/>.</param>
+    /// <param name="actor">Who asks for it.</param>
+    /// <param name="cancellationToken">Stops the work.</param>
     public async Task<Result<NewSecret>> RegisterAsync(
         Guid applicationId,
         string url,
+        IReadOnlyList<string>? events,
         Actor actor,
         CancellationToken cancellationToken)
     {
@@ -29,8 +35,8 @@ public sealed class WebhookAdministration(
             return Result.Failure<NewSecret>(WebhookErrors.ApplicationNotFound);
         }
 
-        Result<WebhookEndpoint> registered =
-            WebhookEndpoint.Register(merchantId.Value, applicationId, url, timeProvider.GetUtcNow());
+        Result<WebhookEndpoint> registered = WebhookEndpoint.Register(
+            merchantId.Value, applicationId, url, events ?? WebhookEventTypes.Default, timeProvider.GetUtcNow());
         if (!registered.IsSuccess)
         {
             return Result.Failure<NewSecret>(registered.Error);
@@ -43,6 +49,28 @@ public sealed class WebhookAdministration(
 
         store.Add(registered.Value);
         return await AddSecretAsync(registered.Value, "webhook.registered", actor, cancellationToken);
+    }
+
+    public async Task<Result> ChooseEventsAsync(
+        Guid endpointId,
+        IReadOnlyList<string> events,
+        Actor actor,
+        CancellationToken cancellationToken)
+    {
+        if (await FindActiveAsync(endpointId, cancellationToken) is not { } endpoint)
+        {
+            return Result.Failure(WebhookErrors.EndpointNotFound);
+        }
+
+        DateTimeOffset now = timeProvider.GetUtcNow();
+        Result chosen = endpoint.ChooseEvents(events, now);
+        if (!chosen.IsSuccess)
+        {
+            return chosen;
+        }
+
+        store.Outbox.Record(actor, "webhook.events-chosen", Endpoint, endpoint.Id, endpoint.MerchantId, now);
+        return await store.SaveAsync(cancellationToken);
     }
 
     /// <summary>Adds a second secret. Both sign every webhook until the old one is revoked.</summary>

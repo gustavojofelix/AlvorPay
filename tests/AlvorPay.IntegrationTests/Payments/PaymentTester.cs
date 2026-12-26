@@ -57,9 +57,12 @@ public sealed class PaymentTester : IAsyncDisposable
         ["customerPhoneNumber"] = $"258841234{(int)scenario:000}",
     };
 
-    public static async Task<HttpResponseMessage> PostAsync(HttpClient client, object body, string? key)
+    public static Task<HttpResponseMessage> PostAsync(HttpClient client, object body, string? key) =>
+        PostAsync(client, "payments", body, key);
+
+    public static async Task<HttpResponseMessage> PostAsync(HttpClient client, string path, object body, string? key)
     {
-        using HttpRequestMessage request = new(HttpMethod.Post, "/api/v1/payments")
+        using HttpRequestMessage request = new(HttpMethod.Post, $"/api/v1/{path}")
         {
             Content = JsonContent.Create(body),
         };
@@ -82,6 +85,22 @@ public sealed class PaymentTester : IAsyncDisposable
     public async Task ProcessAsync()
     {
         while (await Processor.ProcessNextAsync(Cancellation))
+        {
+        }
+    }
+
+    /// <summary>Creates a payment and collects it.</summary>
+    public async Task<Guid> CreatePaidAsync()
+    {
+        Guid id = await CreateAsync();
+        await ProcessAsync();
+        return id;
+    }
+
+    /// <summary>Runs the worker for refunds until nothing is due.</summary>
+    public async Task ProcessRefundsAsync()
+    {
+        while (await Harness.Services.GetRequiredService<RefundProcessor>().ProcessNextAsync(Cancellation))
         {
         }
     }

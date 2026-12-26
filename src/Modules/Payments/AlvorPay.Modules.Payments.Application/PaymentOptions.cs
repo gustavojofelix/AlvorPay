@@ -7,6 +7,15 @@ public sealed class PaymentOptions
     /// <summary>A payment not submitted within this time expires, for example after a long outage.</summary>
     public TimeSpan TimeToSubmit { get; set; } = TimeSpan.FromMinutes(15);
 
+    /// <summary>How long a customer can start paying a checkout session.</summary>
+    public TimeSpan CheckoutLifetime { get; set; } = TimeSpan.FromHours(1);
+
+    /// <summary>Where the checkout application shows a session, such as <c>https://checkout.example.com/c</c>.</summary>
+    public string CheckoutUrl { get; set; } = string.Empty;
+
+    /// <summary>Whether signed-in members may start payments from the portal. Set by the host, not by configuration.</summary>
+    public bool AllowsTestPayments { get; set; }
+
     public TimeSpan IdempotencyKeyLifetime { get; set; } = TimeSpan.FromDays(7);
 
     /// <summary>

@@ -4,7 +4,7 @@ using AlvorPay.Modules.Merchants.Domain;
 namespace AlvorPay.Modules.Merchants.Application.Credentials;
 
 /// <summary>Checks a key against the store. Nothing is cached, so a revoked key stops working at once.</summary>
-public sealed class ApplicationAuthenticator(IMerchantStore store, CredentialEnvironment acceptedEnvironment)
+public sealed class ApplicationAuthenticator(IMerchantStore store, CredentialEnvironment acceptedEnvironment, TimeProvider timeProvider)
     : IApplicationAuthenticator
 {
     public async Task<AuthenticatedApplication?> AuthenticateAsync(
@@ -21,14 +21,16 @@ public sealed class ApplicationAuthenticator(IMerchantStore store, CredentialEnv
         if (found is null
             || !key.Matches(found.Credential.SecretHash)
             || !found.Credential.IsActive
+            || !found.IsApplicationActive
             || found.Credential.Environment != acceptedEnvironment)
         {
             return null;
         }
 
+        await store.RecordUseAsync(found.Credential, timeProvider.GetUtcNow(), cancellationToken);
         return new AuthenticatedApplication(
             found.Credential.MerchantId,
             found.Credential.ApplicationId,
-            CanStartPayments: found.MerchantStatus == MerchantStatus.Active);
+            found.Credential.Scopes);
     }
 }

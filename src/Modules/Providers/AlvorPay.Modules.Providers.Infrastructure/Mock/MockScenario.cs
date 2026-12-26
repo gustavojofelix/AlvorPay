@@ -26,4 +26,25 @@ public enum MockScenario
 
     /// <summary>Waits for a customer who never responds.</summary>
     CustomerDoesNotRespond = 7,
+
+    /// <summary>Waits for the customer, then reports success with a callback.</summary>
+    Callback = 8,
+
+    /// <summary>The same, but the callback arrives three times.</summary>
+    RepeatedCallback = 9,
+
+    /// <summary>The callback has a wrong signature, so only a status query finds the result.</summary>
+    ForgedCallback = 10,
+
+    /// <summary>Collects the money at once, but leaves it out of the statement.</summary>
+    MissingInStatement = 11,
+
+    /// <summary>Collects the money at once and lists it twice in the statement.</summary>
+    RepeatedInStatement = 12,
+
+    /// <summary>Collects the money at once and lists another amount in the statement.</summary>
+    WrongAmountInStatement = 13,
+
+    /// <summary>Collects the money at once and lists it under a reference that AlvorPay never sent.</summary>
+    WrongReferenceInStatement = 14,
 }

@@ -3,6 +3,7 @@ extern alias api;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using AlvorPay.BuildingBlocks.Infrastructure.Authentication;
 using AlvorPay.IntegrationTests.Support;
 using AlvorPay.Modules.Merchants.Application.Credentials;
 using AlvorPay.Modules.Merchants.Domain;
@@ -16,6 +17,18 @@ namespace AlvorPay.IntegrationTests.Platform;
 public sealed class ApiAccessTests(Containers containers)
 {
     private const string Path = "/api/v1/applications/current";
+
+    // What a person needs before they are signed in. Each of them has the strict rate limit.
+    private static readonly string[] Public =
+    [
+        "api/v1/auth/sign-in", "api/v1/auth/invitations/accept", "api/v1/auth/password-reset-requests",
+        "api/v1/auth/password-resets", "api/v1/auth/email-verifications",
+        "api/v1/checkout/sessions/{id:guid}/payments",
+    ];
+
+    // Called without a key by customers and providers, often many behind one address.
+    private static readonly string[] PublicWithoutSignIn =
+        ["api/v1/checkout/sessions/{id:guid}", "api/v1/provider-callbacks/{provider}"];
 
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
 
@@ -133,7 +146,7 @@ public sealed class ApiAccessTests(Containers containers)
     }
 
     [Fact]
-    public async Task Every_api_endpoint_requires_authentication()
+    public async Task Every_api_endpoint_requires_authentication_unless_it_is_listed()
     {
         await using PlatformHarness harness = await PlatformHarness.StartAsync(containers);
         IEnumerable<RouteEndpoint> endpoints = harness.StartApi().Services
@@ -146,6 +159,18 @@ public sealed class ApiAccessTests(Containers containers)
         Assert.NotEmpty(endpoints);
         Assert.All(endpoints, endpoint =>
         {
+            if (Public.Contains(endpoint.RoutePattern.RawText!.TrimStart('/')))
+            {
+                Assert.NotNull(endpoint.Metadata.GetMetadata<StrictRateLimitAttribute>());
+                return;
+            }
+
+            if (PublicWithoutSignIn.Contains(endpoint.RoutePattern.RawText!.TrimStart('/')))
+            {
+                Assert.NotNull(endpoint.Metadata.GetMetadata<PublicRateLimitAttribute>());
+                return;
+            }
+
             Assert.NotEmpty(endpoint.Metadata.GetOrderedMetadata<IAuthorizeData>());
             Assert.Null(endpoint.Metadata.GetMetadata<IAllowAnonymous>());
         });

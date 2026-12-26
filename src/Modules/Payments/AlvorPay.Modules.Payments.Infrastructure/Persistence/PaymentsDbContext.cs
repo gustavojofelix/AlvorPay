@@ -17,6 +17,14 @@ public sealed class PaymentsDbContext(DbContextOptions<PaymentsDbContext> option
 
     public DbSet<IdempotencyRecord> IdempotencyRecords => Set<IdempotencyRecord>();
 
+    public DbSet<PaymentTransition> Transitions => Set<PaymentTransition>();
+
+    public DbSet<Refund> Refunds => Set<Refund>();
+
+    public DbSet<CheckoutSession> CheckoutSessions => Set<CheckoutSession>();
+
+    public DbSet<ProviderCallbackRecord> ProviderCallbacks => Set<ProviderCallbackRecord>();
+
     protected override string Schema => SchemaName;
 
     protected override void ConfigureModel(ModelBuilder modelBuilder) =>

@@ -21,6 +21,8 @@ public sealed class WebhookDelivery : IMerchantOwned
         Guid endpointId,
         Guid eventId,
         string eventType,
+        Guid paymentId,
+        Guid? refundId,
         string payload,
         DeliveryStatus status,
         DateTimeOffset createdAt)
@@ -30,6 +32,8 @@ public sealed class WebhookDelivery : IMerchantOwned
         EndpointId = endpointId;
         EventId = eventId;
         EventType = eventType;
+        PaymentId = paymentId;
+        RefundId = refundId;
         Payload = payload;
         Status = status;
         CreatedAt = createdAt;
@@ -47,6 +51,11 @@ public sealed class WebhookDelivery : IMerchantOwned
     public Guid EventId { get; }
 
     public string EventType { get; }
+
+    public Guid PaymentId { get; }
+
+    /// <summary>Only for events about a refund.</summary>
+    public Guid? RefundId { get; }
 
     /// <summary>The exact text that is signed and sent.</summary>
     public string Payload { get; }
@@ -71,6 +80,8 @@ public sealed class WebhookDelivery : IMerchantOwned
         WebhookEndpoint endpoint,
         Guid eventId,
         string eventType,
+        Guid paymentId,
+        Guid? refundId,
         string payload,
         DateTimeOffset now)
     {
@@ -81,6 +92,8 @@ public sealed class WebhookDelivery : IMerchantOwned
             endpoint.Id,
             eventId,
             eventType,
+            paymentId,
+            refundId,
             payload,
             DeliveryStatus.Pending,
             now)

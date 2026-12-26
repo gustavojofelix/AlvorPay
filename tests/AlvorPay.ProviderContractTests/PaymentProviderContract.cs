@@ -92,6 +92,76 @@ public abstract partial class PaymentProviderContract
         Assert.Equal(submission.Amount, result.CollectedAmount);
     }
 
+    [Theory]
+    [InlineData(ProviderSituation.WaitsForTheCustomer, ProviderOutcome.Cancelled)]
+    [InlineData(ProviderSituation.Collects, ProviderOutcome.Succeeded)]
+    public async Task Cancelling_stops_a_waiting_payment_and_never_hides_a_collection(
+        ProviderSituation situation,
+        ProviderOutcome expected)
+    {
+        (IPaymentProvider provider, PaymentSubmission submission) = Arrange(situation);
+        if (provider is not IPaymentCancellation cancellation)
+        {
+            Assert.Skip("The provider cannot cancel.");
+            return;
+        }
+
+        await provider.SubmitAsync(submission, Cancellation);
+        ProviderResult result = await cancellation.CancelAsync(submission.Reference, Cancellation);
+
+        Assert.Equal(expected, result.Outcome);
+    }
+
+    [Theory]
+    [InlineData(15000)]
+    [InlineData(5000)]
+    public async Task A_refund_reports_the_exact_amount_and_can_be_queried(long minorUnits)
+    {
+        (IPaymentProvider provider, PaymentSubmission submission) = Arrange(ProviderSituation.Collects);
+        if (provider is not IPaymentRefunds refunds
+            || (minorUnits < submission.Amount.MinorUnits && !refunds.SupportsPartialRefunds))
+        {
+            Assert.Skip("The provider cannot refund this.");
+            return;
+        }
+
+        ProviderResult collected = await provider.SubmitAsync(submission, Cancellation);
+        RefundSubmission refund = new(
+            Guid.CreateVersion7().ToString("N"),
+            submission.Reference,
+            collected.ProviderReference,
+            new Money(minorUnits, Currency.Mzn));
+        await refunds.RefundAsync(refund, Cancellation);
+        ProviderResult result = await refunds.QueryRefundAsync(refund.Reference, Cancellation);
+
+        Assert.Equal(ProviderOutcome.Succeeded, result.Outcome);
+        Assert.Equal(refund.Amount, result.CollectedAmount);
+    }
+
+    [Fact]
+    public async Task A_statement_lists_collected_money_of_the_period_only()
+    {
+        (IPaymentProvider provider, PaymentSubmission submission) = Arrange(ProviderSituation.Collects);
+        if (provider is not IPaymentStatements statements)
+        {
+            Assert.Skip("The provider has no statements.");
+            return;
+        }
+
+        await provider.SubmitAsync(submission, Cancellation);
+        DateTimeOffset now = DateTimeOffset.UtcNow;
+        IReadOnlyList<StatementLine> today =
+            await statements.GetStatementAsync(now.AddHours(-1), now.AddHours(1), Cancellation);
+        IReadOnlyList<StatementLine> earlier =
+            await statements.GetStatementAsync(now.AddDays(-2), now.AddDays(-1), Cancellation);
+
+        StatementLine line = Assert.Single(today);
+        Assert.Equal(StatementLineKind.Collection, line.Kind);
+        Assert.Equal(submission.Reference, line.Reference);
+        Assert.Equal(submission.Amount, line.Amount);
+        Assert.Empty(earlier);
+    }
+
     [GeneratedRegex("^[A-Z][A-Z_]*$")]
     private static partial Regex CodeFormat();
 }

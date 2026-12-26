@@ -2,7 +2,7 @@
 
 **Owns:** provider adapters, capability configuration, provider authentication, error and status mapping, and inbound callback verification.
 
-**Adapters:** only `MockPaymentProvider`, for local development and tests. `MpesaPaymentProvider`, `EmolaPaymentProvider` and `CardPaymentProvider` are planned.
+**Adapters:** only `MockPaymentProvider`, for local development and tests. `MpesaPaymentProvider`, `EmolaPaymentProvider` and `CardPaymentProvider` are planned. `ProviderCatalogue` lists them as not implemented, so they cannot be enabled.
 
 **Does not own:** payment state. Adapters report normalised results; [Payments](../Payments/README.md) decides what they mean.
 
@@ -15,21 +15,12 @@
 
 ## Mock provider
 
-The last three digits of the phone number choose what happens:
+It simulates every outcome, chosen by the phone number or the refund's amount. See [mock provider](../../../docs/integrations/mock-provider.md).
 
-| Digits | Behaviour | Final status |
-|---|---|---|
-| 001 | The customer has too little money | `FAILED` |
-| 002 | Accepted, then collected | `SUCCEEDED` |
-| 003 | Collected, but the answer is lost | `SUCCEEDED` after a status check |
-| 004 | The request never arrives | `FAILED` after a status check |
-| 005 | Never gives a clear answer | Stays `PROCESSING` |
-| 006 | Reports a different amount | Stays `PROCESSING`, with a review |
-| 007 | The customer does not respond | `EXPIRED` |
-| Any other | Collected at once | `SUCCEEDED` |
+## Routing and health
 
-It keeps its records in memory. If the worker restarts, it forgets earlier payments and reports them as failed.
+`Providers:Routes` maps a payment method to a provider code. A method without a route is not available. Staff can turn a provider off for new payments; those under way continue.
 
-`Providers:Routes` maps a payment method to a provider code. A method without a route is not available.
+`ProviderHealth` counts calls without an answer from every worker: one makes a provider `DEGRADED`, five in a row `DOWN`. This informs staff and never stops payments by itself.
 
 See the [provider contract](../../../docs/integrations/provider-contract.md) and [provider capabilities](../../../docs/integrations/provider-capabilities.md).

@@ -1,8 +1,12 @@
 using AlvorPay.Admin;
 using AlvorPay.BuildingBlocks.Infrastructure.Persistence;
 using AlvorPay.Modules.Audit.Infrastructure;
+using AlvorPay.Modules.Billing.Infrastructure.Persistence;
+using AlvorPay.Modules.Identity.Infrastructure;
 using AlvorPay.Modules.Merchants.Infrastructure;
 using AlvorPay.Modules.Payments.Infrastructure;
+using AlvorPay.Modules.Providers.Infrastructure;
+using AlvorPay.Modules.Reconciliation.Infrastructure.Persistence;
 using AlvorPay.Modules.Webhooks.Infrastructure;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -18,9 +22,13 @@ builder.Configuration.AddEnvironmentVariables();
 builder.Logging.AddConsole(options => options.LogToStandardErrorThreshold = LogLevel.Trace)
     .SetMinimumLevel(LogLevel.Warning);
 builder.Services.AddPostgres(builder.Configuration);
+builder.Services.AddIdentityModule(builder.Configuration);
 builder.Services.AddMerchantsModule(builder.Configuration);
+builder.Services.AddProvidersPersistence();
 builder.Services.AddPaymentsAdministration();
 builder.Services.AddWebhooksModule(builder.Configuration);
+builder.Services.AddModuleDbContext<ReconciliationDbContext>(ReconciliationDbContext.SchemaName);
+builder.Services.AddModuleDbContext<BillingDbContext>(BillingDbContext.SchemaName);
 builder.Services.AddAuditModule();
 builder.Services.AddSingleton<DatabaseMigrator>();
 builder.Services.AddSingleton<AdminCommands>();

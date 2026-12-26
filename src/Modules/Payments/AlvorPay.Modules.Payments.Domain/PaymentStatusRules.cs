@@ -12,7 +12,8 @@ public static class PaymentStatusRules
             PaymentStatus.Processing, PaymentStatus.Succeeded, PaymentStatus.Failed,
             PaymentStatus.Cancelled, PaymentStatus.Expired,
         ],
-        [PaymentStatus.Processing] = [PaymentStatus.Succeeded, PaymentStatus.Failed, PaymentStatus.Expired],
+        [PaymentStatus.Processing] =
+            [PaymentStatus.Succeeded, PaymentStatus.Failed, PaymentStatus.Expired, PaymentStatus.Cancelled],
         [PaymentStatus.Succeeded] = [],
         [PaymentStatus.Failed] = [],
         [PaymentStatus.Expired] = [],

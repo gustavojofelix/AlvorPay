@@ -13,7 +13,9 @@ internal static class WebhookCommands
 {
     public const string Usage =
         """
-          register-webhook <application ID> <URL>       Create a webhook and show its secret once
+          register-webhook <application ID> <URL> [<event>...]
+                                                        Create a webhook and show its secret once. Without events
+                                                        it receives the four final results of a payment
           remove-webhook <webhook ID>                   Stop sending to it
           rotate-webhook-secret <webhook ID>            Add a second secret and show it once
           revoke-webhook-secret <webhook ID> <secret ID>
@@ -37,8 +39,9 @@ internal static class WebhookCommands
         WebhookAdministration administration = services.GetRequiredService<WebhookAdministration>();
         return args switch
         {
-            ["register-webhook", var id, var url] when Guid.TryParse(id, out Guid applicationId) =>
-                Show(await administration.RegisterAsync(applicationId, url, actor, cancellationToken)),
+            ["register-webhook", var id, var url, ..] when Guid.TryParse(id, out Guid applicationId) =>
+                Show(await administration.RegisterAsync(
+                    applicationId, url, args.Count > 3 ? [.. args.Skip(3)] : null, actor, cancellationToken)),
             ["remove-webhook", var id] when Guid.TryParse(id, out Guid endpointId) =>
                 AdminCommands.Done(await administration.RemoveAsync(endpointId, actor, cancellationToken)),
             ["rotate-webhook-secret", var id] when Guid.TryParse(id, out Guid endpointId) =>

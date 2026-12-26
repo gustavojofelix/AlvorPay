@@ -1,3 +1,4 @@
+using AlvorPay.BuildingBlocks.Contracts.Access;
 using AlvorPay.BuildingBlocks.Domain.Results;
 using AlvorPay.Modules.Audit.Contracts;
 using AlvorPay.Modules.Merchants.Domain;
@@ -12,6 +13,11 @@ public sealed class IssueCredentialHandler(IMerchantStore store, TimeProvider ti
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
+        if (request.Scopes.Count == 0 || request.Scopes.Except(MerchantPermissions.ForApiKeys).Any())
+        {
+            return Result.Failure<IssuedCredential>(MerchantErrors.InvalidScopes);
+        }
+
         ApplicationEntity? application =
             await store.FindApplicationAsync(request.ApplicationId, cancellationToken);
         if (application is null)
@@ -22,7 +28,7 @@ public sealed class IssueCredentialHandler(IMerchantStore store, TimeProvider ti
         DateTimeOffset now = timeProvider.GetUtcNow();
         ApiKey key = ApiKey.Generate(request.Environment);
         Result<ApiCredential> issued =
-            application.IssueCredential(key.KeyId, key.HashSecret(), key.Environment, now);
+            application.IssueCredential(key.KeyId, key.HashSecret(), key.Environment, [.. request.Scopes.Distinct()], now);
         if (!issued.IsSuccess)
         {
             return Result.Failure<IssuedCredential>(issued.Error);

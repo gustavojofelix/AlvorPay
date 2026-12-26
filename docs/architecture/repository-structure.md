@@ -7,7 +7,7 @@ AlvorPay/
     BuildingBlocks/     Shared technical primitives
     Modules/
       Identity/  Merchants/  Payments/  Providers/
-      Webhooks/  Reconciliation/  Audit/
+      Webhooks/  Reconciliation/  Billing/  Audit/
     frontend/alvorpay/  Nx workspace
   tests/                Tests that span modules
   deploy/               Containers and environment configuration

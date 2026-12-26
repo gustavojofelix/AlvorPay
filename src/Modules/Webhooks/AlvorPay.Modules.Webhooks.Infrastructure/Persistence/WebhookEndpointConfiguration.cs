@@ -16,6 +16,7 @@ internal sealed class WebhookEndpointConfiguration : IEntityTypeConfiguration<We
         builder.Property(endpoint => endpoint.MerchantId).HasColumnName("merchant_id");
         builder.Property(endpoint => endpoint.ApplicationId).HasColumnName("application_id");
         builder.Property(endpoint => endpoint.Url).HasColumnName("url").HasMaxLength(WebhookEndpoint.MaxUrlLength);
+        builder.PrimitiveCollection(endpoint => endpoint.Events).HasColumnName("events").HasColumnType("text[]");
         builder.Property(endpoint => endpoint.CreatedAt).HasColumnName("created_at");
         builder.Property(endpoint => endpoint.UpdatedAt).HasColumnName("updated_at");
         builder.Property(endpoint => endpoint.RemovedAt).HasColumnName("removed_at");
@@ -23,6 +24,7 @@ internal sealed class WebhookEndpointConfiguration : IEntityTypeConfiguration<We
         builder.Property<uint>("Version").IsRowVersion();
         builder.HasMany(endpoint => endpoint.Secrets).WithOne().HasForeignKey(secret => secret.EndpointId)
             .OnDelete(DeleteBehavior.Restrict).HasConstraintName("fk_webhook_secrets_webhook_endpoints");
+        builder.HasIndex(endpoint => endpoint.MerchantId).HasDatabaseName("ix_webhook_endpoints_merchant_id");
         builder.HasIndex(endpoint => endpoint.ApplicationId).IsUnique()
             .HasDatabaseName(ActiveIndex).HasFilter("removed_at IS NULL");
     }

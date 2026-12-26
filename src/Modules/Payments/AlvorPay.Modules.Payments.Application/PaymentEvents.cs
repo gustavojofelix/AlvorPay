@@ -6,30 +6,51 @@ namespace AlvorPay.Modules.Payments.Application;
 
 internal static class PaymentEvents
 {
-    /// <summary>Announces a payment that has just finished. Call it for every change that can finish one.</summary>
+    /// <summary>Announces every status change since a moment. Call it wherever a payment can change.</summary>
     /// <param name="outbox">The outbox that is saved with the payment.</param>
     /// <param name="payment">The payment after the change.</param>
-    /// <param name="before">Its status before the change.</param>
-    /// <param name="now">The time of the change.</param>
-    public static void AnnounceIfFinished(
-        this IOutbox outbox,
-        Payment payment,
-        PaymentStatus before,
-        DateTimeOffset now)
+    /// <param name="knownTransitions">How many transitions it had before the change.</param>
+    public static void AnnounceChanges(this IOutbox outbox, Payment payment, int knownTransitions)
     {
-        if (before.IsFinal() || !payment.Status.IsFinal())
+        foreach (PaymentTransition change in payment.Transitions.Skip(knownTransitions))
         {
-            return;
+            string status = change.ToStatus.ToString().ToUpperInvariant();
+            outbox.Add(change.ToStatus.IsFinal()
+                ? new PaymentFinished
+                {
+                    Id = Guid.CreateVersion7(change.OccurredAt),
+                    OccurredAt = change.OccurredAt,
+                    MerchantId = payment.MerchantId,
+                    ApplicationId = payment.ApplicationId,
+                    PaymentId = payment.Id,
+                    Status = status,
+                }
+                : new PaymentProgressed
+                {
+                    Id = Guid.CreateVersion7(change.OccurredAt),
+                    OccurredAt = change.OccurredAt,
+                    MerchantId = payment.MerchantId,
+                    ApplicationId = payment.ApplicationId,
+                    PaymentId = payment.Id,
+                    Status = status,
+                });
         }
+    }
 
-        outbox.Add(new PaymentFinished
+    public static void AnnounceChanges(this IOutbox outbox, Refund refund, int knownTransitions)
+    {
+        foreach (RefundTransition change in refund.Transitions.Skip(knownTransitions))
         {
-            Id = Guid.CreateVersion7(now),
-            OccurredAt = now,
-            MerchantId = payment.MerchantId,
-            ApplicationId = payment.ApplicationId,
-            PaymentId = payment.Id,
-            Status = payment.Status.ToString().ToUpperInvariant(),
-        });
+            outbox.Add(new RefundStatusChanged
+            {
+                Id = Guid.CreateVersion7(change.OccurredAt),
+                OccurredAt = change.OccurredAt,
+                MerchantId = refund.MerchantId,
+                ApplicationId = refund.ApplicationId,
+                RefundId = refund.Id,
+                PaymentId = refund.PaymentId,
+                Status = change.ToStatus.ToString().ToUpperInvariant(),
+            });
+        }
     }
 }

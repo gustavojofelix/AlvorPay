@@ -12,6 +12,7 @@ public sealed class ApiCredential : IMerchantOwned
         string keyId,
         byte[] secretHash,
         CredentialEnvironment environment,
+        IReadOnlyList<string> scopes,
         DateTimeOffset createdAt)
     {
         Id = id;
@@ -20,6 +21,7 @@ public sealed class ApiCredential : IMerchantOwned
         KeyId = keyId;
         SecretHash = secretHash;
         Environment = environment;
+        Scopes = scopes;
         CreatedAt = createdAt;
     }
 
@@ -36,7 +38,13 @@ public sealed class ApiCredential : IMerchantOwned
 
     public CredentialEnvironment Environment { get; }
 
+    /// <summary>What the key may be used for, such as <c>payments:read</c>.</summary>
+    public IReadOnlyList<string> Scopes { get; private set; }
+
     public DateTimeOffset CreatedAt { get; }
+
+    /// <summary>Correct to about a minute, so that a busy key does not cause a write for every request.</summary>
+    public DateTimeOffset? LastUsedAt { get; private set; }
 
     public DateTimeOffset? RevokedAt { get; private set; }
 

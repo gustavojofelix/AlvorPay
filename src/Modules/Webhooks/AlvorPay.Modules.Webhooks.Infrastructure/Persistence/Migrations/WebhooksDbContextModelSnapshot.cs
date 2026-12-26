@@ -195,6 +195,14 @@ namespace AlvorPay.Modules.Webhooks.Infrastructure.Persistence.Migrations
                         .HasColumnType("text")
                         .HasColumnName("payload");
 
+                    b.Property<Guid>("PaymentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("payment_id");
+
+                    b.Property<Guid?>("RefundId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("refund_id");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(40)
@@ -218,6 +226,9 @@ namespace AlvorPay.Modules.Webhooks.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_webhook_deliveries_next_attempt_at")
                         .HasFilter("next_attempt_at IS NOT NULL");
 
+                    b.HasIndex("PaymentId")
+                        .HasDatabaseName("ix_webhook_deliveries_payment_id");
+
                     b.HasIndex("EndpointId", "EventId")
                         .IsUnique()
                         .HasDatabaseName("ux_webhook_deliveries_endpoint_id_event_id");
@@ -225,6 +236,9 @@ namespace AlvorPay.Modules.Webhooks.Infrastructure.Persistence.Migrations
                     b.HasIndex("EndpointId", "LeasedUntil")
                         .HasDatabaseName("ix_webhook_deliveries_leased")
                         .HasFilter("leased_until IS NOT NULL");
+
+                    b.HasIndex("MerchantId", "Id")
+                        .HasDatabaseName("ix_webhook_deliveries_merchant_id_id");
 
                     b.ToTable("webhook_deliveries", "webhooks", t =>
                         {
@@ -245,6 +259,11 @@ namespace AlvorPay.Modules.Webhooks.Infrastructure.Persistence.Migrations
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
+
+                    b.PrimitiveCollection<string[]>("Events")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("events");
 
                     b.Property<Guid>("MerchantId")
                         .HasColumnType("uuid")
@@ -277,6 +296,9 @@ namespace AlvorPay.Modules.Webhooks.Infrastructure.Persistence.Migrations
                         .IsUnique()
                         .HasDatabaseName("ux_webhook_endpoints_active_application_id")
                         .HasFilter("removed_at IS NULL");
+
+                    b.HasIndex("MerchantId")
+                        .HasDatabaseName("ix_webhook_endpoints_merchant_id");
 
                     b.ToTable("webhook_endpoints", "webhooks");
                 });

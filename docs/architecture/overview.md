@@ -8,6 +8,7 @@ AlvorPay is a modular monolith: one codebase and one PostgreSQL database, divide
 flowchart LR
     App[Merchant application] -->|REST API| AP[AlvorPay]
     Staff[Merchant and Alvor staff] --> Portal[Angular portal] --> AP
+    Customer[Customer] --> Checkout[Checkout page] --> AP
     AP -->|Signed webhooks| App
     AP <-->|Requests and callbacks| MP[M-Pesa]
     AP <-->|Requests and callbacks| EM[e-Mola]
@@ -24,7 +25,9 @@ The provider links show intent. Actual interaction depends on each provider's co
 4. The adapter calls the provider and returns a normalised result. An unclear outcome is reported as unknown.
 5. A provider response, verified callback or status query supplies evidence of the final outcome.
 6. Payments applies the transition. When the payment finishes, it also writes an event to the outbox.
-7. Webhooks notifies the merchant. Reconciliation later compares the payment with provider records.
+7. Webhooks notifies the merchant. Reconciliation compares the payment with the provider's statement on the next day.
+
+Refunds follow the same steps.
 
 ## Principles that shape the design
 

@@ -7,10 +7,20 @@ namespace AlvorPay.BuildingBlocks.Infrastructure.Processing;
 /// Keeps processing due work from the database, several items at a time, so one slow call does not hold up
 /// the rest. Each item must be claimed in the database, because other workers do the same.
 /// </summary>
-public abstract partial class PollingWorker(int maxConcurrency, TimeSpan pollingInterval, ILogger logger)
+public abstract partial class PollingWorker(
+    int maxConcurrency,
+    TimeSpan pollingInterval,
+    ILogger logger,
+    TimeProvider? timeProvider = null)
     : BackgroundService
 {
     private static readonly TimeSpan DelayAfterFailure = TimeSpan.FromSeconds(5);
+
+    private readonly TimeProvider _time = timeProvider ?? TimeProvider.System;
+    private long _lastPass = (timeProvider ?? TimeProvider.System).GetTimestamp();
+
+    /// <summary>How long ago it last handled an item, or found that nothing was due.</summary>
+    public TimeSpan SinceLastPass => _time.GetElapsedTime(Interlocked.Read(ref _lastPass));
 
     /// <returns>False when nothing was due.</returns>
     protected abstract Task<bool> ProcessNextAsync(CancellationToken cancellationToken);
@@ -25,7 +35,9 @@ public abstract partial class PollingWorker(int maxConcurrency, TimeSpan polling
             TimeSpan delay = pollingInterval;
             try
             {
-                if (await ProcessNextAsync(stoppingToken))
+                bool found = await ProcessNextAsync(stoppingToken);
+                Interlocked.Exchange(ref _lastPass, _time.GetTimestamp());
+                if (found)
                 {
                     continue;
                 }

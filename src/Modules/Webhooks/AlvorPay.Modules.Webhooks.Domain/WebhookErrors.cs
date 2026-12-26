@@ -15,6 +15,11 @@ public static class WebhookErrors
         "Use an https address with a public domain name, no user name and no fragment, up to 500 characters.",
         ErrorType.Validation);
 
+    public static readonly Error InvalidEvents = new(
+        "INVALID_WEBHOOK_EVENTS",
+        "Choose at least one event type, use only known types, and name each once.",
+        ErrorType.Validation);
+
     public static readonly Error AlreadyRegistered = new(
         "WEBHOOK_ALREADY_REGISTERED",
         "The application already has a webhook. Remove it first.",

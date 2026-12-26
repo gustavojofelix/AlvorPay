@@ -1,4 +1,5 @@
 using AlvorPay.BuildingBlocks.Infrastructure.Persistence;
+using AlvorPay.Modules.Audit.Contracts;
 using AlvorPay.Modules.Merchants.Application;
 using AlvorPay.Modules.Merchants.Application.Applications;
 using AlvorPay.Modules.Merchants.Application.Credentials;
@@ -20,7 +21,10 @@ public static class MerchantsModule
         services.AddModuleDbContext<MerchantsDbContext>(MerchantsDbContext.SchemaName);
         services.TryAddScoped<IMerchantStore, MerchantStore>();
         services.TryAddScoped<IApplicationDirectory, ApplicationDirectory>();
-        services.TryAddScoped<IMerchantPaymentMethods, MerchantPaymentMethods>();
+        services.AddOptions();
+        services.TryAddScoped<IPaymentRules, PaymentRulesQuery>();
+        services.TryAddSingleton<IMerchantDirectory, ScopedMerchantDirectory>();
+        services.TryAddSingleton<IMerchantNames, AuditedMerchantNames>();
         return services;
     }
 
@@ -38,6 +42,8 @@ public static class MerchantsModule
         services.AddScoped<RegisterMerchantHandler>();
         services.AddScoped<ChangeMerchantStatusHandler>();
         services.AddScoped<ChangePaymentMethodHandler>();
+        services.AddScoped<MerchantAdministration>();
+        services.AddScoped<ApplicationAdministration>();
         services.AddScoped<RegisterApplicationHandler>();
         services.AddScoped<IssueCredentialHandler>();
         services.AddScoped<RevokeCredentialHandler>();

@@ -1,8 +1,6 @@
 using System.Diagnostics;
-using AlvorPay.BuildingBlocks.Domain.Monetary;
-using AlvorPay.BuildingBlocks.Domain.Results;
+using AlvorPay.BuildingBlocks.Contracts.Access;
 using AlvorPay.BuildingBlocks.Infrastructure.Authentication;
-using AlvorPay.BuildingBlocks.Infrastructure.Http;
 using AlvorPay.Modules.Payments.Application;
 using AlvorPay.Modules.Payments.Application.Creation;
 using FastEndpoints;
@@ -16,6 +14,7 @@ public sealed class CreatePaymentEndpoint(CreatePaymentHandler handler)
     public override void Configure()
     {
         Post("payments");
+        Permissions(MerchantPermissions.PaymentsWrite);
         Description(builder => builder
             .Accepts<CreatePaymentRequest>("application/json")
             .Produces<PaymentView>(StatusCodes.Status201Created)
@@ -34,33 +33,8 @@ public sealed class CreatePaymentEndpoint(CreatePaymentHandler handler)
         });
     }
 
-    public override async Task HandleAsync(CreatePaymentRequest req, CancellationToken ct)
-    {
-        Currency.TryFromCode(req.Currency, out Currency? currency);
-        Result<CreatedPayment> result = await handler.HandleAsync(
-            new CreatePayment(
-                User.GetMerchantId(),
-                User.GetApplicationId(),
-                User.CanStartPayments(),
-                req.IdempotencyKey!,
-                req.MerchantReference!,
-                new Money(req.Amount, currency!),
-                CreatePaymentValidator.ParseMethod(req.Method)!.Value,
-                req.CustomerPhoneNumber!,
-                Activity.Current?.TraceId.ToString()),
-            ct);
-        if (!result.IsSuccess)
-        {
-            await Send.ResultAsync(result.Error.ToHttpResult());
-            return;
-        }
-
-        if (result.Value.IsReplay)
-        {
-            HttpContext.Response.Headers["Idempotency-Replayed"] = "true";
-        }
-
-        PaymentView payment = result.Value.Payment;
-        await Send.ResultAsync(TypedResults.Created($"/api/v1/payments/{payment.Id}", payment));
-    }
+    public override async Task HandleAsync(CreatePaymentRequest req, CancellationToken ct) =>
+        await Send.ResultAsync((await handler.HandleAsync(
+            req.ToCommand(User.GetMerchantId(), User.GetApplicationId(), Activity.Current?.TraceId.ToString()), ct))
+            .ToHttpResult(HttpContext, payment => $"/api/v1/payments/{payment.Id}"));
 }

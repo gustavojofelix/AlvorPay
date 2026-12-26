@@ -18,7 +18,7 @@ Production shares no database, credentials or broker with any other environment.
 
 Settings come from environment variables; secrets come from a secrets manager outside local development. Hosts check required settings at start-up and refuse to run if any is missing. The production host also refuses to start with the mock provider enabled.
 
-[.env.example](../../.env.example) lists the local settings.
+[.env.example](../../.env.example) lists the settings, and [deployment](deployment.md) says which host needs which.
 
 Two settings hold database accounts:
 
@@ -52,11 +52,12 @@ The choice is tracked as OD-T8 in [open decisions](../decisions/open-decisions.m
 
 Logs, traces and metrics use OpenTelemetry and share a trace ID from request to webhook. Dashboards and alert limits are set before the pilot.
 
-## Runbooks required before production
+| A worker that is not ready | A processing loop has stopped |
 
-- Provider outage
-- Payments with an unknown outcome
-- Success reported after a final status
-- Leaked credential
-- Database restore
-- Dead-letter recovery
+The metrics for these are `alvorpay.payments.open_reviews`, `alvorpay.payments.most_overdue`, `alvorpay.payments.provider_results`, `alvorpay.outbox.oldest_pending_age`, `alvorpay.consumer.messages`, `alvorpay.webhooks.dead` and `alvorpay.webhooks.most_overdue`. No metric contains personal data. The administration dashboard shows the same figures and the open discrepancies.
+
+To see them locally, start the `monitoring` profile of [compose.yaml](../../deploy/compose.yaml).
+
+## Runbooks
+
+[Runbooks](runbooks.md) and [backup and recovery](backup-and-recovery.md) are written, but nobody has rehearsed them. That must happen before production.

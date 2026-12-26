@@ -3,8 +3,12 @@ using AlvorPay.BuildingBlocks.Domain.Results;
 using AlvorPay.BuildingBlocks.Infrastructure.Persistence;
 using AlvorPay.BuildingBlocks.Infrastructure.Tenancy;
 using AlvorPay.Modules.Audit.Infrastructure;
+using AlvorPay.Modules.Billing.Infrastructure.Persistence;
+using AlvorPay.Modules.Identity.Infrastructure.Persistence;
 using AlvorPay.Modules.Merchants.Infrastructure.Persistence;
 using AlvorPay.Modules.Payments.Infrastructure.Persistence;
+using AlvorPay.Modules.Providers.Infrastructure.Persistence;
+using AlvorPay.Modules.Reconciliation.Infrastructure.Persistence;
 using AlvorPay.Modules.Webhooks.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -55,9 +59,14 @@ public sealed class DatabaseMigrator(IConfiguration configuration)
         await using NpgsqlDataSource owner = NpgsqlDataSource.Create(ownerSettings);
         ModuleDbContext[] contexts =
         [
+            new IdentityDbContext(Options<IdentityDbContext>(owner, IdentityDbContext.SchemaName), tenant),
             new MerchantsDbContext(Options<MerchantsDbContext>(owner, MerchantsDbContext.SchemaName), tenant),
+            new ProvidersDbContext(Options<ProvidersDbContext>(owner, ProvidersDbContext.SchemaName), tenant),
             new PaymentsDbContext(Options<PaymentsDbContext>(owner, PaymentsDbContext.SchemaName), tenant),
             new WebhooksDbContext(Options<WebhooksDbContext>(owner, WebhooksDbContext.SchemaName), tenant),
+            new ReconciliationDbContext(
+                Options<ReconciliationDbContext>(owner, ReconciliationDbContext.SchemaName), tenant),
+            new BillingDbContext(Options<BillingDbContext>(owner, BillingDbContext.SchemaName), tenant),
             new AuditDbContext(Options<AuditDbContext>(owner, AuditDbContext.SchemaName), tenant),
         ];
         try

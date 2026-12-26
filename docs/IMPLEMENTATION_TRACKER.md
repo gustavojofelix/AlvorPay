@@ -81,7 +81,7 @@ Needs: OD-R5 for onboarding design.
 - [x] Cancellation, with the provider's confirmation
 - [x] Signed provider callbacks, with repeats and forgeries tested against the mock
 - [x] Provider list, availability and health
-- [ ] ADR-018 (provider callbacks) approved by the project owner
+- [x] ADR-018 (provider callbacks) approved by the project owner
 
 ## Phase 4: Merchant webhooks
 
@@ -127,13 +127,13 @@ Sign-in is decided in [ADR-016](decisions/ADR/ADR-016.md). The four applications
 - [x] Nx workspace, design tokens, themes and translations
 - [x] ADR-014 (frontend workspace) and ADR-015 (portal sessions) approved by the project owner
 - [x] Sign-in, session expiry, route guards and permissions
-- [ ] Rules of ADR-016 approved by the project owner
+- [x] Rules of ADR-016 approved by the project owner
 - [x] Identity module: users, memberships, invitations and audit records
 - [x] Sign-in with a second factor, server sessions and password recovery. Production needs an email service
 - [x] Portal and administration endpoints that check membership and roles, with cross-merchant tests
 - [x] Checkout sessions
 - [x] Billing: plans, subscriptions and invoices that staff issue
-- [ ] ADR-017 (billing and portal access) approved by the project owner
+- [x] ADR-017 (billing and portal access) approved by the project owner
 - [x] Pages for invitations, password recovery and email verification
 - [x] Second-factor pages
 - [x] Merchant dashboard and reports
@@ -152,7 +152,7 @@ Sign-in is decided in [ADR-016](decisions/ADR/ADR-016.md). The four applications
 - [x] Administration: dashboard, merchants, verification, applications, transactions, reviews, webhook deliveries, providers, reconciliation, billing, users and audit log
 - [x] Checkout: method selection, waiting, success and failure
 - [x] End-to-end tests of the four applications with the real API
-- [ ] ADR-019 (pausing webhooks and changing their address) approved by the project owner
+- [x] ADR-019 (pausing webhooks and changing their address) approved by the project owner
 
 ## Phase 9: e-Mola and cards
 

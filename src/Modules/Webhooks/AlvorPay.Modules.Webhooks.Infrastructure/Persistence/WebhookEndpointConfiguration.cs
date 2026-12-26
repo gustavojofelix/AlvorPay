@@ -19,6 +19,7 @@ internal sealed class WebhookEndpointConfiguration : IEntityTypeConfiguration<We
         builder.PrimitiveCollection(endpoint => endpoint.Events).HasColumnName("events").HasColumnType("text[]");
         builder.Property(endpoint => endpoint.CreatedAt).HasColumnName("created_at");
         builder.Property(endpoint => endpoint.UpdatedAt).HasColumnName("updated_at");
+        builder.Property(endpoint => endpoint.PausedAt).HasColumnName("paused_at");
         builder.Property(endpoint => endpoint.RemovedAt).HasColumnName("removed_at");
         builder.Ignore(endpoint => endpoint.ActiveSecrets);
         builder.Property<uint>("Version").IsRowVersion();

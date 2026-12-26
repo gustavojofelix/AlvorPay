@@ -1,0 +1,24 @@
+.group {
+  display: grid;
+  gap: var(--ap-space-4);
+}
+
+.heading {
+  font-size: var(--ap-text-lg);
+}
+
+.roles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr));
+  gap: var(--ap-space-4);
+}
+
+.permissions {
+  display: grid;
+  gap: var(--ap-space-2);
+  padding-left: var(--ap-space-4);
+}
+
+.placeholder {
+  height: 14rem;
+}

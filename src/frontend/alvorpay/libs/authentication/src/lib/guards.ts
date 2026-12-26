@@ -1,5 +1,6 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
+import { Permission } from './permissions';
 import { SessionStore } from './session-store';
 
 /**
@@ -31,3 +32,15 @@ export const signedOutGuard: CanActivateFn = async () => {
   await session.restore();
   return !session.signedIn() || router.createUrlTree(['/']);
 };
+
+/** The second step only makes sense just after the password. */
+export const secondFactorGuard: CanActivateFn = () =>
+  inject(SessionStore).signInStep() !== null || inject(Router).createUrlTree(['/login']);
+
+/**
+ * Explains a missing permission before a page asks for data that the server would refuse.
+ * Use it below `signedInGuard`, on a page that a link can lead to.
+ */
+export function permissionGuard(permission: Permission): CanActivateFn {
+  return () => inject(SessionStore).can(permission) || inject(Router).createUrlTree(['/no-access']);
+}

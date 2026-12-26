@@ -16,12 +16,39 @@
         [value]="status() ?? ''"
         (valueChange)="chooseStatus($event)"
       />
+      <ds-select
+        class="status"
+        [label]="text().method"
+        [options]="methods()"
+        [value]="method() ?? ''"
+        (valueChange)="chooseMethod($event)"
+      />
     </form>
+    <div class="filters">
+      <ds-field [label]="text().from">
+        <ds-date-picker
+          [max]="to() || today"
+          [value]="from() ?? ''"
+          (valueChange)="narrow({ from: $event })"
+        />
+      </ds-field>
+      <ds-field [label]="text().to">
+        <ds-date-picker
+          [min]="from()"
+          [max]="today"
+          [value]="to() ?? ''"
+          (valueChange)="narrow({ to: $event })"
+        />
+      </ds-field>
+      <adm-merchant-picker
+        clearable
+        class="merchant"
+        [merchantId]="merchant()"
+        (chosen)="narrow({ merchant: $event ?? undefined })"
+      />
+    </div>
     @if (filtered()) {
     <p class="active">
-      @if (merchant()) {
-      <span>{{ text().oneMerchant }}: {{ list.rows()[0]?.merchantName ?? merchant() }}</span>
-      }
       <a routerLink="/transactions">{{ text().clear }}</a>
     </p>
     } @if (list.error(); as error) {

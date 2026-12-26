@@ -21,16 +21,23 @@ export const WEBHOOKS: DocumentationPage = {
                 ['`payment.succeeded`', 'O cliente pagou'],
                 ['`payment.failed`', 'O cliente não foi cobrado'],
                 ['`payment.expired`', 'O tempo terminou e o cliente não foi cobrado'],
+                ['`payment.cancelled`', 'Cancelado antes de o cliente ser cobrado'],
                 [
-                  '`payment.cancelled`',
-                  'Cancelado antes de o cliente ser cobrado. Ainda não é usado',
+                  '`payment.created`, `payment.pending`, `payment.processing`',
+                  'Opcionais. O pagamento avançou, ainda sem resultado',
                 ],
+                [
+                  '`refund.created`, `refund.processing`',
+                  'Opcionais. O reembolso foi pedido ou está em curso',
+                ],
+                ['`refund.succeeded`', 'Opcional. O cliente recebeu o dinheiro de volta'],
+                ['`refund.failed`', 'Opcional. Nada foi devolvido'],
               ],
             },
             { kind: 'code', label: 'Corpo do pedido', code: EVENT },
             {
               kind: 'text',
-              text: 'O conteúdo é curto de propósito. Leia o pagamento pela API para saber o valor e a referência. Ignore os tipos e campos que não conheça, porque podem surgir novos.',
+              text: 'O conteúdo é curto de propósito. Leia o pagamento pela API para saber o valor e a referência. Num reembolso, `data` tem também o `refundId`. Ignore os tipos e campos que não conheça, porque podem surgir novos.',
             },
           ],
         },
@@ -40,7 +47,7 @@ export const WEBHOOKS: DocumentationPage = {
           blocks: [
             {
               kind: 'text',
-              text: 'Cada aplicação tem um endereço, que se regista na página de [webhooks](/webhooks). Recebe então um segredo que começa por `whsec_` e só aparece uma vez. Enquanto o portal não estiver ligado ao serviço, a equipa da Alvor faz o registo.',
+              text: 'Cada aplicação tem um endereço, que se regista na página de [webhooks](/webhooks). Recebe então um segredo que começa por `whsec_` e só aparece uma vez. Na mesma página pode mudar o endereço, escolher os eventos e pausar os envios.',
             },
             {
               kind: 'text',
@@ -146,16 +153,23 @@ export const WEBHOOKS: DocumentationPage = {
                 ['`payment.succeeded`', 'The customer paid'],
                 ['`payment.failed`', 'The customer was not charged'],
                 ['`payment.expired`', 'Time ran out and the customer was not charged'],
+                ['`payment.cancelled`', 'Cancelled before the customer was charged'],
                 [
-                  '`payment.cancelled`',
-                  'Cancelled before the customer was charged. Not in use yet',
+                  '`payment.created`, `payment.pending`, `payment.processing`',
+                  'Optional. The payment moved on, without a result yet',
                 ],
+                [
+                  '`refund.created`, `refund.processing`',
+                  'Optional. The refund was requested or is under way',
+                ],
+                ['`refund.succeeded`', 'Optional. The customer got the money back'],
+                ['`refund.failed`', 'Optional. Nothing was given back'],
               ],
             },
             { kind: 'code', label: 'Request body', code: EVENT },
             {
               kind: 'text',
-              text: 'The content is small on purpose. Read the payment through the API for its amount and reference. Ignore types and fields that you do not know, because new ones can appear.',
+              text: 'The content is small on purpose. Read the payment through the API for its amount and reference. For a refund, `data` also has the `refundId`. Ignore types and fields that you do not know, because new ones can appear.',
             },
           ],
         },
@@ -165,7 +179,7 @@ export const WEBHOOKS: DocumentationPage = {
           blocks: [
             {
               kind: 'text',
-              text: 'Each application has one address, which you register on the [webhooks](/webhooks) page. You then get a secret that starts with `whsec_` and appears only once. Until the portal is connected to the service, Alvor staff register it.',
+              text: 'Each application has one address, which you register on the [webhooks](/webhooks) page. You then get a secret that starts with `whsec_` and appears only once. On the same page you can change the address, choose the events and pause deliveries.',
             },
             {
               kind: 'text',

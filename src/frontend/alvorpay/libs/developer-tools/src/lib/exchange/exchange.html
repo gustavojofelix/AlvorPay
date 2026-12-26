@@ -17,10 +17,12 @@
       <time [attr.datetime]="exchange().at">{{ format.dateTime(exchange().at) }}</time>
     </dd>
   </div>
+  @if (exchange().traceId; as id) {
   <div>
     <dt>{{ text().traceId }}</dt>
-    <dd class="id">{{ exchange().traceId }}</dd>
+    <dd class="id">{{ id }}</dd>
   </div>
+  }
 </dl>
 <div class="messages">
   <ds-code-block [label]="text().request" [code]="request()" />

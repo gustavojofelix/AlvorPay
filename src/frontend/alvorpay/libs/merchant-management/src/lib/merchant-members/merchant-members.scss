@@ -1,0 +1,15 @@
+.name {
+  font-weight: var(--ap-weight-medium);
+}
+
+.secondary {
+  display: block;
+  color: var(--ap-text-secondary);
+  font-size: var(--ap-text-sm);
+  overflow-wrap: anywhere;
+}
+
+.form {
+  display: grid;
+  gap: var(--ap-space-4);
+}

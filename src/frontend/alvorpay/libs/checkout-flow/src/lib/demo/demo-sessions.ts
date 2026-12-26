@@ -36,6 +36,8 @@ function session(id: string, own: Partial<CheckoutSession>): CheckoutSession {
     methods: ['MPESA', 'EMOLA'],
     acceptsPayment: true,
     returnUrl: 'https://example.com/',
+    cancelUrl: 'https://example.com/',
+    expiresAt: new Date(Date.now() + 30 * 60_000).toISOString(),
     payment: null,
     ...own,
   };

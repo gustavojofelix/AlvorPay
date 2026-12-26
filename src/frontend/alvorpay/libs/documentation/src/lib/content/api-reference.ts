@@ -1,6 +1,14 @@
 import { DocumentationPage } from '../article';
-import { APPLICATION_ANSWER, ERROR_ANSWER, PAGE_ANSWER, PAYMENT_ANSWER } from './snippets/answers';
+import {
+  APPLICATION_ANSWER,
+  CHECKOUT_ANSWER,
+  ERROR_ANSWER,
+  PAGE_ANSWER,
+  PAYMENT_ANSWER,
+  REFUND_ANSWER,
+} from './snippets/answers';
 import { CREATE_PAYMENT } from './snippets/create-payment';
+import { CREATE_CHECKOUT, CREATE_REFUND } from './snippets/post';
 import { CURRENT_APPLICATION, LIST_PAYMENTS, READ_PAYMENT } from './snippets/read';
 
 export const API_REFERENCE: DocumentationPage = {
@@ -91,6 +99,14 @@ export const API_REFERENCE: DocumentationPage = {
                 ['`providerReference`', 'texto ou null', 'Referência do operador, quando existe'],
                 ['`customerPhoneNumber`', 'texto', 'Só se veem os últimos três dígitos'],
                 ['`createdAt`, `updatedAt`', 'data', 'Criação e última alteração'],
+                ['`expiresAt`', 'data ou null', 'Quando termina o tempo para pagar'],
+                ['`refundedAmount`', 'inteiro', 'Quanto já foi devolvido, em centavos'],
+                [
+                  '`settlementStatus`',
+                  'texto',
+                  '`NOT_DUE`, depois `AWAITING`. Separado do estado do pagamento',
+                ],
+                ['`cancelRequestedAt`', 'data ou null', 'Quando foi pedido o cancelamento'],
               ],
             },
             { kind: 'examples', examples: READ_PAYMENT },
@@ -116,6 +132,12 @@ export const API_REFERENCE: DocumentationPage = {
                   'texto',
                   'Opcional. Só os pagamentos com esta referência completa',
                 ],
+                ['`status`, `method`', 'texto', 'Opcionais. Só este estado ou método'],
+                [
+                  '`from`, `to`',
+                  'data',
+                  'Opcionais. Primeiro e último dia, em Maputo, como `2026-01-31`',
+                ],
                 ['`limit`', 'inteiro', 'Opcional. De 1 a 100, normalmente 20'],
                 ['`cursor`', 'UUID', 'Opcional. O `nextCursor` da resposta anterior'],
               ],
@@ -123,6 +145,123 @@ export const API_REFERENCE: DocumentationPage = {
             { kind: 'examples', examples: LIST_PAYMENTS },
             { kind: 'code', label: 'Resposta 200', code: PAGE_ANSWER },
             { kind: 'text', text: 'Quando `nextCursor` é null, chegou à última página.' },
+          ],
+        },
+        {
+          id: 'payment-events',
+          heading: 'Ler o histórico de um pagamento',
+          blocks: [
+            { kind: 'endpoint', method: 'GET', path: '/api/v1/payments/{id}/events' },
+            {
+              kind: 'text',
+              text: 'Devolve cada mudança de estado, com o motivo, a origem e a data, da mais antiga para a mais recente.',
+            },
+          ],
+        },
+        {
+          id: 'cancel-payment',
+          heading: 'Cancelar um pagamento',
+          blocks: [
+            { kind: 'endpoint', method: 'POST', path: '/api/v1/payments/{id}/cancellation' },
+            {
+              kind: 'text',
+              text: 'Um pagamento que ainda não foi enviado ao operador é cancelado logo. Nos outros casos, o AlvorPay pede o cancelamento ao operador e `cancelRequestedAt` mostra o pedido.',
+            },
+            {
+              kind: 'note',
+              tone: 'warning',
+              text: 'O pagamento ainda pode ter sucesso depois do pedido, porque o cliente pode ser mais rápido. Espere pelo estado final.',
+            },
+          ],
+        },
+        {
+          id: 'create-refund',
+          heading: 'Reembolsar',
+          blocks: [
+            { kind: 'endpoint', method: 'POST', path: '/api/v1/payments/{id}/refunds' },
+            {
+              kind: 'table',
+              caption: 'Campos do pedido',
+              headings: ['Campo', 'Tipo', 'Descrição'],
+              rows: [
+                ['`Idempotency-Key`', 'cabeçalho', 'Obrigatório. De 1 a 100 caracteres visíveis'],
+                ['`amount`', 'inteiro', 'Opcional. Em centavos. Sem ele, devolve tudo o que resta'],
+                ['`reason`', 'texto', 'Obrigatório. Até 500 caracteres'],
+              ],
+            },
+            { kind: 'examples', examples: CREATE_REFUND },
+            { kind: 'code', label: 'Resposta 201', code: REFUND_ANSWER },
+            {
+              kind: 'list',
+              items: [
+                'Só um pagamento `SUCCEEDED` pode ser reembolsado, e mantém esse estado.',
+                'Um reembolso é `PENDING`, `PROCESSING`, `SUCCEEDED` ou `FAILED`.',
+                'Os reembolsos nunca somam mais do que o pagamento.',
+                'O operador decide se aceita reembolsos totais ou parciais.',
+              ],
+            },
+          ],
+        },
+        {
+          id: 'read-refunds',
+          heading: 'Ler reembolsos',
+          blocks: [
+            { kind: 'endpoint', method: 'GET', path: '/api/v1/payments/{id}/refunds' },
+            { kind: 'endpoint', method: 'GET', path: '/api/v1/refunds/{id}' },
+            {
+              kind: 'text',
+              text: 'O primeiro pedido devolve todos os reembolsos de um pagamento. O segundo devolve um só.',
+            },
+          ],
+        },
+        {
+          id: 'create-checkout',
+          heading: 'Criar uma página de pagamento',
+          blocks: [
+            { kind: 'endpoint', method: 'POST', path: '/api/v1/checkout-sessions' },
+            {
+              kind: 'text',
+              text: 'O cliente escolhe o método e escreve o número numa página do AlvorPay. O seu servidor decide tudo o resto. Envie o cliente para o `url` da resposta.',
+            },
+            {
+              kind: 'table',
+              caption: 'Campos do pedido',
+              headings: ['Campo', 'Tipo', 'Descrição'],
+              rows: [
+                ['`Idempotency-Key`', 'cabeçalho', 'Obrigatório. De 1 a 100 caracteres visíveis'],
+                [
+                  '`merchantReference`, `amount`, `currency`',
+                  'texto, inteiro, texto',
+                  'Obrigatórios, como num pagamento',
+                ],
+                ['`description`', 'texto', 'Opcional. O cliente vê-a'],
+                ['`methods`', 'lista', 'Opcional. Limita os métodos oferecidos'],
+                [
+                  '`returnUrl`, `cancelUrl`',
+                  'texto',
+                  'Opcionais. Endereços https para onde o cliente volta',
+                ],
+                ['`expiresInMinutes`', 'inteiro', 'Opcional. De 1 a 1440, normalmente 60'],
+              ],
+            },
+            { kind: 'examples', examples: CREATE_CHECKOUT },
+            { kind: 'code', label: 'Resposta 201', code: CHECKOUT_ANSWER },
+            {
+              kind: 'note',
+              tone: 'warning',
+              text: 'O regresso do cliente ao `returnUrl` não prova que pagou. Espere pelo [webhook](/docs/webhooks) ou leia a sessão.',
+            },
+          ],
+        },
+        {
+          id: 'read-checkout',
+          heading: 'Ler uma página de pagamento',
+          blocks: [
+            { kind: 'endpoint', method: 'GET', path: '/api/v1/checkout-sessions/{id}' },
+            {
+              kind: 'text',
+              text: 'O `paymentId` mostra o último pagamento da sessão, quando existe.',
+            },
           ],
         },
         {
@@ -166,6 +305,21 @@ export const API_REFERENCE: DocumentationPage = {
                   '422',
                   '`PAYMENT_METHOD_NOT_ENABLED`',
                   'O método não está ativo para a sua empresa',
+                ],
+                [
+                  '422',
+                  '`PAYMENT_NOT_CANCELLABLE`, `CANCELLATION_NOT_SUPPORTED`',
+                  'O pagamento terminou, ou o operador não o pode cancelar',
+                ],
+                [
+                  '422',
+                  '`PAYMENT_NOT_REFUNDABLE`, `REFUND_TOO_LARGE`',
+                  'O pagamento não teve sucesso, ou resta menos do que pediu',
+                ],
+                [
+                  '422',
+                  '`REFUND_NOT_SUPPORTED`, `PARTIAL_REFUND_NOT_SUPPORTED`',
+                  'O operador não faz este reembolso',
                 ],
                 ['429', '', 'Demasiados pedidos. Espere os segundos indicados em `Retry-After`'],
                 ['500, 503', '', 'Falha no AlvorPay'],
@@ -264,6 +418,14 @@ export const API_REFERENCE: DocumentationPage = {
                 ],
                 ['`customerPhoneNumber`', 'text', 'Only the last three digits are visible'],
                 ['`createdAt`, `updatedAt`', 'date', 'Creation and last change'],
+                ['`expiresAt`', 'date or null', 'When the time to pay runs out'],
+                ['`refundedAmount`', 'integer', 'How much was given back, in centavos'],
+                [
+                  '`settlementStatus`',
+                  'text',
+                  '`NOT_DUE`, then `AWAITING`. Separate from the payment status',
+                ],
+                ['`cancelRequestedAt`', 'date or null', 'When cancellation was requested'],
               ],
             },
             { kind: 'examples', examples: READ_PAYMENT },
@@ -286,6 +448,12 @@ export const API_REFERENCE: DocumentationPage = {
                   'text',
                   'Optional. Only payments with this whole reference',
                 ],
+                ['`status`, `method`', 'text', 'Optional. Only this status or method'],
+                [
+                  '`from`, `to`',
+                  'date',
+                  'Optional. First and last day, in Maputo, such as `2026-01-31`',
+                ],
                 ['`limit`', 'integer', 'Optional. From 1 to 100, normally 20'],
                 ['`cursor`', 'UUID', 'Optional. The `nextCursor` of the previous answer'],
               ],
@@ -293,6 +461,127 @@ export const API_REFERENCE: DocumentationPage = {
             { kind: 'examples', examples: LIST_PAYMENTS },
             { kind: 'code', label: 'Answer 200', code: PAGE_ANSWER },
             { kind: 'text', text: 'When `nextCursor` is null, you have reached the last page.' },
+          ],
+        },
+        {
+          id: 'payment-events',
+          heading: 'Read the history of a payment',
+          blocks: [
+            { kind: 'endpoint', method: 'GET', path: '/api/v1/payments/{id}/events' },
+            {
+              kind: 'text',
+              text: 'Returns each change of status, with its reason, source and date, oldest first.',
+            },
+          ],
+        },
+        {
+          id: 'cancel-payment',
+          heading: 'Cancel a payment',
+          blocks: [
+            { kind: 'endpoint', method: 'POST', path: '/api/v1/payments/{id}/cancellation' },
+            {
+              kind: 'text',
+              text: 'A payment that was not sent to the provider yet is cancelled at once. Otherwise AlvorPay asks the provider, and `cancelRequestedAt` shows the request.',
+            },
+            {
+              kind: 'note',
+              tone: 'warning',
+              text: 'The payment can still succeed after the request, because the customer may be faster. Wait for the final status.',
+            },
+          ],
+        },
+        {
+          id: 'create-refund',
+          heading: 'Refund',
+          blocks: [
+            { kind: 'endpoint', method: 'POST', path: '/api/v1/payments/{id}/refunds' },
+            {
+              kind: 'table',
+              caption: 'Request fields',
+              headings: ['Field', 'Type', 'Description'],
+              rows: [
+                ['`Idempotency-Key`', 'header', 'Required. 1 to 100 visible characters'],
+                [
+                  '`amount`',
+                  'integer',
+                  'Optional. In centavos. Without it, everything that is left is refunded',
+                ],
+                ['`reason`', 'text', 'Required. Up to 500 characters'],
+              ],
+            },
+            { kind: 'examples', examples: CREATE_REFUND },
+            { kind: 'code', label: 'Answer 201', code: REFUND_ANSWER },
+            {
+              kind: 'list',
+              items: [
+                'Only a `SUCCEEDED` payment can be refunded, and it keeps that status.',
+                'A refund is `PENDING`, `PROCESSING`, `SUCCEEDED` or `FAILED`.',
+                'Refunds never total more than the payment.',
+                'The provider decides whether it accepts full or partial refunds.',
+              ],
+            },
+          ],
+        },
+        {
+          id: 'read-refunds',
+          heading: 'Read refunds',
+          blocks: [
+            { kind: 'endpoint', method: 'GET', path: '/api/v1/payments/{id}/refunds' },
+            { kind: 'endpoint', method: 'GET', path: '/api/v1/refunds/{id}' },
+            {
+              kind: 'text',
+              text: 'The first request returns every refund of a payment. The second returns a single one.',
+            },
+          ],
+        },
+        {
+          id: 'create-checkout',
+          heading: 'Create a payment page',
+          blocks: [
+            { kind: 'endpoint', method: 'POST', path: '/api/v1/checkout-sessions' },
+            {
+              kind: 'text',
+              text: 'The customer chooses the method and enters the number on a page of AlvorPay. Your server decides everything else. Send the customer to the `url` of the answer.',
+            },
+            {
+              kind: 'table',
+              caption: 'Request fields',
+              headings: ['Field', 'Type', 'Description'],
+              rows: [
+                ['`Idempotency-Key`', 'header', 'Required. 1 to 100 visible characters'],
+                [
+                  '`merchantReference`, `amount`, `currency`',
+                  'text, integer, text',
+                  'Required, as for a payment',
+                ],
+                ['`description`', 'text', 'Optional. The customer sees it'],
+                ['`methods`', 'list', 'Optional. Limits the methods on offer'],
+                [
+                  '`returnUrl`, `cancelUrl`',
+                  'text',
+                  'Optional. The https addresses that the customer returns to',
+                ],
+                ['`expiresInMinutes`', 'integer', 'Optional. From 1 to 1440, normally 60'],
+              ],
+            },
+            { kind: 'examples', examples: CREATE_CHECKOUT },
+            { kind: 'code', label: 'Answer 201', code: CHECKOUT_ANSWER },
+            {
+              kind: 'note',
+              tone: 'warning',
+              text: 'The customer’s return to `returnUrl` does not prove that they paid. Wait for the [webhook](/docs/webhooks) or read the session.',
+            },
+          ],
+        },
+        {
+          id: 'read-checkout',
+          heading: 'Read a payment page',
+          blocks: [
+            { kind: 'endpoint', method: 'GET', path: '/api/v1/checkout-sessions/{id}' },
+            {
+              kind: 'text',
+              text: '`paymentId` shows the latest payment of the session, when there is one.',
+            },
           ],
         },
         {
@@ -340,6 +629,21 @@ export const API_REFERENCE: DocumentationPage = {
                   '422',
                   '`PAYMENT_METHOD_NOT_ENABLED`',
                   'The method is not enabled for your business',
+                ],
+                [
+                  '422',
+                  '`PAYMENT_NOT_CANCELLABLE`, `CANCELLATION_NOT_SUPPORTED`',
+                  'The payment has finished, or the provider cannot cancel it',
+                ],
+                [
+                  '422',
+                  '`PAYMENT_NOT_REFUNDABLE`, `REFUND_TOO_LARGE`',
+                  'The payment did not succeed, or less is left than you asked for',
+                ],
+                [
+                  '422',
+                  '`REFUND_NOT_SUPPORTED`, `PARTIAL_REFUND_NOT_SUPPORTED`',
+                  'The provider cannot make this refund',
                 ],
                 ['429', '', 'Too many requests. Wait for the seconds in `Retry-After`'],
                 ['500, 503', '', 'Fault inside AlvorPay'],

@@ -1,16 +1,15 @@
 import { TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import { ApiError } from '@alvorpay/shared/models';
+import { merchantAccount } from '../testing';
 import { AuthenticationGateway } from './authentication-gateway';
 import { Session } from './session';
 import { SessionStore } from './session-store';
 
 const SESSION: Session = {
-  user: { id: 'u', name: 'Ana', email: 'ana@exemplo.co.mz' },
-  merchants: [
-    { id: 'a', name: 'A', status: 'ACTIVE' },
-    { id: 'b', name: 'B', status: 'ACTIVE' },
-  ],
+  user: { id: 'u', name: 'Ana', email: 'ana@exemplo.co.mz', isEmailVerified: true },
+  staff: null,
+  merchants: [merchantAccount({ id: 'a', name: 'A' }), merchantAccount({ id: 'b', name: 'B' })],
 };
 
 describe('SessionStore', () => {

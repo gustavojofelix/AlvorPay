@@ -8,6 +8,7 @@ function summaryWith(counts: Partial<PaymentSummary['counts']>): PaymentSummary 
     range: { from: '2026-01-01', to: '2026-01-01' },
     collected: NOTHING,
     previouslyCollected: NOTHING,
+    refunded: NOTHING,
     counts: {
       CREATED: 0,
       PENDING: 0,

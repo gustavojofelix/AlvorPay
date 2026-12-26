@@ -10,11 +10,27 @@
       <ds-search-input class="reference" formControlName="reference" [label]="text().searchLabel" />
       <button dsButton type="submit">{{ text().search }}</button>
       <p class="hint">{{ text().searchHint }}</p>
+      <div class="filters">
+        <ds-field [label]="text().status">
+          <ds-select formControlName="status" [options]="statuses()" />
+        </ds-field>
+        <ds-field [label]="text().method">
+          <ds-select formControlName="method" [options]="methods()" />
+        </ds-field>
+        <ds-field [label]="text().from">
+          <ds-date-picker formControlName="from" [max]="today" />
+        </ds-field>
+        <ds-field [label]="text().to" [error]="reversed() ? text().reversed : null">
+          <ds-date-picker formControlName="to" [max]="today" />
+        </ds-field>
+      </div>
     </form>
 
-    @if (reference(); as searched) {
+    @if (filtered()) {
     <p class="results">
+      @if (reference(); as searched) {
       <span class="searched">{{ text().results(searched) }}</span>
+      }
       <a routerLink="/transactions">{{ text().clear }}</a>
     </p>
     } @if (page.error(); as error) {
@@ -26,12 +42,14 @@
       [payments]="payments()"
       [loading]="loading()"
     />
-    } @else if (reference()) {
+    } @else if (reference() && !status() && !method() && !from() && !to()) {
     <ds-empty-state
       icon="search"
       [heading]="text().notFound"
       [description]="text().notFoundDescription"
     />
+    } @else if (filtered()) {
+    <ds-empty-state icon="search" [heading]="text().noneFiltered" />
     } @else {
     <ds-empty-state [heading]="text().noneYet" />
     } @if (cursor().length > 0 || nextCursor()) {

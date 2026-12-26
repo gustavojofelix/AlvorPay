@@ -1,0 +1,26 @@
+<ds-data-table
+  [caption]="text().caption"
+  [columns]="columns()"
+  [rows]="batches()"
+  [loading]="loading()"
+>
+  <ng-template dsCell="day" [dsCellOf]="batches()" let-batch>
+    <a class="day" [routerLink]="['/reconciliation', batch.id]"
+      >{{ format.day(batch.day, 'long') }}</a
+    >
+  </ng-template>
+  <ng-template dsCell="provider" [dsCellOf]="batches()" let-batch>
+    @if (batch.isSimulated) {
+    <op-provider-name [code]="mock" />
+    } @else { {{ batch.provider }} }
+  </ng-template>
+  <ng-template dsCell="status" [dsCellOf]="batches()" let-batch>
+    <adm-status-badge kind="batch" [status]="batch.status" />
+  </ng-template>
+  <ng-template dsCell="matched" [dsCellOf]="batches()" let-batch>
+    {{ format.number(batch.matched) }}
+  </ng-template>
+  <ng-template dsCell="discrepancies" [dsCellOf]="batches()" let-batch>
+    {{ format.number(batch.discrepancies) }}
+  </ng-template>
+</ds-data-table>

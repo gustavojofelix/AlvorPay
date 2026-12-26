@@ -31,6 +31,15 @@ for (const theme of ['light', 'dark'] as const) {
       ['/providers', 'Operadores'],
       ['/audit-logs', 'Registo de auditoria'],
       ['/reconciliation', 'Reconciliação'],
+      ['/reconciliation/items', 'Discrepâncias'],
+      ['/reconciliation/report', 'Relatório de reconciliação'],
+      ['/webhook-deliveries', 'Entregas de webhooks'],
+      ['/users', 'Utilizadores'],
+      ['/users/roles', 'Funções e permissões'],
+      ['/billing', 'Faturação'],
+      ['/billing/invoices/demo-invoice-1', 'Fatura DEMO-0001'],
+      ['/billing/subscriptions', 'Subscrições'],
+      ['/billing/plans', 'Planos'],
     ]) {
       test(`${path} has no violations`, async ({ page }) => {
         await openSignedIn(page, path, heading);
@@ -44,6 +53,15 @@ for (const theme of ['light', 'dark'] as const) {
       await page.getByRole('row', { name: 'Expirado' }).first().getByRole('link').click();
       await page.getByRole('button', { name: 'Fechar revisão' }).click();
       await expect(page.getByText('Escreva entre 1 e 1000 caracteres.')).toBeVisible();
+      await expectNoViolations(page);
+    });
+
+    test('the form of a plan has no violations', async ({ page }) => {
+      await openSignedIn(page, '/billing/plans', 'Planos');
+      await page.getByRole('button', { name: 'Criar plano' }).click();
+      const dialog = page.getByRole('dialog', { name: 'Criar plano' });
+      await dialog.getByRole('button', { name: 'Criar', exact: true }).click();
+      await expect(dialog.getByText('Escreva um valor exato').first()).toBeVisible();
       await expectNoViolations(page);
     });
 

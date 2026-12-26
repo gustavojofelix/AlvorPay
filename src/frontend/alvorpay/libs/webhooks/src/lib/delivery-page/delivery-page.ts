@@ -10,6 +10,7 @@ import {
 import { rxResource } from '@angular/core/rxjs-interop';
 import { firstValueFrom } from 'rxjs';
 import { ApplicationPicker, ApplicationStore } from '@alvorpay/applications';
+import { SessionStore } from '@alvorpay/authentication';
 import {
   Alert,
   Badge,
@@ -21,9 +22,9 @@ import {
   Tone,
 } from '@alvorpay/design-system/components';
 import { PageContainer, PageHeader } from '@alvorpay/design-system/layouts';
-import { Formatter, I18n, toApiError, usePageTitle } from '@alvorpay/shared/services';
+import { Formatter, I18n, usePageTitle } from '@alvorpay/shared/services';
 import { indentJson } from '@alvorpay/shared/utilities';
-import { ERROR_TEXTS, ErrorState } from '@alvorpay/shared/ui';
+import { ErrorState, describeError } from '@alvorpay/shared/ui';
 import { DeliveryStatusBadge } from '../delivery-status-badge/delivery-status-badge';
 import { DeliveryStatus, WebhookAttempt } from '../webhook';
 import { WebhooksGateway } from '../webhooks-gateway';
@@ -62,7 +63,8 @@ export class DeliveryPage {
   private readonly gateway = inject(WebhooksGateway);
   private readonly toaster = inject(Toaster);
   private readonly i18n = inject(I18n);
-  private readonly errorTexts = this.i18n.texts(ERROR_TEXTS);
+  private readonly session = inject(SessionStore);
+  protected readonly canWrite = computed(() => this.session.can('webhooks:write'));
   protected readonly applicationId = inject(ApplicationStore).selectedId;
   protected readonly format = inject(Formatter);
   protected readonly text = this.i18n.texts(DELIVERY_TEXTS);
@@ -111,7 +113,7 @@ export class DeliveryPage {
       this.toaster.show(this.text().sentAgain);
       this.resource.reload();
     } catch (error) {
-      this.sendError.set(this.errorTexts().kinds[toApiError(error).kind]);
+      this.sendError.set(describeError(error, this.i18n));
     } finally {
       this.sending.set(false);
     }

@@ -29,5 +29,9 @@ export interface CheckoutSession {
   readonly acceptsPayment: boolean;
   /** Where the merchant wants the customer to go afterwards. */
   readonly returnUrl: string | null;
+  /** Where the customer goes instead when they do not want to pay. */
+  readonly cancelUrl: string | null;
+  /** Afterwards no payment can start. One that has started still finishes. */
+  readonly expiresAt: string;
   readonly payment: CheckoutPayment | null;
 }

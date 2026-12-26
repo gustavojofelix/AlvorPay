@@ -1,0 +1,32 @@
+<button dsButton variant="primary" type="button" (click)="start()">{{ text().request }}</button>
+
+<ds-dialog [heading]="text().request" [(open)]="open">
+  @if (open()) {
+  <form class="form" novalidate [id]="formId" [formGroup]="form" (ngSubmit)="send()">
+    <p>{{ text().explanation }}</p>
+    @if (providers.error(); as error) {
+    <sh-error-state [error]="error" (retried)="providers.reload()" />
+    } @else if (providers.hasValue() && options().length === 0) {
+    <ds-alert tone="warning">{{ text().noProvider }}</ds-alert>
+    }
+    <ds-field [label]="text().provider" [error]="errorOf('provider')">
+      <ds-select
+        formControlName="provider"
+        [options]="options()"
+        [placeholder]="text().chooseProvider"
+      />
+    </ds-field>
+    <ds-field [label]="text().day" [hint]="text().dayHint" [error]="errorOf('day')">
+      <ds-date-picker formControlName="day" [min]="firstDay" [max]="today" />
+    </ds-field>
+    @if (action.error(); as message) {
+    <ds-alert tone="danger">{{ message }}</ds-alert>
+    }
+  </form>
+  }
+  <ng-container ngProjectAs="[dsDialogActions]">
+    <button dsButton variant="primary" type="submit" [attr.form]="formId" [loading]="action.busy()">
+      {{ text().send }}
+    </button>
+  </ng-container>
+</ds-dialog>

@@ -5,8 +5,9 @@ import {
   MonitoringGateway,
   PaymentReview,
   REVIEW_REASON_NAMES,
-  describeReviewReason,
+  describeCode,
 } from '@alvorpay/administration';
+import { SessionStore } from '@alvorpay/authentication';
 import {
   Alert,
   Badge,
@@ -35,6 +36,7 @@ export class Review {
   /** Closed here, or found to have changed, so the page must read the payment again. */
   readonly changed = output<void>();
   private readonly gateway = inject(MonitoringGateway);
+  private readonly session = inject(SessionStore);
   private readonly toaster = inject(Toaster);
   private readonly i18n = inject(I18n);
   private readonly reasonNames = this.i18n.texts(REVIEW_REASON_NAMES);
@@ -50,8 +52,9 @@ export class Review {
     },
   });
   protected readonly reason = computed(() =>
-    describeReviewReason(this.review().reason, this.reasonNames()),
+    describeCode(this.review().reason, this.reasonNames()),
   );
+  protected readonly canClose = computed(() => this.session.can('platform:reviews:write'));
   protected readonly finished = computed(() => !OPEN_STATUSES.includes(this.paymentStatus()));
 
   protected async close(): Promise<void> {

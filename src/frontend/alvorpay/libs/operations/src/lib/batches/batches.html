@@ -1,0 +1,43 @@
+<ds-page-container>
+  <ds-page-header [heading]="text().title" [description]="text().description">
+    <a dsButton routerLink="/reconciliation/items">{{ text().discrepancies }}</a>
+    <a dsButton routerLink="/reconciliation/report">{{ text().report }}</a>
+    <button dsButton type="button" [loading]="list.refreshing()" (click)="list.reload()">
+      {{ text().refresh }}
+    </button>
+    @if (canWrite()) {
+    <op-batch-request (requested)="list.reload()" />
+    }
+  </ds-page-header>
+  @if (hasSimulated()) {
+  <ds-alert tone="warning" [heading]="names().simulated">{{ names().simulatedWarning }}</ds-alert>
+  }
+  <ds-card>
+    <div class="filters">
+      <ds-select
+        class="choice"
+        [label]="text().provider"
+        [options]="providers()"
+        [value]="provider() ?? ''"
+        (valueChange)="narrow({ provider: $event })"
+      />
+      <ds-select
+        class="choice"
+        [label]="text().status"
+        [options]="statuses()"
+        [value]="status() ?? ''"
+        (valueChange)="chooseStatus($event)"
+      />
+    </div>
+    @if (filtered()) {
+    <p class="clear"><a routerLink="/reconciliation">{{ text().clear }}</a></p>
+    } @if (list.error(); as error) {
+    <sh-error-state [error]="error" (retried)="list.reload()" />
+    } @else if (list.loading() || list.rows().length > 0) {
+    <op-batches-table [batches]="list.rows()" [loading]="list.loading()" />
+    } @else {
+    <ds-empty-state icon="reconciliation" [heading]="filtered() ? text().notFound : text().none" />
+    }
+    <sh-list-pagination [list]="list" />
+  </ds-card>
+</ds-page-container>

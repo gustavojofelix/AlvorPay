@@ -1,0 +1,52 @@
+@let person = account();
+
+<ds-dialog [heading]="person.name" [open]="step() === 'choose'" (openChange)="closeChoice($event)">
+  <div class="options">
+    @if (person.staffRole) {
+    <section class="option">
+      <ds-field [label]="text().role" [hint]="text().roleHint">
+        <ds-select [options]="roles()" [value]="role()" (valueChange)="chooseRole($event)" />
+      </ds-field>
+      <button dsButton type="button" [disabled]="role() === person.staffRole" (click)="ask('role')">
+        {{ text().changeRole }}
+      </button>
+    </section>
+    } @if (person.hasSecondFactor) {
+    <section class="option">
+      <h3>{{ text().secondFactor }}</h3>
+      <p>{{ text().secondFactorHint }}</p>
+      <button dsButton type="button" (click)="ask('second-factor')">
+        {{ text().resetSecondFactor }}
+      </button>
+    </section>
+    }
+    <section class="option">
+      <h3>{{ text().access }}</h3>
+      @if (person.status === 'DISABLED') {
+      <button dsButton type="button" (click)="ask('enable')">{{ text().enable }}</button>
+      } @else {
+      <button dsButton variant="danger" type="button" (click)="ask('disable')">
+        {{ text().disable }}
+      </button>
+      }
+    </section>
+  </div>
+</ds-dialog>
+
+@if (question(); as question) {
+<ds-confirm-dialog
+  [heading]="question.heading"
+  [confirmLabel]="question.confirmLabel"
+  [destructive]="question.destructive"
+  [busy]="changing.busy()"
+  [open]="true"
+  (openChange)="$event || closed.emit()"
+  (confirmed)="change()"
+>
+  @for (line of question.lines; track line) {
+  <p>{{ line }}</p>
+  } @if (changing.error(); as message) {
+  <ds-alert tone="danger">{{ message }}</ds-alert>
+  }
+</ds-confirm-dialog>
+}

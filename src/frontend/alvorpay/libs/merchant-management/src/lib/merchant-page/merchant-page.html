@@ -1,16 +1,18 @@
 <ds-page-container>
   <ds-page-header [heading]="heading()" [breadcrumbs]="breadcrumbs()">
-    @if (merchant(); as merchant) {
+    @if (merchant(); as merchant) { @if (canSeePayments()) {
     <a dsButton routerLink="/transactions" [queryParams]="{ merchant: merchant.id }"
       >{{ text().transactions }}</a
     >
+    } @if (canSeeAudit()) {
     <a dsButton routerLink="/audit-logs" [queryParams]="{ merchant: merchant.id }"
       >{{ text().audit }}</a
     >
+    } @if (canWrite()) {
     <button dsButton type="button" (click)="confirming.set(true)">
       {{ merchant.status === 'ACTIVE' ? text().suspend : text().activate }}
     </button>
-    }
+    } }
   </ds-page-header>
 
   @if (statusChange.error(); as message) {
@@ -51,8 +53,12 @@
       </div>
     </dl>
   </ds-card>
+  <mm-verification [merchant]="merchant" (changed)="resource.reload()" />
+  <mm-merchant-profile [profile]="merchant.profile" />
   <mm-payment-methods [merchant]="merchant" (changed)="resource.reload()" />
+  <mm-payment-limits [merchant]="merchant" (changed)="resource.reload()" />
   <mm-merchant-applications [merchant]="merchant" />
+  <mm-merchant-members [merchantId]="merchant.id" />
 
   <ds-confirm-dialog
     [destructive]="merchant.status === 'ACTIVE'"

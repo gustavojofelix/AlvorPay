@@ -1,0 +1,23 @@
+<ds-card [heading]="text().title">
+  @if (events.error(); as error) {
+  <sh-error-state [error]="error" (retried)="events.reload()" />
+  } @else if (events.hasValue()) {
+  <ol class="events">
+    @for (event of events.value(); track $index) {
+    <li class="event">
+      <pay-status-badge [status]="event.status" />
+      <span>
+        {{ describe(event.source) }} @if (event.reason; as reason) {
+        <span class="reason">{{ reason }}</span>
+        }
+      </span>
+      <time class="date" [attr.datetime]="event.occurredAt"
+        >{{ format.dateTime(event.occurredAt) }}</time
+      >
+    </li>
+    }
+  </ol>
+  } @else {
+  <ds-skeleton class="placeholder" />
+  }
+</ds-card>

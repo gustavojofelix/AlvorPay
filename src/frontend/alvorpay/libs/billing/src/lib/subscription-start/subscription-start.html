@@ -1,0 +1,35 @@
+<button dsButton variant="primary" type="button" (click)="start()">{{ text().start }}</button>
+
+<ds-dialog [heading]="text().start" [(open)]="open">
+  @if (open()) {
+  <form class="form" novalidate [id]="formId" [formGroup]="form" (ngSubmit)="send()">
+    <p>{{ text().explanation }}</p>
+    @if (plans.error(); as error) {
+    <sh-error-state [error]="error" (retried)="plans.reload()" />
+    } @else if (plans.hasValue() && options().length === 0) {
+    <ds-alert tone="warning">{{ text().noPlan }}</ds-alert>
+    }
+    <adm-merchant-picker [merchantId]="merchantId()" (chosen)="merchantId.set($event)" />
+    <ds-field [label]="text().plan" [error]="errorOf('plan')">
+      <ds-select formControlName="plan" [options]="options()" [placeholder]="text().choosePlan" />
+    </ds-field>
+    <ds-field [label]="text().startsOn" [hint]="text().startsOnHint" [error]="errorOf('startsOn')">
+      <ds-date-picker formControlName="startsOn" [min]="firstDay" />
+    </ds-field>
+    @if (problem() ?? starting.error(); as message) {
+    <ds-alert role="alert" tone="danger">{{ message }}</ds-alert>
+    }
+  </form>
+  }
+  <ng-container ngProjectAs="[dsDialogActions]">
+    <button
+      dsButton
+      variant="primary"
+      type="submit"
+      [attr.form]="formId"
+      [loading]="starting.busy()"
+    >
+      {{ text().send }}
+    </button>
+  </ng-container>
+</ds-dialog>

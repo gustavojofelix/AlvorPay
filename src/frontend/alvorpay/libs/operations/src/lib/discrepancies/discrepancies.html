@@ -1,0 +1,44 @@
+<ds-page-container>
+  <ds-page-header
+    [heading]="heading()"
+    [description]="text().description"
+    [breadcrumbs]="breadcrumbs()"
+  >
+    <button dsButton type="button" [loading]="list.refreshing()" (click)="list.reload()">
+      {{ text().refresh }}
+    </button>
+  </ds-page-header>
+  <ds-card>
+    <div class="filters">
+      <ds-select
+        class="choice"
+        [label]="text().show"
+        [options]="choices()"
+        [value]="show() ?? ''"
+        (valueChange)="chooseShown($event)"
+      />
+      <ds-select
+        class="choice"
+        [label]="text().finding"
+        [options]="findings()"
+        [value]="finding() ?? ''"
+        (valueChange)="chooseFinding($event)"
+      />
+    </div>
+    @if (filtered()) {
+    <p class="clear">
+      @if (batch()) { {{ text().oneBatch }} }
+      <a routerLink="/reconciliation/items">{{ text().clear }}</a>
+    </p>
+    } @if (list.error(); as error) {
+    <sh-error-state [error]="error" (retried)="list.reload()" />
+    } @else if (list.loading() || list.rows().length > 0) {
+    <op-items-table [items]="list.rows()" [loading]="list.loading()" (changed)="list.reload()" />
+    } @else if (filtered()) {
+    <ds-empty-state icon="search" [heading]="text().notFound" />
+    } @else {
+    <ds-empty-state icon="success" [heading]="text().none" />
+    }
+    <sh-list-pagination [list]="list" />
+  </ds-card>
+</ds-page-container>

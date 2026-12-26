@@ -47,7 +47,7 @@ describe('demo payments', () => {
     const { items } = await list({ limit: 60 });
     const gateway = TestBed.inject(PaymentsGateway);
     const last = items[59];
-    expect(await firstValueFrom(gateway.get('a', last.id))).toEqual(last);
+    expect(await firstValueFrom(gateway.get('a', last.id))).toMatchObject(last);
     for (const [merchantId, id] of [
       ['b', last.id],
       ['a', 'nonsense'],

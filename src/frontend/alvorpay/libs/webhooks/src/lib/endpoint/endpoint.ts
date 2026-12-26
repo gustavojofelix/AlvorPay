@@ -1,6 +1,8 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
+  effect,
   inject,
   input,
   linkedSignal,
@@ -10,33 +12,48 @@ import {
 import { rxResource } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { Observable, firstValueFrom } from 'rxjs';
+import { SessionStore } from '@alvorpay/authentication';
 import {
   Alert,
+  Badge,
   Button,
   Card,
+  CheckboxGroup,
   ConfirmDialog,
+  Dialog,
   Field,
   Input,
   Skeleton,
   Toaster,
 } from '@alvorpay/design-system/components';
-import { Formatter, I18n, toApiError } from '@alvorpay/shared/services';
-import { ERROR_TEXTS, ErrorState, NewSecret } from '@alvorpay/shared/ui';
-import { MAX_ACTIVE_SECRETS } from '../webhook';
+import { Formatter, I18n } from '@alvorpay/shared/services';
+import { ErrorState, NewSecret, describeError } from '@alvorpay/shared/ui';
+import { MAX_ACTIVE_SECRETS, WEBHOOK_EVENTS, WebhookEndpoint } from '../webhook';
 import { isAcceptableAddress } from '../webhook-address';
 import { WebhooksGateway } from '../webhooks-gateway';
 import { ENDPOINT_TEXTS } from './texts';
 
-type Action = 'register' | 'add' | 'revoke' | 'remove';
+type Action = 'register' | 'change' | 'status' | 'add' | 'revoke' | 'remove';
+
+/** The results. Most applications do not need the steps in between. */
+const USUAL_EVENTS = [
+  'payment.succeeded',
+  'payment.failed',
+  'payment.expired',
+  'payment.cancelled',
+];
 
 /** The address and signing secrets of one application. */
 @Component({
   selector: 'wh-endpoint',
   imports: [
     Alert,
+    Badge,
     Button,
     Card,
+    CheckboxGroup,
     ConfirmDialog,
+    Dialog,
     ErrorState,
     Field,
     Input,
@@ -57,7 +74,8 @@ export class Endpoint {
   private readonly i18n = inject(I18n);
   protected readonly format = inject(Formatter);
   protected readonly text = this.i18n.texts(ENDPOINT_TEXTS);
-  protected readonly errorTexts = this.i18n.texts(ERROR_TEXTS);
+  private readonly session = inject(SessionStore);
+  protected readonly canWrite = computed(() => this.session.can('webhooks:write'));
   protected readonly maxSecrets = MAX_ACTIVE_SECRETS;
 
   protected readonly form = new FormGroup({
@@ -65,7 +83,12 @@ export class Endpoint {
       nonNullable: true,
       validators: (control) => (isAcceptableAddress(control.value.trim()) ? null : { url: true }),
     }),
+    events: new FormControl<readonly string[]>(USUAL_EVENTS, {
+      nonNullable: true,
+      validators: ({ value }) => (value.length > 0 ? null : { required: true }),
+    }),
   });
+  protected readonly events = WEBHOOK_EVENTS.map((event) => ({ value: event, label: event }));
   protected readonly resource = rxResource({
     params: () => this.applicationId(),
     stream: ({ params }) => this.gateway.endpoint(params),
@@ -89,16 +112,67 @@ export class Endpoint {
     computation: () => false,
   });
 
+  protected readonly editing = linkedSignal({
+    source: this.applicationId,
+    computation: () => false,
+  });
+
+  constructor() {
+    // What was typed for one application must not be offered for another.
+    effect(() => {
+      this.applicationId();
+      this.form.reset();
+    });
+  }
+
   protected async register(): Promise<void> {
     this.form.markAllAsTouched();
     if (this.form.invalid) {
       return;
     }
-    const url = this.form.getRawValue().url.trim();
-    if (await this.create('register', (id) => this.gateway.register(id, url))) {
+    const { url, events } = this.values();
+    if (await this.create('register', (id) => this.gateway.register(id, url, events))) {
       this.form.reset();
       this.changed.emit();
     }
+  }
+
+  protected edit({ url, events }: WebhookEndpoint): void {
+    this.form.reset({ url, events });
+    this.editing.set(true);
+  }
+
+  /** Sends only what is different, because each part has its own request. */
+  protected async save(endpoint: WebhookEndpoint): Promise<void> {
+    this.form.markAllAsTouched();
+    if (this.form.invalid) {
+      return;
+    }
+    const { url, events } = this.values();
+    const moved =
+      url === endpoint.url ||
+      (await this.run('change', (id) => this.gateway.changeAddress(id, url))) !== null;
+    const chosen =
+      moved &&
+      (events.join() === endpoint.events.join() ||
+        (await this.run('change', (id) => this.gateway.chooseEvents(id, events))) !== null);
+    this.editing.set(false);
+    this.form.reset();
+    if (chosen) {
+      this.toaster.show(this.text().saved);
+    }
+  }
+
+  protected async toggle({ status }: WebhookEndpoint): Promise<void> {
+    const next = status === 'ACTIVE' ? 'PAUSED' : 'ACTIVE';
+    if (await this.run('status', (id) => this.gateway.changeStatus(id, next))) {
+      this.toaster.show(next === 'PAUSED' ? this.text().paused : this.text().resumed);
+    }
+  }
+
+  private values() {
+    const { url, events } = this.form.getRawValue();
+    return { url: url.trim(), events };
   }
 
   protected addSecret(): Promise<boolean> {
@@ -156,7 +230,7 @@ export class Endpoint {
       return isCurrent() ? { value } : null;
     } catch (error) {
       if (isCurrent()) {
-        this.error.set(this.errorTexts().kinds[toApiError(error).kind]);
+        this.error.set(describeError(error, this.i18n));
       }
       return null;
     } finally {

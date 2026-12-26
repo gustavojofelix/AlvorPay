@@ -1,0 +1,103 @@
+<ds-card [heading]="provider().name">
+  <div class="badges" dsCardActions>
+    @if (readiness(); as look) {
+    <ds-badge [tone]="look.tone" [icon]="look.icon">{{ look.label }}</ds-badge>
+    } @if (provider().isConfigured && !provider().isEnabled) {
+    <ds-badge tone="danger" icon="cancelled">{{ text().off }}</ds-badge>
+    }
+  </div>
+  @if (isSimulated()) {
+  <ds-alert class="notice" tone="warning">{{ text().simulatedWarning }}</ds-alert>
+  } @if (provider().disabledReason; as reason) {
+  <ds-alert class="notice" tone="danger">{{ text().disabledReason(reason) }}</ds-alert>
+  }
+  <dl class="fields">
+    <div>
+      <dt>{{ text().code }}</dt>
+      <dd class="id">{{ provider().code }}</dd>
+    </div>
+    <div>
+      <dt>{{ text().configured }}</dt>
+      <dd>{{ provider().isConfigured ? text().yes : text().no }}</dd>
+    </div>
+    <div>
+      <dt>{{ text().acceptsPayments }}</dt>
+      <dd>{{ acceptance() }}</dd>
+    </div>
+    <div>
+      <dt>{{ text().health }}</dt>
+      <dd>
+        @if (provider().isConfigured) {
+        <adm-status-badge kind="health" [status]="provider().health" />
+        } @else { – }
+      </dd>
+    </div>
+    <div>
+      <dt>{{ text().planned }}</dt>
+      <dd>{{ namesOf(provider().plannedMethods) }}</dd>
+    </div>
+    <div>
+      <dt>{{ text().routed }}</dt>
+      <dd>{{ namesOf(provider().routedMethods) }}</dd>
+    </div>
+    @if (provider().lastAnswerAt; as lastAnswerAt) {
+    <div>
+      <dt>{{ text().lastAnswer }}</dt>
+      <dd>
+        <time [attr.datetime]="lastAnswerAt">{{ format.dateTime(lastAnswerAt) }}</time>
+      </dd>
+    </div>
+    } @if (provider().lastFaultAt; as lastFaultAt) {
+    <div>
+      <dt>{{ text().lastFault }}</dt>
+      <dd>
+        <time [attr.datetime]="lastFaultAt">{{ format.dateTime(lastFaultAt) }}</time>
+      </dd>
+    </div>
+    }
+    <div class="wide">
+      <dt>{{ text().capabilities }}</dt>
+      <dd>{{ capabilities() }}</dd>
+    </div>
+    <div class="wide">
+      <dt>{{ text().note }}</dt>
+      <!-- The backend writes it in English. -->
+      <dd lang="en">{{ provider().note }}</dd>
+    </div>
+  </dl>
+  @if (canChange() && provider().isConfigured) {
+  <button dsButton class="change" type="button" (click)="start()">
+    {{ provider().isEnabled ? text().turnOff : text().turnOn }}
+  </button>
+  }
+</ds-card>
+
+@if (canChange()) {
+<adm-note-dialog
+  destructive
+  [heading]="text().turnOffTitle(provider().name)"
+  [label]="text().reason"
+  [hint]="text().reasonHint"
+  [confirmLabel]="text().turnOff"
+  [maxLength]="maxNoteLength"
+  [busy]="change.busy()"
+  [error]="change.error()"
+  [(open)]="turningOff"
+  (confirmed)="set(false, $event)"
+>
+  <p>{{ text().turnOffWarning }}</p>
+</adm-note-dialog>
+
+<ds-confirm-dialog
+  [heading]="text().turnOnTitle(provider().name)"
+  [confirmLabel]="text().turnOn"
+  [busy]="change.busy()"
+  [(open)]="turningOn"
+  (confirmed)="set(true, null)"
+>
+  <p>{{ text().turnOnWarning }}</p>
+  @if (change.error(); as message) {
+  <ds-alert tone="danger">{{ message }}</ds-alert>
+  }
+</ds-confirm-dialog>
+}

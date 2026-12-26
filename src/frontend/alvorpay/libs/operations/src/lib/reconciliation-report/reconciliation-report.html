@@ -1,0 +1,50 @@
+<ds-page-container>
+  <ds-page-header
+    [heading]="text().title"
+    [description]="text().description(maxDays)"
+    [breadcrumbs]="breadcrumbs()"
+  />
+  <ds-card>
+    <div class="filters">
+      <ds-field [label]="text().from">
+        <ds-date-picker [max]="today" [value]="from()" (valueChange)="from.set($event)" />
+      </ds-field>
+      <ds-field [label]="text().to">
+        <ds-date-picker [max]="today" [value]="to()" (valueChange)="to.set($event)" />
+      </ds-field>
+      <ds-field [label]="text().provider">
+        <ds-select
+          [options]="providers()"
+          [value]="provider()"
+          (valueChange)="provider.set($event)"
+        />
+      </ds-field>
+    </div>
+    @if (!range()) {
+    <ds-alert role="alert" tone="danger">{{ text().invalidRange(maxDays) }}</ds-alert>
+    }
+  </ds-card>
+  @if (range()) { @if (report.error(); as error) {
+  <ds-card><sh-error-state [error]="error" (retried)="report.reload()" /></ds-card>
+  } @else if (report.hasValue()) { @let result = report.value(); @if (result.containsSimulatedMoney)
+  {
+  <ds-alert tone="warning" [heading]="names().simulated">{{ names().simulatedWarning }}</ds-alert>
+  }
+  <ds-card [heading]="text().totals">
+    @if (result.totals.length > 0) {
+    <op-finding-totals [totals]="result.totals" />
+    } @else {
+    <ds-empty-state icon="reconciliation" [heading]="text().noTotals" />
+    }
+  </ds-card>
+  <ds-card [heading]="text().days">
+    @if (result.batches.length > 0) {
+    <op-batches-table [batches]="result.batches" />
+    } @else {
+    <ds-empty-state icon="reconciliation" [heading]="text().none" />
+    }
+  </ds-card>
+  } @else {
+  <ds-card aria-busy="true"><ds-skeleton class="placeholder" /></ds-card>
+  } }
+</ds-page-container>

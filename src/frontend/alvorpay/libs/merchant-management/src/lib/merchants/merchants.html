@@ -1,8 +1,10 @@
 <ds-page-container>
   <ds-page-header [heading]="text().title" [description]="text().description">
+    @if (canWrite()) {
     <button dsButton variant="primary" type="button" (click)="openRegistration()">
       {{ text().register }}
     </button>
+    }
   </ds-page-header>
 
   <ds-card>
@@ -15,6 +17,13 @@
         [options]="statuses()"
         [value]="status() ?? ''"
         (valueChange)="chooseStatus($event)"
+      />
+      <ds-select
+        class="status"
+        [label]="text().verification"
+        [options]="verifications()"
+        [value]="verification() ?? ''"
+        (valueChange)="chooseVerification($event)"
       />
     </form>
     @if (filtered()) {
@@ -33,6 +42,9 @@
       </ng-template>
       <ng-template dsCell="status" [dsCellOf]="list.rows()" let-merchant>
         <adm-merchant-status-badge [status]="merchant.status" />
+      </ng-template>
+      <ng-template dsCell="verification" [dsCellOf]="list.rows()" let-merchant>
+        <adm-status-badge kind="verification" [status]="merchant.verification" />
       </ng-template>
       <ng-template dsCell="methods" [dsCellOf]="list.rows()" let-merchant>
         {{ methodsOf(merchant) }}

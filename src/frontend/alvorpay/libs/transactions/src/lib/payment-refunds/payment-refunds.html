@@ -1,0 +1,61 @@
+<ds-card [heading]="text().title">
+  @if (canRefund()) {
+  <button dsButton dsCardActions small type="button" (click)="start()">{{ text().start }}</button>
+  } @if (refunds.error(); as error) {
+  <sh-error-state [error]="error" (retried)="refunds.reload()" />
+  } @else if (refunds.hasValue()) { @if (refunds.value().length > 0) {
+  <ul class="refunds">
+    @for (refund of refunds.value(); track refund.id) {
+    <li class="refund">
+      <strong>{{ format.money(refund.amount) }}</strong>
+      <pay-refund-status-badge [status]="refund.status" />
+      <time class="date" [attr.datetime]="refund.createdAt"
+        >{{ format.dateTime(refund.createdAt) }}</time
+      >
+      <p class="reason">{{ refund.reason }}</p>
+      @if (refund.failureReason; as reason) {
+      <p class="reason">{{ text().failure(reason) }}</p>
+      }
+    </li>
+    }
+  </ul>
+  } @else {
+  <p class="reason">{{ text().noneForPayment }}</p>
+  } } @else {
+  <ds-skeleton class="placeholder" />
+  }
+</ds-card>
+
+<ds-dialog [heading]="text().start" [(open)]="open">
+  <form id="refund" class="form" novalidate [formGroup]="form" (ngSubmit)="send()">
+    <p>{{ text().explanation }}</p>
+    <ds-field
+      [label]="text().amount"
+      [hint]="text().amountHint(format.money(remaining()))"
+      [error]="
+        form.controls.amount.touched && form.controls.amount.invalid
+          ? text().amountError(format.money(remaining()))
+          : null
+      "
+    >
+      <ds-input autocomplete="off" formControlName="amount" />
+    </ds-field>
+    <ds-field
+      [label]="text().reason"
+      [hint]="text().reasonHint"
+      [error]="
+        form.controls.reason.touched && form.controls.reason.invalid ? text().reasonError : null
+      "
+    >
+      <ds-text-area formControlName="reason" [rows]="3" />
+    </ds-field>
+    @if (action.error(); as message) {
+    <ds-alert tone="danger">{{ message }}</ds-alert>
+    }
+  </form>
+  <ng-container ngProjectAs="[dsDialogActions]">
+    <button dsButton variant="primary" type="submit" form="refund" [loading]="action.busy()">
+      {{ text().send }}
+    </button>
+  </ng-container>
+</ds-dialog>

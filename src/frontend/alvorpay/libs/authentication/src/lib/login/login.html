@@ -22,7 +22,9 @@
   </p>
   @if (!staff()) {
   <p class="aside">
-    {{ text().login.noAccount }} <a routerLink="/register">{{ text().login.register }}</a>
+    {{ text().login.noAccount }} @if (acceptsRegistrations) {
+    <a routerLink="/register">{{ text().login.register }}</a>
+    } @else { {{ text().login.byInvitation }} }
   </p>
   }
 </auth-page>

@@ -1,0 +1,19 @@
+<ds-card [heading]="text().title">
+  <ol class="events">
+    @for (event of events(); track $index) {
+    <li class="event">
+      <pay-status-badge [status]="event.status" />
+      <span>
+        {{ describe(event.source) }} @if (event.reason; as reason) {
+        <span class="secondary">{{ reason }}</span>
+        }
+      </span>
+      <time class="secondary date" [attr.datetime]="event.occurredAt"
+        >{{ format.dateTime(event.occurredAt) }}</time
+      >
+    </li>
+    } @empty {
+    <li class="secondary">{{ text().none }}</li>
+    }
+  </ol>
+</ds-card>

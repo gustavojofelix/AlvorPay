@@ -1,0 +1,77 @@
+<ds-page-container>
+  <ds-page-header [heading]="heading()" [breadcrumbs]="breadcrumbs()">
+    @if (resource.hasValue()) {
+    <a dsButton routerLink="/reconciliation/items" [queryParams]="{ batch: id(), show: 'all' }"
+      >{{ text().items }}</a
+    >
+    <button dsButton type="button" [loading]="resource.isLoading()" (click)="resource.reload()">
+      {{ text().refresh }}
+    </button>
+    }
+  </ds-page-header>
+
+  @if (resource.error(); as error) {
+  <ds-card><sh-error-state [error]="error" (retried)="resource.reload()" /></ds-card>
+  } @else if (resource.hasValue()) { @let details = resource.value(); @let batch = details.batch;
+  @if (batch.isSimulated) {
+  <ds-alert tone="warning" [heading]="names().simulated">{{ names().simulatedWarning }}</ds-alert>
+  } @switch (batch.status) { @case ('PENDING') {
+  <ds-alert tone="info">{{ text().pending }}</ds-alert>
+  } @case ('SUPERSEDED') {
+  <ds-alert tone="neutral">{{ text().superseded }}</ds-alert>
+  } @case ('FAILED') {
+  <ds-alert tone="danger">{{ text().failed(describe(batch.failureReason)) }}</ds-alert>
+  } }
+  <ds-card [heading]="text().information">
+    <dl class="fields">
+      <div>
+        <dt>{{ text().provider }}</dt>
+        <dd>
+          @if (batch.isSimulated) {
+          <op-provider-name [code]="mock" />
+          } @else { {{ batch.provider }} }
+        </dd>
+      </div>
+      <div>
+        <dt>{{ text().status }}</dt>
+        <dd><adm-status-badge kind="batch" [status]="batch.status" /></dd>
+      </div>
+      <div>
+        <dt>{{ text().entries }}</dt>
+        <dd>{{ format.number(batch.entries) }}</dd>
+      </div>
+      <div>
+        <dt>{{ text().matched }}</dt>
+        <dd>{{ format.number(batch.matched) }}</dd>
+      </div>
+      <div>
+        <dt>{{ text().discrepancies }}</dt>
+        <dd>{{ format.number(batch.discrepancies) }}</dd>
+      </div>
+      <div>
+        <dt>{{ text().createdAt }}</dt>
+        <dd>
+          <time [attr.datetime]="batch.createdAt">{{ format.dateTime(batch.createdAt) }}</time>
+        </dd>
+      </div>
+      @if (batch.finishedAt; as finishedAt) {
+      <div>
+        <dt>{{ text().finishedAt }}</dt>
+        <dd>
+          <time [attr.datetime]="finishedAt">{{ format.dateTime(finishedAt) }}</time>
+        </dd>
+      </div>
+      }
+    </dl>
+  </ds-card>
+  <ds-card [heading]="text().totals">
+    @if (details.totals.length > 0) {
+    <op-finding-totals [totals]="details.totals" />
+    } @else {
+    <ds-empty-state icon="reconciliation" [heading]="text().noTotals" />
+    }
+  </ds-card>
+  } @else {
+  <ds-card aria-busy="true"><ds-skeleton class="placeholder" /></ds-card>
+  }
+</ds-page-container>

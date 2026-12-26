@@ -1,0 +1,63 @@
+<ds-page-container>
+  <ds-page-header [heading]="heading()" [breadcrumbs]="breadcrumbs()" />
+  @if (resource.error(); as error) {
+  <ds-card><sh-error-state [error]="error" (retried)="resource.reload()" /></ds-card>
+  } @else if (invoice(); as invoice) {
+  <ds-card>
+    <dl class="fields">
+      <div>
+        <dt>{{ text().status }}</dt>
+        <dd><mc-invoice-status-badge [status]="invoice.status" /></dd>
+      </div>
+      <div>
+        <dt>{{ text().period }}</dt>
+        <dd>
+          {{ format.day(invoice.periodStart, 'long') }} – {{ format.day(invoice.periodEnd, 'long')
+          }}
+        </dd>
+      </div>
+      @if (invoice.dueOn; as dueOn) {
+      <div>
+        <dt>{{ text().dueOn }}</dt>
+        <dd>{{ format.day(dueOn, 'long') }}</dd>
+      </div>
+      }
+      <div>
+        <dt>{{ text().net }}</dt>
+        <dd>{{ format.money(invoice.net) }}</dd>
+      </div>
+      <div>
+        <dt>{{ text().tax }}</dt>
+        <dd>{{ format.money(invoice.tax) }}</dd>
+      </div>
+      <div>
+        <dt>{{ text().total }}</dt>
+        <dd>
+          <strong>{{ format.money(invoice.total) }}</strong>
+        </dd>
+      </div>
+    </dl>
+  </ds-card>
+  <ds-card [heading]="text().lines">
+    <ds-data-table [caption]="text().lines" [columns]="columns()" [rows]="rows()">
+      <ng-template dsCell="description" [dsCellOf]="rows()" let-row
+        >{{ row.description }}</ng-template
+      >
+      <ng-template dsCell="quantity" [dsCellOf]="rows()" let-row
+        >{{ format.number(row.quantity) }}</ng-template
+      >
+      <ng-template dsCell="unitPrice" [dsCellOf]="rows()" let-row
+        >{{ format.money(row.unitPrice) }}</ng-template
+      >
+      <ng-template dsCell="tax" [dsCellOf]="rows()" let-row
+        >{{ format.money(row.tax) }}</ng-template
+      >
+      <ng-template dsCell="net" [dsCellOf]="rows()" let-row
+        >{{ format.money(row.net) }}</ng-template
+      >
+    </ds-data-table>
+  </ds-card>
+  } @else {
+  <ds-card aria-busy="true"><ds-skeleton class="placeholder" /></ds-card>
+  }
+</ds-page-container>

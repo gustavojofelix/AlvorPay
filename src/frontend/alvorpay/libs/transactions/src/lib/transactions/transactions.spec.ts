@@ -96,6 +96,23 @@ describe('TransactionsPage', () => {
     expect(page().querySelector('input')?.value).toBe('');
   });
 
+  it('filters by status, method and days from the address', async () => {
+    await open('/transactions?status=FAILED&method=MPESA&from=2026-03-01&to=2026-03-02');
+    expect(payments.list).toHaveBeenCalledWith({
+      merchantId: 'a',
+      limit: 20,
+      status: 'FAILED',
+      method: 'MPESA',
+      from: '2026-03-01',
+      to: '2026-03-02',
+    });
+  });
+
+  it('ignores a filter that does not exist', async () => {
+    await open('/transactions?status=NONSENSE');
+    expect(payments.list).toHaveBeenCalledWith({ merchantId: 'a', limit: 20 });
+  });
+
   it('starts again when another merchant is chosen', async () => {
     await open('/transactions?reference=FT-1&cursor=c1');
     TestBed.inject(SessionStore).chooseMerchant('b');

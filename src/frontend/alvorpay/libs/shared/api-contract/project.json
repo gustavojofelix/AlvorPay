@@ -1,0 +1,9 @@
+{
+  "name": "shared-api-contract",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/shared/api-contract/src",
+  "prefix": "sh",
+  "projectType": "library",
+  "tags": ["type:model", "scope:shared"],
+  "targets": {}
+}

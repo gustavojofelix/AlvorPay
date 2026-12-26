@@ -4,12 +4,12 @@
 </ds-field>
 } @else if (store.resource.error(); as error) {
 <ds-card><sh-error-state [error]="error" (retried)="store.resource.reload()" /></ds-card>
-} @else if (store.resource.hasValue()) {
+} @else if (store.resource.hasValue() || !session.merchant()) {
 <ds-card>
   <ds-empty-state
     icon="applications"
     [heading]="text().none"
-    [description]="text().noneDescription"
+    [description]="session.merchant() ? text().noneDescription : text().noMerchant"
   />
 </ds-card>
 } @else {

@@ -18,44 +18,8 @@
     </div>
   </ds-card>
 
-  @if (session.merchant(); as merchant) {
-  <ds-card [heading]="text().merchant" [description]="text().readOnly">
-    @if (merchant.status === 'SUSPENDED') {
-    <ds-alert class="suspended" tone="warning">{{ text().suspended }}</ds-alert>
-    }
-    <dl class="fields">
-      <div>
-        <dt>{{ text().name }}</dt>
-        <dd>{{ merchant.name }}</dd>
-      </div>
-      <div>
-        <dt>{{ text().status }}</dt>
-        <dd>
-          <ds-badge
-            [tone]="merchant.status === 'ACTIVE' ? 'success' : 'warning'"
-            [icon]="merchant.status === 'ACTIVE' ? 'success' : 'warning'"
-            >{{ text().statuses[merchant.status] }}</ds-badge
-          >
-        </dd>
-      </div>
-      <div class="wide">
-        <dt>{{ text().merchantId }}</dt>
-        <dd class="id">{{ merchant.id }}</dd>
-      </div>
-    </dl>
-  </ds-card>
-  } @if (session.user(); as user) {
-  <ds-card [heading]="text().account" [description]="text().readOnly">
-    <dl class="fields">
-      <div>
-        <dt>{{ text().name }}</dt>
-        <dd>{{ user.name }}</dd>
-      </div>
-      <div>
-        <dt>{{ text().email }}</dt>
-        <dd>{{ user.email }}</dd>
-      </div>
-    </dl>
-  </ds-card>
+  @if (business() && session.merchant(); as merchant) {
+  <mc-business-settings [merchantId]="merchant.id" />
   }
+  <mc-account-settings />
 </ds-page-container>

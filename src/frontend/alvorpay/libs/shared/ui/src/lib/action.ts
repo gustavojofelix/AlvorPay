@@ -1,25 +1,24 @@
 import { computed, inject, linkedSignal, signal } from '@angular/core';
 import { Observable, firstValueFrom } from 'rxjs';
-import { ApiErrorKind } from '@alvorpay/shared/models';
-import { I18n, toApiError } from '@alvorpay/shared/services';
-import { ERROR_TEXTS } from './error-state/error-texts';
+import { I18n } from '@alvorpay/shared/services';
+import { describeError } from './error-state/error-code-texts';
 
 /**
  * One change that a page can ask for: whether it is running, and why it failed.
  * Create it with the page. When its owner changes, such as the merchant shown, the error goes too.
  */
 export class Action {
-  private readonly texts = inject(I18n).texts(ERROR_TEXTS);
+  private readonly i18n = inject(I18n);
   private readonly running = signal(false);
   private readonly failure = linkedSignal({
     source: () => this.owner(),
-    computation: (): ApiErrorKind | null => null,
+    computation: (): { readonly cause: unknown } | null => null,
   });
 
   readonly busy = this.running.asReadonly();
   readonly error = computed(() => {
-    const kind = this.failure();
-    return kind && this.texts().kinds[kind];
+    const failure = this.failure();
+    return failure && describeError(failure.cause, this.i18n);
   });
 
   constructor(private readonly owner: () => unknown = () => null) {}
@@ -37,7 +36,7 @@ export class Action {
       return this.owner() === owner ? { value } : null;
     } catch (error) {
       if (this.owner() === owner) {
-        this.failure.set(toApiError(error).kind);
+        this.failure.set({ cause: error });
       }
       return null;
     } finally {

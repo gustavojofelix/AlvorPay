@@ -1,0 +1,42 @@
+@if (recoveryCodes().length > 0) {
+<auth-page [heading]="text().recovery.title" [description]="text().recovery.description">
+  <ds-alert tone="warning">{{ text().recovery.once }}</ds-alert>
+  <ds-code-block [label]="text().recovery.label" [code]="recoveryCodes().join('\n')" />
+  <button dsButton block type="button" variant="primary" (click)="finish()">
+    {{ text().recovery.done }}
+  </button>
+</auth-page>
+} @else {
+<auth-page
+  [heading]="needsSetup ? text().secondFactor.setupTitle : text().secondFactor.title"
+  [description]="
+    needsSetup ? text().secondFactor.setupDescription : text().secondFactor.description
+  "
+  [error]="submission.error()"
+>
+  @if (setup.error(); as error) {
+  <sh-error-state [error]="error" (retried)="setup.reload()" />
+  } @else if (setup.isLoading()) {
+  <ds-skeleton class="placeholder" />
+  } @else { @if (setup.value(); as key) {
+  <auth-qr-code [value]="key.uri" [label]="text().secondFactor.qrCode" />
+  <ds-code-block wrap [label]="text().secondFactor.key" [code]="key.key" />
+  }
+  <form class="form" novalidate [formGroup]="form" (ngSubmit)="confirm()">
+    <ds-field
+      [label]="text().secondFactor.code"
+      [hint]="needsSetup ? text().secondFactor.setupCodeHint : text().secondFactor.codeHint"
+      [error]="submission.fieldError(form.controls.code)"
+    >
+      <ds-input autocomplete="one-time-code" formControlName="code" />
+    </ds-field>
+    <button dsButton block type="submit" variant="primary" [loading]="submission.sending()">
+      {{ text().secondFactor.submit }}
+    </button>
+  </form>
+  }
+  <p class="aside">
+    <a routerLink="/login">{{ text().backToSignIn }}</a>
+  </p>
+</auth-page>
+}

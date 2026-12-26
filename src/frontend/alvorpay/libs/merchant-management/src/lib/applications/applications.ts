@@ -1,6 +1,10 @@
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { MerchantAdministrationGateway, MerchantApplication } from '@alvorpay/administration';
+import {
+  MerchantAdministrationGateway,
+  MerchantApplication,
+  MerchantPicker,
+} from '@alvorpay/administration';
 import { Button, Card, EmptyState } from '@alvorpay/design-system/components';
 import { PageContainer, PageHeader } from '@alvorpay/design-system/layouts';
 import {
@@ -19,17 +23,17 @@ const TEXTS = defineTranslations({
     description:
       'Os sistemas dos comerciantes que usam a API. Registe uma nova na página do comerciante.',
     refresh: 'Atualizar',
-    oneMerchant: 'Só um comerciante',
-    clear: 'Ver todas',
+    clear: 'Limpar filtros',
     none: 'Ainda não há aplicações',
+    noneOfMerchant: 'Este comerciante ainda não tem aplicações',
   },
   en: {
     title: 'Applications',
     description: 'The systems of merchants that use the API. Register one on the merchant’s page.',
     refresh: 'Refresh',
-    oneMerchant: 'One merchant only',
-    clear: 'See all',
+    clear: 'Clear filters',
     none: 'There are no applications yet',
+    noneOfMerchant: 'This merchant has no applications yet',
   },
 });
 
@@ -42,6 +46,7 @@ const TEXTS = defineTranslations({
     EmptyState,
     ErrorState,
     ListPagination,
+    MerchantPicker,
     PageContainer,
     PageHeader,
     RouterLink,

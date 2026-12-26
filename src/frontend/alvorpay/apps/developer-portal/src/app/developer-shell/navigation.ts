@@ -1,4 +1,4 @@
-import { SidebarItem } from '@alvorpay/design-system/layouts';
+import { PortalItem } from '@alvorpay/navigation';
 import { defineTranslations } from '@alvorpay/shared/services';
 
 export const NAVIGATION_TEXTS = defineTranslations({
@@ -40,7 +40,7 @@ type TextKey = keyof (typeof NAVIGATION_TEXTS)['pt'];
 
 interface Section {
   readonly heading: TextKey;
-  readonly items: readonly (Omit<SidebarItem, 'label'> & { readonly text: TextKey })[];
+  readonly items: readonly (Omit<PortalItem, 'label'> & { readonly text: TextKey })[];
 }
 
 export const NAVIGATION: readonly Section[] = [
@@ -58,16 +58,27 @@ export const NAVIGATION: readonly Section[] = [
   {
     heading: 'testing',
     items: [
-      { text: 'sandbox', icon: 'sandbox', link: '/sandbox', exact: true },
-      { text: 'sandboxTransactions', icon: 'transactions', link: '/sandbox/transactions' },
+      {
+        text: 'sandbox',
+        icon: 'sandbox',
+        link: '/sandbox',
+        exact: true,
+        permission: 'payments:write',
+      },
+      {
+        text: 'sandboxTransactions',
+        icon: 'transactions',
+        link: '/sandbox/transactions',
+        permission: 'payments:read',
+      },
       { text: 'logs', icon: 'logs', link: '/logs' },
     ],
   },
   {
     heading: 'configuration',
     items: [
-      { text: 'apiKeys', icon: 'apiKey', link: '/api-keys' },
-      { text: 'webhooks', icon: 'webhooks', link: '/webhooks' },
+      { text: 'apiKeys', icon: 'apiKey', link: '/api-keys', permission: 'credentials:read' },
+      { text: 'webhooks', icon: 'webhooks', link: '/webhooks', permission: 'webhooks:read' },
     ],
   },
 ];

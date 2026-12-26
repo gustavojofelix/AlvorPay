@@ -1,0 +1,25 @@
+.refunds {
+  display: grid;
+  gap: var(--ap-space-4);
+}
+
+.refund {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ap-space-1) var(--ap-space-3);
+}
+
+.secondary {
+  color: var(--ap-text-secondary);
+  font-size: var(--ap-text-sm);
+}
+
+.date {
+  margin-left: auto;
+}
+
+.line {
+  flex-basis: 100%;
+  overflow-wrap: anywhere;
+}

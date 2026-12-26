@@ -4,7 +4,9 @@ AlvorPay sends a signed request to your application when something happens to a 
 
 A member with the developer, administrator or owner role registers the address in the portal, one for each application. You receive a signing secret that starts with `whsec_`. It is shown once. Alvor staff can also do it with the admin program.
 
-To change the address, remove the webhook and register it again.
+The address and events can be changed at any time, and the secrets stay the same. Events that are waiting go to the new address.
+
+A paused webhook sends nothing. Its events are kept, and are sent once it is resumed.
 
 ## Events
 

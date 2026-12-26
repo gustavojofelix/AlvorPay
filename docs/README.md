@@ -25,7 +25,7 @@
 
 ## Frontend
 - [Frontend architecture](frontend/frontend-architecture.md)
-- [Backend dependencies](frontend/backend-dependencies.md): what the portals still need from the backend
+- [How the portals use the API](frontend/backend-dependencies.md): gateways, endpoints and what the API does not offer
 
 ## Integrations
 - [Provider contract](integrations/provider-contract.md)

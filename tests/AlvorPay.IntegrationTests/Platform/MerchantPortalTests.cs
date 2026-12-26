@@ -36,6 +36,14 @@ public sealed class MerchantPortalTests(Containers containers)
             HttpStatusCode.BadRequest,
             "INVALID_NOTE",
             await staff.PutAsync($"{admin}/verification", new { isAccepted = false }));
+        await PortalUser.AssertRefusedAsync(
+            HttpStatusCode.BadRequest,
+            "VALIDATION_FAILED",
+            await staff.PutAsync($"{admin}/verification", new { note = "Neither yes nor no." }));
+        await PortalUser.AssertRefusedAsync(
+            HttpStatusCode.BadRequest,
+            "VALIDATION_FAILED",
+            await staff.PutAsync($"{admin}/payment-methods/MPESA", new { }));
         await PortalUser.ReadAsync(await staff.PutAsync(
             $"{admin}/verification", new { isAccepted = false, note = "The address is not complete." }));
         JsonElement rejected = await owner.GetAsync(own);

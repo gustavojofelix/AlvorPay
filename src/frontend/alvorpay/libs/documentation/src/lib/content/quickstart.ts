@@ -16,7 +16,7 @@ export const QUICKSTART: DocumentationPage = {
           blocks: [
             {
               kind: 'text',
-              text: 'Precisa de uma chave de API do ambiente de testes e do endereço da API. Enquanto o portal não estiver ligado ao serviço, a equipa da Alvor entrega ambos.',
+              text: 'Precisa de uma chave de API do ambiente de testes, que se cria na página de [chaves de API](/api-keys), e do endereço da API, que a equipa da Alvor indica.',
             },
             {
               kind: 'text',
@@ -88,7 +88,7 @@ export const QUICKSTART: DocumentationPage = {
           blocks: [
             {
               kind: 'text',
-              text: 'You need an API key for the sandbox and the address of the API. Until the portal is connected to the service, Alvor staff give you both.',
+              text: 'You need an API key for the sandbox, which you create on the [API keys](/api-keys) page, and the address of the API, which Alvor staff tell you.',
             },
             {
               kind: 'text',

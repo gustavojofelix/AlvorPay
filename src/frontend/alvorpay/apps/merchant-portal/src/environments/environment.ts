@@ -1,15 +1,17 @@
 import { EnvironmentProviders, Provider } from '@angular/core';
 import { Routes } from '@angular/router';
-import { provideUnavailableApplications } from '@alvorpay/applications';
-import { provideUnavailableAuthentication } from '@alvorpay/authentication';
-import { provideUnavailableDeveloperTools } from '@alvorpay/developer-tools';
-import { provideUnavailablePayments } from '@alvorpay/payments';
+import { provideHttpApplications } from '@alvorpay/applications';
+import { provideHttpAuthentication } from '@alvorpay/authentication';
+import { provideHttpDeveloperTools } from '@alvorpay/developer-tools';
+import { provideHttpMerchant } from '@alvorpay/merchant';
+import { provideHttpPayments } from '@alvorpay/payments';
 import { AppConfig } from '@alvorpay/shared/models';
-import { provideUnavailableWebhooks } from '@alvorpay/webhooks';
+import { provideHttpWebhooks } from '@alvorpay/webhooks';
 
 /**
- * Production. Builds replace this file for development and testing (see project.json).
- * It must never import a `/demo` entry point: a production page may not show invented figures.
+ * Every deployment, whether sandbox or production, uses this same build. The address is relative,
+ * because each portal is served from the origin that also answers its `/api`.
+ * It must never import a `/demo` entry point: a real page may not show invented data.
  */
 export const config: AppConfig = {
   environment: 'production',
@@ -17,13 +19,13 @@ export const config: AppConfig = {
   demonstration: false,
 };
 
-/** Backends that do not exist yet are reported as unavailable. Replace each one when it is built. */
 export const integrations: (Provider | EnvironmentProviders)[] = [
-  provideUnavailableAuthentication(),
-  provideUnavailablePayments(),
-  provideUnavailableApplications(),
-  provideUnavailableDeveloperTools(),
-  provideUnavailableWebhooks(),
+  provideHttpApplications(),
+  provideHttpAuthentication(),
+  provideHttpDeveloperTools(),
+  provideHttpMerchant(),
+  provideHttpPayments(),
+  provideHttpWebhooks(),
 ];
 
 export const developmentRoutes: Routes = [];

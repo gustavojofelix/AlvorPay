@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { OpenReview, REVIEW_REASON_NAMES, describeReviewReason } from '@alvorpay/administration';
+import { OpenReview, REVIEW_REASON_NAMES, describeCode } from '@alvorpay/administration';
 import { Cell, DataTable, TableColumn } from '@alvorpay/design-system/components';
 import { PAYMENT_FIELD_NAMES, PaymentStatusBadge } from '@alvorpay/payments';
 import { Formatter, I18n, defineTranslations } from '@alvorpay/shared/services';
@@ -39,6 +39,6 @@ export class ReviewsTable {
   });
 
   protected describe(reason: string): string {
-    return describeReviewReason(reason, this.reasonNames());
+    return describeCode(reason, this.reasonNames());
   }
 }

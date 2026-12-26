@@ -1,26 +1,31 @@
 import { Routes } from '@angular/router';
-import { defineTranslations } from '@alvorpay/shared/services';
-import { PlannedPage } from '@alvorpay/shared/ui';
+import { permissionGuard } from '@alvorpay/authentication';
 
-export const SETTINGS_ROUTES: Routes = [
-  {
-    path: 'settings',
-    loadComponent: () => import('./settings/settings').then((f) => f.SettingsPage),
-  },
-];
+const loadSettings = () => import('./settings/settings').then((f) => f.SettingsPage);
+
+/** The account of the person and the preferences, without anything of a merchant. */
+export const SETTINGS_ROUTES: Routes = [{ path: 'settings', loadComponent: loadSettings }];
 
 export const MERCHANT_ROUTES: Routes = [
   {
     path: 'applications',
-    component: PlannedPage,
-    data: {
-      text: defineTranslations({ pt: { title: 'Aplicações' }, en: { title: 'Applications' } }),
-    },
+    canActivate: [permissionGuard('applications:read')],
+    loadComponent: () => import('./applications/applications').then((f) => f.ApplicationsPage),
   },
   {
     path: 'team',
-    component: PlannedPage,
-    data: { text: defineTranslations({ pt: { title: 'Equipa' }, en: { title: 'Team' } }) },
+    canActivate: [permissionGuard('members:read')],
+    loadComponent: () => import('./team/team').then((f) => f.TeamPage),
   },
-  ...SETTINGS_ROUTES,
+  {
+    path: 'billing',
+    canActivate: [permissionGuard('billing:read')],
+    loadComponent: () => import('./billing/billing').then((f) => f.BillingPage),
+  },
+  {
+    path: 'billing/:id',
+    canActivate: [permissionGuard('billing:read')],
+    loadComponent: () => import('./billing/invoice-page/invoice-page').then((f) => f.InvoicePage),
+  },
+  { path: 'settings', data: { business: true }, loadComponent: loadSettings },
 ];

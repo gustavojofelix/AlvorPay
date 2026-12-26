@@ -1,0 +1,62 @@
+<ds-page-container>
+  <ds-page-header [heading]="shared().billing" [description]="text().description">
+    <a dsButton routerLink="/billing/subscriptions">{{ shared().subscriptions }}</a>
+    <a dsButton routerLink="/billing/plans">{{ shared().plans }}</a>
+    <button dsButton type="button" [loading]="list.refreshing()" (click)="list.reload()">
+      {{ shared().refresh }}
+    </button>
+    @if (canWrite()) {
+    <bil-invoice-draft />
+    }
+  </ds-page-header>
+  <ds-alert tone="info" [heading]="shared().notice">{{ shared().noticeText }}</ds-alert>
+  <ds-card>
+    <div class="filters">
+      <ds-select
+        class="choice"
+        [label]="shared().status"
+        [options]="statuses()"
+        [value]="status() ?? ''"
+        (valueChange)="chooseStatus($event)"
+      />
+      <adm-merchant-picker
+        clearable
+        [merchantId]="merchant()"
+        (chosen)="narrow({ merchant: $event ?? undefined })"
+      />
+    </div>
+    @if (filtered()) {
+    <p class="clear"><a routerLink="/billing">{{ shared().clear }}</a></p>
+    } @if (list.error(); as error) {
+    <sh-error-state [error]="error" (retried)="list.reload()" />
+    } @else if (list.loading() || list.rows().length > 0) {
+    <ds-data-table
+      [caption]="shared().invoices"
+      [columns]="columns()"
+      [rows]="list.rows()"
+      [loading]="list.loading()"
+    >
+      <ng-template dsCell="number" [dsCellOf]="list.rows()" let-invoice>
+        <a class="reference" [routerLink]="['/billing/invoices', invoice.id]">
+          {{ invoice.number ?? text().draft }}
+        </a>
+      </ng-template>
+      <ng-template dsCell="merchant" [dsCellOf]="list.rows()" let-invoice>
+        {{ invoice.merchant.name }}
+      </ng-template>
+      <ng-template dsCell="status" [dsCellOf]="list.rows()" let-invoice>
+        <adm-status-badge kind="invoice" [status]="invoice.status" />
+      </ng-template>
+      <ng-template dsCell="due" [dsCellOf]="list.rows()" let-invoice>
+        {{ invoice.dueOn ? format.day(invoice.dueOn, 'long') : '–' }}
+      </ng-template>
+      <ng-template dsCell="total" [dsCellOf]="list.rows()" let-invoice>
+        {{ format.money(invoice.total) }}
+      </ng-template>
+    </ds-data-table>
+    } @else {
+    <ds-empty-state icon="billing" [heading]="filtered() ? text().notFound : text().none" />
+    }
+    <sh-list-pagination [list]="list" />
+  </ds-card>
+</ds-page-container>

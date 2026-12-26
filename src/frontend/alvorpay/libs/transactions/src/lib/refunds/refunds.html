@@ -1,0 +1,47 @@
+<ds-page-container>
+  <ds-page-header [heading]="text().title" [description]="text().description">
+    <button dsButton type="button" [loading]="list.refreshing()" (click)="list.reload()">
+      {{ text().refresh }}
+    </button>
+  </ds-page-header>
+  <ds-card>
+    <ds-select
+      class="filter"
+      [label]="text().filter"
+      [options]="statuses()"
+      [value]="status() ?? ''"
+      (valueChange)="filter($event)"
+    />
+    @if (list.error(); as error) {
+    <sh-error-state [error]="error" (retried)="list.reload()" />
+    } @else if (list.loading() || list.rows().length > 0) {
+    <ds-data-table
+      [caption]="text().title"
+      [columns]="columns()"
+      [rows]="list.rows()"
+      [loading]="list.loading()"
+    >
+      <ng-template dsCell="date" [dsCellOf]="list.rows()" let-row>
+        <time [attr.datetime]="row.createdAt">{{ format.dateTime(row.createdAt) }}</time>
+      </ng-template>
+      <ng-template dsCell="reason" [dsCellOf]="list.rows()" let-row>
+        <span class="reason">{{ row.reason }}</span>
+      </ng-template>
+      <ng-template dsCell="status" [dsCellOf]="list.rows()" let-row>
+        <pay-refund-status-badge [status]="row.status" />
+      </ng-template>
+      <ng-template dsCell="payment" [dsCellOf]="list.rows()" let-row>
+        <a [routerLink]="['/transactions', row.paymentId]">{{ text().seePayment }}</a>
+      </ng-template>
+      <ng-template dsCell="amount" [dsCellOf]="list.rows()" let-row>
+        <strong>{{ format.money(row.amount) }}</strong>
+      </ng-template>
+    </ds-data-table>
+    } @else if (status()) {
+    <ds-empty-state icon="search" [heading]="text().noneFiltered" />
+    } @else {
+    <ds-empty-state icon="refunds" [heading]="text().none" [description]="text().noneDescription" />
+    }
+    <sh-list-pagination [list]="list" />
+  </ds-card>
+</ds-page-container>

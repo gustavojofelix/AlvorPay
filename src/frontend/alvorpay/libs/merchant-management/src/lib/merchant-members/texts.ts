@@ -1,0 +1,36 @@
+import { defineTranslations } from '@alvorpay/shared/services';
+
+export const MERCHANT_MEMBERS_TEXTS = defineTranslations({
+  pt: {
+    title: 'Pessoas',
+    description: 'Quem usa o portal deste comerciante. Os proprietários gerem as outras pessoas.',
+    name: 'Nome',
+    role: 'Função',
+    status: 'Estado',
+    addedAt: 'Desde',
+    none: 'Ninguém usa o portal deste comerciante',
+    invite: 'Convidar proprietário',
+    explanation: 'A pessoa recebe um email e passa a poder gerir tudo o que é deste comerciante.',
+    email: 'Email',
+    nameError: 'Escreva o nome.',
+    emailError: 'Escreva um email válido.',
+    send: 'Enviar convite',
+    invited: 'Convite registado. O email segue dentro de momentos.',
+  },
+  en: {
+    title: 'People',
+    description: 'Who uses the portal of this merchant. Owners manage the other people.',
+    name: 'Name',
+    role: 'Role',
+    status: 'Status',
+    addedAt: 'Since',
+    none: 'Nobody uses the portal of this merchant',
+    invite: 'Invite owner',
+    explanation: 'The person receives an email and can then manage everything of this merchant.',
+    email: 'Email',
+    nameError: 'Write the name.',
+    emailError: 'Write a valid email.',
+    send: 'Send invitation',
+    invited: 'Invitation recorded. The email leaves in a moment.',
+  },
+});

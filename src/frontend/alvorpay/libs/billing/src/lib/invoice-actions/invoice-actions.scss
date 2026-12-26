@@ -1,0 +1,9 @@
+/* The buttons take part in the layout of the page header. */
+:host {
+  display: contents;
+}
+
+.content {
+  display: grid;
+  gap: var(--ap-space-4);
+}

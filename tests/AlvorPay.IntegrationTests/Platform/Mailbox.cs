@@ -13,7 +13,10 @@ public sealed partial class Mailbox : IEmailSender
 
     /// <summary>The token in the latest email to an address.</summary>
     public string GetToken(string address) =>
-        Token().Match(_emails.Last(email => email.Address == address).Body).Groups[1].Value;
+        Token().Match(GetBody(address)).Groups[1].Value;
+
+    /// <summary>The latest email to an address.</summary>
+    public string GetBody(string address) => _emails.Last(email => email.Address == address).Body;
 
     public Task SendAsync(string address, string subject, string body, CancellationToken cancellationToken)
     {

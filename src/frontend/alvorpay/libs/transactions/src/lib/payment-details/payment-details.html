@@ -1,6 +1,8 @@
 <ds-page-container>
   <ds-page-header [heading]="heading()" [breadcrumbs]="breadcrumbs()">
-    @if (payment()) {
+    @if (payment()) { @if (canCancel()) {
+    <button dsButton type="button" (click)="cancelling.set(true)">{{ text().cancel }}</button>
+    }
     <button dsButton type="button" [loading]="resource.isLoading()" (click)="resource.reload()">
       {{ text().refresh }}
     </button>
@@ -24,12 +26,65 @@
       <p>{{ sentence }}</p>
       }
     </ds-alert>
+    } @if (payment.cancelRequestedAt && canStillChange()) {
+    <p class="note">{{ text().cancelPending }}</p>
+    } @if (cancellation.error(); as message) {
+    <ds-alert tone="danger">{{ message }}</ds-alert>
     }
   </ds-card>
 
   <ds-card [heading]="text().information">
     <pay-payment-facts [payment]="payment" />
+    <dl class="fields more">
+      @if (payment.description; as description) {
+      <div>
+        <dt>{{ text().description }}</dt>
+        <dd>{{ description }}</dd>
+      </div>
+      } @if (payment.customerName; as name) {
+      <div>
+        <dt>{{ text().customerName }}</dt>
+        <dd>{{ name }}</dd>
+      </div>
+      } @if (payment.customerEmail; as email) {
+      <div>
+        <dt>{{ text().customerEmail }}</dt>
+        <dd>{{ email }}</dd>
+      </div>
+      }
+      <div>
+        <dt>{{ text().settlement }}</dt>
+        <dd>{{ text().settlements[payment.settlementStatus] }}</dd>
+      </div>
+      <div>
+        <dt>{{ text().refunded }}</dt>
+        <dd>{{ format.money(payment.refunded) }}</dd>
+      </div>
+      @if (payment.expiresAt; as expiresAt) { @if (canStillChange()) {
+      <div>
+        <dt>{{ text().expiresAt }}</dt>
+        <dd>
+          <time [attr.datetime]="expiresAt">{{ format.dateTime(expiresAt) }}</time>
+        </dd>
+      </div>
+      } }
+    </dl>
   </ds-card>
+
+  @if (canSeeRefunds() && payment.status === 'SUCCEEDED') {
+  <tx-payment-refunds [payment]="payment" (changed)="resource.reload()" />
+  }
+  <tx-payment-history [paymentId]="payment.id" [updatedAt]="payment.updatedAt" />
+  <ds-confirm-dialog
+    destructive
+    [heading]="text().cancelTitle"
+    [confirmLabel]="text().cancelConfirm"
+    [busy]="cancellation.busy()"
+    [(open)]="cancelling"
+    (confirmed)="cancel()"
+  >
+    {{ text().cancelDescription }}
+  </ds-confirm-dialog>
   } @else {
   <ds-card aria-busy="true"><ds-skeleton class="placeholder" /></ds-card>
   }

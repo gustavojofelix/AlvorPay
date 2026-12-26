@@ -4,9 +4,25 @@ import { Routes, provideRouter, withComponentInputBinding } from '@angular/route
 import { RouterTestingHarness } from '@angular/router/testing';
 import { of } from 'rxjs';
 import { AuthenticationGateway, SessionStore } from '@alvorpay/authentication';
+import { sessionOf } from '@alvorpay/authentication/testing';
+import { Application } from './lib/application';
 import { ApplicationsGateway } from './lib/applications-gateway';
 
 // Only tests import this file.
+
+export function application(changes: Partial<Application> = {}): Application {
+  return {
+    id: 'a1',
+    merchantId: 'a',
+    name: 'Loja online',
+    description: null,
+    status: 'ACTIVE',
+    paymentMethods: [],
+    activeKeys: 1,
+    createdAt: '2026-01-05T08:00:00Z',
+    ...changes,
+  };
+}
 
 /** Opens a page as someone with the applications `a1` and `a2`. */
 export async function openPage(routes: Routes, url: string, providers: Provider[]) {
@@ -20,19 +36,15 @@ export async function openPage(routes: Routes, url: string, providers: Provider[
         useValue: {
           list: () =>
             of([
-              { id: 'a1', merchantId: 'a', name: 'Loja online' },
-              { id: 'a2', merchantId: 'a', name: 'Outra' },
+              application({ id: 'a1', name: 'Loja online' }),
+              application({ id: 'a2', name: 'Outra' }),
             ]),
         },
       },
       {
         provide: AuthenticationGateway,
         useValue: {
-          signIn: () =>
-            of({
-              user: { id: 'u', name: 'Ana', email: 'a@b.mz' },
-              merchants: [{ id: 'a', name: 'A', status: 'ACTIVE' }],
-            }),
+          signIn: () => of(sessionOf()),
         },
       },
       ...providers,

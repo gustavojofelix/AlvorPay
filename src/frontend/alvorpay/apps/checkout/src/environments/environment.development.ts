@@ -1,13 +1,15 @@
 import { EnvironmentProviders, Provider } from '@angular/core';
-import { provideDemoCheckout } from '@alvorpay/checkout-flow/demo';
+import { provideHttpCheckout } from '@alvorpay/checkout-flow';
 import { AppConfig } from '@alvorpay/shared/models';
 
+/**
+ * The dev server sends `/api` to a backend on this computer (see proxy.conf.mjs), so the pages show
+ * its real data. The `testing` configuration is the one with invented data.
+ */
 export const config: AppConfig = {
   environment: 'development',
   apiBaseUrl: '/api/v1',
-  demonstration: true,
+  demonstration: false,
 };
 
-export const integrations: (Provider | EnvironmentProviders)[] = [
-  provideDemoCheckout({ delay: 400 }),
-];
+export const integrations: (Provider | EnvironmentProviders)[] = [provideHttpCheckout()];

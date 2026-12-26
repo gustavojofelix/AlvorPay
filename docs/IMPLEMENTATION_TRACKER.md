@@ -122,11 +122,11 @@ Needs: provider statement access.
 
 ## Phase 8: Portal
 
-Sign-in is decided in [ADR-016](decisions/ADR/ADR-016.md). Frontend work started early with invented data. [Backend dependencies](frontend/backend-dependencies.md) lists what each part waits for.
+Sign-in is decided in [ADR-016](decisions/ADR/ADR-016.md). The four applications use the real API. [How the portals use the API](frontend/backend-dependencies.md) lists the endpoints and what is not offered.
 
 - [x] Nx workspace, design tokens, themes and translations
 - [x] ADR-014 (frontend workspace) and ADR-015 (portal sessions) approved by the project owner
-- [ ] Sign-in and route guards. The pages and guards exist with a demo adapter and need connecting
+- [x] Sign-in, session expiry, route guards and permissions
 - [ ] Rules of ADR-016 approved by the project owner
 - [x] Identity module: users, memberships, invitations and audit records
 - [x] Sign-in with a second factor, server sessions and password recovery. Production needs an email service
@@ -134,21 +134,25 @@ Sign-in is decided in [ADR-016](decisions/ADR/ADR-016.md). Frontend work started
 - [x] Checkout sessions
 - [x] Billing: plans, subscriptions and invoices that staff issue
 - [ ] ADR-017 (billing and portal access) approved by the project owner
-- [ ] Pages for invitations and email verification
-- [ ] Second-factor pages in the portal, connected to the real endpoints
-- [ ] Merchant dashboard. The page exists with demo data; it needs connecting
-- [ ] Transactions and payment details. The pages exist with demo data; they need connecting
+- [x] Pages for invitations, password recovery and email verification
+- [x] Second-factor pages
+- [x] Merchant dashboard and reports
+- [ ] Exporting a report
+- [x] Transactions and payment details, with history and cancellation
 - [x] Settings for language and theme
-- [ ] Account and merchant details in the settings. Shown read-only with demo data; needs connecting
-- [ ] Refund pages
+- [x] Account and merchant details in the settings, and asking for verification
+- [x] Refund pages
+- [x] Team and invoices of a merchant
 - [x] Developer documentation and API reference in the developer portal
-- [ ] API keys and webhooks, including sending a dead delivery again. The pages exist in both portals with demo data and need connecting
-- [ ] Sandbox and request log. The pages exist with demo data; test payments need connecting, and the backend has no request log
-- [ ] Applications: creating and renaming them
+- [x] API keys and webhooks, including sending a dead delivery again
+- [x] Sandbox with test payments
+- [ ] Request log. The backend has none; masking and retention are undecided
+- [x] Applications: creating, changing and disabling them
 - [ ] Correcting a payment that stays unresolved, with a second approver
-- [ ] Administration: dashboard, merchants, applications, transactions, reviews, providers and audit log. The pages exist with demo data; they need connecting
-- [ ] Checkout: method selection, waiting, success and failure. The pages exist with demo data; they need connecting
-- [ ] Pages for users, billing, verification and discrepancies
+- [x] Administration: dashboard, merchants, verification, applications, transactions, reviews, webhook deliveries, providers, reconciliation, billing, users and audit log
+- [x] Checkout: method selection, waiting, success and failure
+- [x] End-to-end tests of the four applications with the real API
+- [ ] ADR-019 (pausing webhooks and changing their address) approved by the project owner
 
 ## Phase 9: e-Mola and cards
 
@@ -161,7 +165,7 @@ Needs: OD-P2, OD-P3, OD-R6.
 
 Needs: OD-R1, OD-R2, OD-R4, OD-R5, OD-T8, and the [production gate](product/scope-and-roadmap.md#production-gate).
 
-- [x] Container images, health checks, security headers, runbooks and a recovery plan
+- [x] Container images of the hosts and the web applications, health checks, security headers, runbooks and a recovery plan
 - [ ] Hosting, secrets manager and alert limits
 - [ ] Runbooks rehearsed
 - [ ] Security review and penetration test

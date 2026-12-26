@@ -1,0 +1,123 @@
+<ds-page-container>
+  <ds-page-header [heading]="heading()" [breadcrumbs]="breadcrumbs()">
+    @if (delivery(); as delivery) {
+    <button dsButton type="button" [loading]="resource.isLoading()" (click)="resource.reload()">
+      {{ text().refresh }}
+    </button>
+    @if (canWrite() && delivery.status === 'DEAD') {
+    <button dsButton variant="primary" type="button" (click)="confirming.set(true)">
+      {{ text().sendAgain }}
+    </button>
+    } }
+  </ds-page-header>
+  @if (sending.error(); as message) {
+  <ds-alert tone="danger">{{ message }}</ds-alert>
+  } @if (resource.error(); as error) {
+  <ds-card><sh-error-state [error]="error" (retried)="resource.reload()" /></ds-card>
+  } @else if (delivery(); as delivery) {
+  <ds-card [heading]="text().information">
+    <adm-status-badge dsCardActions kind="delivery" [status]="delivery.status" />
+    <div class="stack">
+      <ds-alert role="status" [tone]="tones[delivery.status]">
+        <p>{{ text().meanings[delivery.status] }}</p>
+        @if (delivery.nextAttemptAt; as next) {
+        <p>{{ text().nextAttempt(format.dateTime(next)) }}</p>
+        }
+      </ds-alert>
+      <dl class="fields">
+        <div>
+          <dt>{{ text().merchant }}</dt>
+          <dd>
+            <a [routerLink]="['/merchants', delivery.merchant.id]">{{ delivery.merchant.name }}</a>
+          </dd>
+        </div>
+        <div>
+          <dt>{{ text().payment }}</dt>
+          <dd class="id">
+            <a [routerLink]="['/transactions', delivery.paymentId]">{{ delivery.paymentId }}</a>
+          </dd>
+        </div>
+        @if (delivery.refundId; as refundId) {
+        <div>
+          <dt>{{ text().refundId }}</dt>
+          <dd class="id">{{ refundId }}</dd>
+        </div>
+        }
+        <div>
+          <dt>{{ text().eventId }}</dt>
+          <dd class="id">{{ delivery.eventId }}</dd>
+        </div>
+        <div>
+          <dt>{{ text().webhookId }}</dt>
+          <dd class="id">{{ delivery.webhookId }}</dd>
+        </div>
+        <div>
+          <dt>{{ text().createdAt }}</dt>
+          <dd>
+            <time [attr.datetime]="delivery.createdAt"
+              >{{ format.dateTime(delivery.createdAt) }}</time
+            >
+          </dd>
+        </div>
+        @if (delivery.finishedAt; as finishedAt) {
+        <div>
+          <dt>{{ text().finishedAt }}</dt>
+          <dd>
+            <time [attr.datetime]="finishedAt">{{ format.dateTime(finishedAt) }}</time>
+          </dd>
+        </div>
+        }
+        <div class="wide">
+          <dt>{{ text().address }}</dt>
+          <dd class="id">{{ delivery.url }}</dd>
+        </div>
+      </dl>
+    </div>
+  </ds-card>
+
+  <ds-card [heading]="text().payload">
+    <ds-code-block [label]="text().payloadLabel" [code]="indentJson(delivery.payload)" />
+  </ds-card>
+
+  <ds-card [heading]="text().attempts">
+    <ol class="attempts">
+      @for (attempt of newestFirst(); track attempt.id) {
+      <li class="attempt">
+        <p class="line">
+          <ds-badge
+            [tone]="isAccepted(attempt) ? 'success' : 'danger'"
+            [icon]="isAccepted(attempt) ? 'success' : 'error'"
+          >
+            {{ describe(attempt) }}
+          </ds-badge>
+          <time [attr.datetime]="attempt.startedAt">{{ format.dateTime(attempt.startedAt) }}</time>
+          @if (attempt.durationMilliseconds !== null) {
+          <span class="muted"
+            >{{ text().duration(format.number(attempt.durationMilliseconds)) }}</span
+          >
+          }
+        </p>
+        @if (attempt.responseBody; as body) {
+        <ds-code-block [label]="text().answerLabel" [code]="body" />
+        }
+      </li>
+      } @empty {
+      <li class="muted">{{ text().noAttempts }}</li>
+      }
+    </ol>
+  </ds-card>
+
+  @if (canWrite()) {
+  <ds-confirm-dialog
+    [heading]="text().sendAgainTitle"
+    [confirmLabel]="text().sendAgain"
+    [busy]="sending.busy()"
+    [(open)]="confirming"
+    (confirmed)="sendAgain()"
+  >
+    {{ text().sendAgainWarning }}
+  </ds-confirm-dialog>
+  } } @else {
+  <ds-card aria-busy="true"><ds-skeleton class="placeholder" /></ds-card>
+  }
+</ds-page-container>

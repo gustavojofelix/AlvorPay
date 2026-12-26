@@ -16,6 +16,8 @@ Production shares no database, credentials or broker with any other environment.
 
 ## Configuration
 
+The web applications have one build for every environment, and [deployment](deployment.md#the-web-applications) lists their two settings.
+
 Settings come from environment variables; secrets come from a secrets manager outside local development. Hosts check required settings at start-up and refuse to run if any is missing. The production host also refuses to start with the mock provider enabled.
 
 [.env.example](../../.env.example) lists the settings, and [deployment](deployment.md) says which host needs which.

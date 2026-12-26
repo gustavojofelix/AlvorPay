@@ -1,0 +1,56 @@
+@let shown = entry();
+
+<ds-dialog [heading]="action()" [open]="true" (openChange)="$event || closed.emit()">
+  <dl class="fields">
+    <div class="wide">
+      <dt>{{ text().date }}</dt>
+      <dd>
+        <time [attr.datetime]="shown.occurredAt">{{ format.dateTime(shown.occurredAt) }}</time>
+      </dd>
+    </div>
+    <div class="wide">
+      <dt>{{ text().code }}</dt>
+      <dd class="id">{{ shown.action }}</dd>
+    </div>
+    <div class="wide">
+      <dt>{{ text().actor }}</dt>
+      <dd class="id">
+        <a routerLink="/audit-logs" [queryParams]="{ actor: shown.actor }" (click)="closed.emit()">
+          {{ shown.actor }}
+        </a>
+      </dd>
+    </div>
+    <div class="wide">
+      <dt>{{ text().resource }}</dt>
+      <dd class="id">
+        <a
+          routerLink="/audit-logs"
+          [queryParams]="{ resourceType: shown.resourceType, resourceId: shown.resourceId }"
+          (click)="closed.emit()"
+        >
+          {{ shown.resourceType }} {{ shown.resourceId }}
+        </a>
+      </dd>
+    </div>
+    <div>
+      <dt>{{ text().origin }}</dt>
+      <dd>{{ shown.origin }}</dd>
+    </div>
+    <div>
+      <dt>{{ text().ipAddress }}</dt>
+      <dd>{{ shown.ipAddress ?? text().unknown }}</dd>
+    </div>
+    @if (shown.correlationId; as correlationId) {
+    <div class="wide">
+      <dt>{{ text().correlationId }}</dt>
+      <dd class="id">{{ correlationId }}</dd>
+    </div>
+    } @for (detail of details(); track detail.name) {
+    <div class="wide">
+      <!-- The backend names these in English. -->
+      <dt lang="en">{{ detail.name }}</dt>
+      <dd class="value">{{ detail.value }}</dd>
+    </div>
+    }
+  </dl>
+</ds-dialog>

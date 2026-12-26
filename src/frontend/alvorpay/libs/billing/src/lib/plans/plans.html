@@ -1,0 +1,82 @@
+<ds-page-container>
+  <ds-page-header
+    [heading]="shared().plans"
+    [description]="text().description"
+    [breadcrumbs]="breadcrumbs()"
+  >
+    <button dsButton type="button" [loading]="resource.isLoading()" (click)="resource.reload()">
+      {{ shared().refresh }}
+    </button>
+    @if (canWrite()) {
+    <bil-plan-creation (created)="resource.reload()" />
+    }
+  </ds-page-header>
+  <ds-card>
+    @if (resource.error(); as error) {
+    <sh-error-state [error]="error" (retried)="resource.reload()" />
+    } @else if (loading() || plans().length > 0) {
+    <ds-data-table
+      [caption]="shared().plans"
+      [columns]="columns()"
+      [rows]="plans()"
+      [loading]="loading()"
+    >
+      <ng-template dsCell="name" [dsCellOf]="plans()" let-plan>
+        <strong class="name">{{ plan.name }}</strong>
+        <span class="secondary">{{ plan.code }}</span>
+        @if (plan.description) {
+        <span class="secondary">{{ plan.description }}</span>
+        }
+      </ng-template>
+      <ng-template dsCell="interval" [dsCellOf]="plans()" let-plan>
+        {{ shared().intervals[plan.interval] }}
+      </ng-template>
+      <ng-template dsCell="price" [dsCellOf]="plans()" let-plan>
+        {{ format.money(plan.price) }}
+      </ng-template>
+      <ng-template dsCell="tax" [dsCellOf]="plans()" let-plan>
+        {{ format.money(plan.tax) }}
+      </ng-template>
+      <ng-template dsCell="state" [dsCellOf]="plans()" let-plan>
+        <ds-badge
+          [tone]="plan.isRetired ? 'neutral' : 'success'"
+          [icon]="plan.isRetired ? 'cancelled' : 'check'"
+          >{{ plan.isRetired ? text().retired : text().available }}</ds-badge
+        >
+      </ng-template>
+      <ng-template dsCell="actions" [dsCellOf]="plans()" let-plan>
+        @if (!plan.isRetired) {
+        <button
+          dsButton
+          small
+          type="button"
+          [attr.aria-label]="text().retireOf(plan.name)"
+          (click)="chosen.set(plan)"
+        >
+          {{ text().retire }}
+        </button>
+        }
+      </ng-template>
+    </ds-data-table>
+    } @else {
+    <ds-empty-state icon="billing" [heading]="text().none" />
+    }
+  </ds-card>
+</ds-page-container>
+
+@if (chosen(); as plan) {
+<ds-confirm-dialog
+  destructive
+  [heading]="text().retireTitle(plan.name)"
+  [confirmLabel]="text().retire"
+  [busy]="retiring.busy()"
+  [open]="true"
+  (openChange)="$event || chosen.set(null)"
+  (confirmed)="retire(plan)"
+>
+  <p>{{ text().retireWarning }}</p>
+  @if (retiring.error(); as message) {
+  <ds-alert tone="danger">{{ message }}</ds-alert>
+  }
+</ds-confirm-dialog>
+}

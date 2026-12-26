@@ -1,0 +1,81 @@
+<ds-page-container>
+  <ds-page-header [heading]="text().title" [description]="text().description">
+    <a dsButton routerLink="/users/roles">{{ text().roles }}</a>
+    <button dsButton type="button" [loading]="list.refreshing()" (click)="list.reload()">
+      {{ text().refresh }}
+    </button>
+    @if (canWrite()) {
+    <op-staff-invitation (invited)="list.reload()" />
+    }
+  </ds-page-header>
+  <ds-card>
+    <form class="filters" role="search" (submit)="$event.preventDefault(); find()">
+      <ds-search-input class="email" [formControl]="search" [label]="text().email" />
+      <button dsButton type="submit">{{ text().search }}</button>
+      <ds-select
+        class="choice"
+        [label]="text().show"
+        [options]="choices()"
+        [value]="staff() ?? ''"
+        (valueChange)="chooseStaff($event)"
+      />
+    </form>
+    @if (filtered()) {
+    <p class="clear"><a routerLink="/users">{{ text().clear }}</a></p>
+    } @if (list.error(); as error) {
+    <sh-error-state [error]="error" (retried)="list.reload()" />
+    } @else if (list.loading() || list.rows().length > 0) {
+    <ds-data-table
+      [caption]="text().title"
+      [columns]="columns()"
+      [rows]="list.rows()"
+      [loading]="list.loading()"
+    >
+      <ng-template dsCell="name" [dsCellOf]="list.rows()" let-account>
+        <strong class="name">{{ account.name }}</strong>
+        <span class="secondary">{{ account.email }}</span>
+      </ng-template>
+      <ng-template dsCell="role" [dsCellOf]="list.rows()" let-account>
+        {{ account.staffRole ? roleNames().STAFF[account.staffRole] : text().noRole }}
+      </ng-template>
+      <ng-template dsCell="status" [dsCellOf]="list.rows()" let-account>
+        <adm-status-badge kind="user" [status]="account.status" />
+      </ng-template>
+      <ng-template dsCell="secondFactor" [dsCellOf]="list.rows()" let-account>
+        {{ account.hasSecondFactor ? text().on : text().off }}
+      </ng-template>
+      <ng-template dsCell="createdAt" [dsCellOf]="list.rows()" let-account>
+        <time [attr.datetime]="account.createdAt">{{ format.dateTime(account.createdAt) }}</time>
+      </ng-template>
+      <ng-template dsCell="actions" [dsCellOf]="list.rows()" let-account>
+        @if (account.id === ownId()) {
+        <span class="secondary">{{ text().you }}</span>
+        } @else {
+        <button
+          dsButton
+          small
+          type="button"
+          [attr.aria-label]="text().manageUser(account.name)"
+          (click)="managed.set(account)"
+        >
+          {{ text().manage }}
+        </button>
+        }
+      </ng-template>
+    </ds-data-table>
+    } @else if (filtered()) {
+    <ds-empty-state
+      icon="search"
+      [heading]="text().notFound"
+      [description]="email() ? text().notFoundHint : undefined"
+    />
+    } @else {
+    <ds-empty-state icon="team" [heading]="text().none" />
+    }
+    <sh-list-pagination [list]="list" />
+  </ds-card>
+</ds-page-container>
+
+@if (managed(); as account) {
+<op-user-actions [account]="account" (closed)="managed.set(null)" (changed)="finish()" />
+}

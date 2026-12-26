@@ -1,0 +1,58 @@
+<ds-card [heading]="text().title" [description]="text().description">
+  @if (canWrite()) {
+  <button dsButton small dsCardActions type="button" (click)="start()">{{ text().invite }}</button>
+  } @if (resource.error(); as error) {
+  <sh-error-state [error]="error" (retried)="resource.reload()" />
+  } @else if (!resource.hasValue() || members().length > 0) {
+  <ds-data-table
+    [caption]="text().title"
+    [columns]="columns()"
+    [rows]="members()"
+    [loading]="!resource.hasValue()"
+  >
+    <ng-template dsCell="name" [dsCellOf]="members()" let-member>
+      <strong class="name">{{ member.name }}</strong>
+      <span class="secondary">{{ member.email }}</span>
+    </ng-template>
+    <ng-template dsCell="role" [dsCellOf]="members()" let-member>
+      {{ describeRole(member.role) }}
+    </ng-template>
+    <ng-template dsCell="status" [dsCellOf]="members()" let-member>
+      <adm-status-badge kind="user" [status]="member.status" />
+    </ng-template>
+    <ng-template dsCell="addedAt" [dsCellOf]="members()" let-member>
+      <time [attr.datetime]="member.addedAt">{{ format.dateTime(member.addedAt) }}</time>
+    </ng-template>
+  </ds-data-table>
+  } @else {
+  <ds-empty-state icon="team" [heading]="text().none" />
+  }
+</ds-card>
+
+<ds-dialog [heading]="text().invite" [(open)]="open">
+  @if (open()) {
+  <form class="form" novalidate [id]="formId" [formGroup]="form" (ngSubmit)="send()">
+    <p>{{ text().explanation }}</p>
+    <ds-field [label]="text().name" [error]="errorOf('name')">
+      <ds-input formControlName="name" autocomplete="off" />
+    </ds-field>
+    <ds-field [label]="text().email" [error]="errorOf('email')">
+      <ds-input formControlName="email" type="email" autocomplete="off" />
+    </ds-field>
+    @if (inviting.error(); as message) {
+    <ds-alert tone="danger">{{ message }}</ds-alert>
+    }
+  </form>
+  }
+  <ng-container ngProjectAs="[dsDialogActions]">
+    <button
+      dsButton
+      variant="primary"
+      type="submit"
+      [attr.form]="formId"
+      [loading]="inviting.busy()"
+    >
+      {{ text().send }}
+    </button>
+  </ng-container>
+</ds-dialog>

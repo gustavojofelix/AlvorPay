@@ -71,6 +71,33 @@ public sealed class WebhookEndpointTests
         Assert.Equal(second, Assert.Single(endpoint.ActiveSecrets).Id);
     }
 
+    [Fact]
+    public void A_new_address_follows_the_same_rules_and_keeps_the_secrets()
+    {
+        WebhookEndpoint endpoint = Register(Url, WebhookEventTypes.Default).Value;
+        endpoint.AddSecret(Guid.NewGuid(), "key", [1], Now);
+
+        Assert.Equal(WebhookErrors.InvalidUrl, endpoint.ChangeAddress("http://shop.example/hooks", Now).Error);
+        Assert.True(endpoint.ChangeAddress("https://new.example/hooks", Now.AddMinutes(1)).IsSuccess);
+
+        Assert.Equal("https://new.example/hooks", endpoint.Url);
+        Assert.Single(endpoint.ActiveSecrets);
+        Assert.Equal(Now.AddMinutes(1), endpoint.UpdatedAt);
+    }
+
+    [Fact]
+    public void Pausing_twice_changes_nothing()
+    {
+        WebhookEndpoint endpoint = Register(Url, WebhookEventTypes.Default).Value;
+
+        Assert.False(endpoint.SetPaused(false, Now));
+        Assert.True(endpoint.SetPaused(true, Now));
+        Assert.False(endpoint.SetPaused(true, Now.AddMinutes(1)));
+        Assert.Equal(Now, endpoint.PausedAt);
+        Assert.True(endpoint.SetPaused(false, Now));
+        Assert.Null(endpoint.PausedAt);
+    }
+
     private static Result<WebhookEndpoint> Register(string url, IReadOnlyList<string> events) =>
         WebhookEndpoint.Register(Guid.NewGuid(), Guid.NewGuid(), url, events, Now);
 }

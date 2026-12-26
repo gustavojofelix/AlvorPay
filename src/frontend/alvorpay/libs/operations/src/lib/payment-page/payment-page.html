@@ -30,10 +30,54 @@
   }
   <ds-card [heading]="text().information">
     <pay-payment-facts [payment]="payment" />
+    <dl class="fields">
+      <div>
+        <dt>{{ text().provider }}</dt>
+        <dd>
+          <op-provider-name [code]="payment.provider" />
+        </dd>
+      </div>
+      <div>
+        <dt>{{ text().settlement }}</dt>
+        <dd>{{ text().settlementStatuses[payment.settlementStatus] }}</dd>
+      </div>
+      @if (payment.description; as description) {
+      <div class="wide">
+        <dt>{{ text().paymentDescription }}</dt>
+        <dd>{{ description }}</dd>
+      </div>
+      } @if (payment.customerName; as name) {
+      <div>
+        <dt>{{ text().customerName }}</dt>
+        <dd>{{ name }}</dd>
+      </div>
+      } @if (payment.customerEmail; as email) {
+      <div>
+        <dt>{{ text().customerEmail }}</dt>
+        <dd>{{ email }}</dd>
+      </div>
+      } @if (payment.expiresAt; as expiresAt) {
+      <div>
+        <dt>{{ text().expiresAt }}</dt>
+        <dd>
+          <time [attr.datetime]="expiresAt">{{ format.dateTime(expiresAt) }}</time>
+        </dd>
+      </div>
+      } @if (payment.cancelRequestedAt; as cancelRequestedAt) {
+      <div>
+        <dt>{{ text().cancelRequestedAt }}</dt>
+        <dd>
+          <time [attr.datetime]="cancelRequestedAt">{{ format.dateTime(cancelRequestedAt) }}</time>
+        </dd>
+      </div>
+      }
+    </dl>
     @if (payment.reviews.length === 0) {
     <p class="note">{{ text().noReviews }}</p>
     }
   </ds-card>
+  <op-payment-events [events]="payment.events" />
+  <op-payment-refunds [refunds]="payment.refunds" [refunded]="payment.refunded" />
   } @else {
   <ds-card aria-busy="true"><ds-skeleton class="placeholder" /></ds-card>
   }

@@ -1,0 +1,30 @@
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ap-space-2);
+  margin-bottom: var(--ap-space-4);
+}
+
+.email {
+  flex: 0 1 20rem;
+  min-width: 0;
+}
+
+.choice {
+  flex: 0 1 16rem;
+}
+
+.clear {
+  margin-bottom: var(--ap-space-4);
+}
+
+.name {
+  font-weight: var(--ap-weight-medium);
+}
+
+.secondary {
+  display: block;
+  color: var(--ap-text-secondary);
+  font-size: var(--ap-text-sm);
+  overflow-wrap: anywhere;
+}

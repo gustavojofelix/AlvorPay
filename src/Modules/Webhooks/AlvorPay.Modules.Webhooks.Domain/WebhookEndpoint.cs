@@ -38,7 +38,7 @@ public sealed class WebhookEndpoint : IMerchantOwned
 
     public Guid ApplicationId { get; }
 
-    public string Url { get; }
+    public string Url { get; private set; }
 
     /// <summary>What the application wants to hear about. See <see cref="WebhookEventTypes"/>.</summary>
     public IReadOnlyList<string> Events { get; private set; }
@@ -47,6 +47,9 @@ public sealed class WebhookEndpoint : IMerchantOwned
 
     /// <summary>Changes with the secrets too, so that two simultaneous changes conflict.</summary>
     public DateTimeOffset UpdatedAt { get; private set; }
+
+    /// <summary>While it is set, deliveries wait. Nothing is lost: they are sent after resuming.</summary>
+    public DateTimeOffset? PausedAt { get; private set; }
 
     public DateTimeOffset? RemovedAt { get; private set; }
 
@@ -93,6 +96,32 @@ public sealed class WebhookEndpoint : IMerchantOwned
         Events = events;
         UpdatedAt = now;
         return Result.Success();
+    }
+
+    /// <summary>Also applies to deliveries that are waiting. The secrets stay the same.</summary>
+    public Result ChangeAddress(string url, DateTimeOffset now)
+    {
+        if (!IsAcceptable(url, out Uri? address))
+        {
+            return Result.Failure(WebhookErrors.InvalidUrl);
+        }
+
+        Url = address!.AbsoluteUri;
+        UpdatedAt = now;
+        return Result.Success();
+    }
+
+    /// <summary>Returns false when nothing changes.</summary>
+    public bool SetPaused(bool isPaused, DateTimeOffset now)
+    {
+        if (isPaused == PausedAt is not null)
+        {
+            return false;
+        }
+
+        PausedAt = isPaused ? now : null;
+        UpdatedAt = now;
+        return true;
     }
 
     public Result AddSecret(Guid secretId, string encryptionKeyId, byte[] encryptedValue, DateTimeOffset now)

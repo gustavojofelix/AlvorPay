@@ -3,6 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { AuthenticationGateway, Session, SessionStore } from '@alvorpay/authentication';
+import { merchantAccount } from '@alvorpay/authentication/testing';
 import { Toaster } from '@alvorpay/design-system/components';
 import { ApiError } from '@alvorpay/shared/models';
 import { APP_CONFIG } from '@alvorpay/shared/services';
@@ -12,10 +13,11 @@ import { PortalShell } from './portal-shell';
 class Page {}
 
 const SESSION: Session = {
-  user: { id: 'u', name: 'Ana Macuácua', email: 'ana@exemplo.co.mz' },
+  user: { id: 'u', name: 'Ana Macuácua', email: 'ana@exemplo.co.mz', isEmailVerified: true },
+  staff: null,
   merchants: [
-    { id: 'a', name: 'Loja A', status: 'ACTIVE' },
-    { id: 'b', name: 'Loja B', status: 'ACTIVE' },
+    merchantAccount({ id: 'a', name: 'Loja A' }),
+    merchantAccount({ id: 'b', name: 'Loja B' }),
   ],
 };
 

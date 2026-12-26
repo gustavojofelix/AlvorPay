@@ -1,0 +1,13 @@
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ap-space-4);
+}
+
+.filters + ds-alert {
+  margin-top: var(--ap-space-4);
+}
+
+.placeholder {
+  height: 14rem;
+}

@@ -1,0 +1,11 @@
+# Only the frontend sources belong in these images. Secrets and local builds must never get in.
+**
+!deploy/web
+!src/frontend/alvorpay
+**/node_modules
+**/dist
+**/.nx
+**/.angular
+**/test-results
+**/playwright-report
+**/.env*

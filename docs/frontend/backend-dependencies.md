@@ -1,72 +1,74 @@
-# Backend dependencies of the frontend
+# How the portals use the API
 
-The backend for almost every page now exists. **The portals are not connected to it yet**: they still use demo data or say that the service is unavailable. This page maps each gateway to its endpoints, and lists the differences that its HTTP class must handle.
+Every page gets its data from the AlvorPay API through a gateway. This page maps the gateways to the endpoints, and lists what the API does not offer.
 
-Paths are under `/api/v1`. `{m}` stands for `portal/merchants/{merchantId}`. The OpenAPI document of a running API (`/openapi/v1.json`, in development only) has the exact contract.
+Paths are under `/api/v1`. `{m}` stands for `portal/merchants/{merchantId}`. The exact contract is [openapi.json](../api/openapi.json).
+
+## Keeping both sides in step
+
+The API is the source of truth. Its TypeScript types are generated, never written by hand:
+
+1. Change the API, then write its contract to `docs/api/openapi.json`:
+
+   ```shell
+   UPDATE_OPENAPI=true dotnet test --project tests/AlvorPay.HostTests
+   ```
+
+2. Generate the types, in `src/frontend/alvorpay`:
+
+   ```shell
+   npm run api:generate
+   ```
+
+3. Build. A field that was renamed or removed is now a type error in the HTTP class that uses it.
+
+`OpenApiTests` fails when the file differs from the API, and CI fails when the types differ from the file.
 
 ## Gateways and endpoints
 
-| Gateway | Endpoints | Differences |
+| Gateway | Used by | Endpoints |
 |---|---|---|
-| `AuthenticationGateway` | `GET auth/session`; `POST auth/sign-in`, `auth/sign-out`, `auth/password-reset-requests`, `auth/password-resets`; `GET portal/merchants` | Signing in has a second step, see below. The merchants with their names come from `portal/merchants`. `register` has no endpoint |
-| `PaymentsGateway` | `GET {m}/payments`, `{m}/payments/{id}` | `amount` and `currency` are separate fields, as in the existing `PaymentDto` |
-| `PaymentReportsGateway` | `GET {m}/reports/payments?from=&to=` | None. It adds `refunded` |
-| `ApplicationsGateway` | `GET {m}/applications` | `merchant` is an object with `id` and `name` |
-| `ApiKeysGateway` | `GET`, `POST {m}/applications/{id}/keys`; `DELETE …/keys/{keyId}` | Needs the merchant ID too. Creating answers with `id` and `key` |
-| `WebhooksGateway` | `{m}/webhooks`, `{m}/webhook-deliveries` | Works by webhook ID. The gateway passes only an application ID, so read the list and choose by `applicationId`. It also needs the merchant ID |
-| `SandboxGateway` | `POST {m}/test-payments`; `GET {m}/payments` | Answers with the payment, not with a recorded exchange. The page can build one from its own request |
-| `RequestLogsGateway` | None | Not built, see below |
-| `MerchantAdministrationGateway` | `admin/merchants`, `admin/applications` | `merchant` is an object. Changing a method is `PUT …/payment-methods/{method}` with `isEnabled` |
-| `MonitoringGateway` | `GET admin/payments`, `admin/reviews`, `admin/dashboard/*`; `POST admin/reviews/{id}/closing` | The overview needs three requests: `admin/dashboard/payments`, `/merchants` and `/webhooks`. The provider of each method is in `methods` of the first |
-| `AuditGateway` | `GET admin/audit-entries?merchantId=` | None |
-| `CheckoutGateway` | `GET checkout/sessions/{id}`; `POST checkout/sessions/{id}/payments` | None |
+| `AuthenticationGateway` | All portals | `auth/session`, `sign-in`, `second-factor`, `second-factor/setup`, `sign-out`, `password-reset-requests`, `password-resets`, `invitations/accept`, `email-verification-requests`, `email-verifications`, `password`, `profile`; `GET portal/merchants` |
+| `PaymentsGateway` | Merchant | `{m}/payments`, with `/{id}`, `/{id}/events`, `/{id}/cancellation` and `/{id}/refunds`; `{m}/refunds` |
+| `PaymentReportsGateway` | Merchant | `GET {m}/reports/payments` |
+| `ApplicationsGateway` | Merchant, developer | `{m}/applications`, with `/{id}` and `/{id}/status` |
+| `BusinessGateway` | Merchant | `GET`, `PUT {m}`; `POST {m}/verification-requests` |
+| `TeamGateway` | Merchant | `{m}/members`, with `/{id}` |
+| `MerchantBillingGateway` | Merchant | `{m}/billing/subscription`, `{m}/billing/invoices` |
+| `ApiKeysGateway` | Merchant, developer | `{m}/applications/{id}/keys`, with `/{keyId}` and `/{keyId}/rotate` |
+| `WebhooksGateway` | Merchant, developer | `{m}/webhooks`, with `/{id}/address`, `/events`, `/status` and `/secrets`; `{m}/webhook-deliveries`, with `/{id}/retry` |
+| `SandboxGateway` | Developer | `POST {m}/test-payments`; `GET {m}/payments` |
+| `CheckoutGateway` | Checkout | `GET checkout/sessions/{id}`; `POST checkout/sessions/{id}/payments` |
+| `DashboardGateway` | Admin | `admin/dashboard/payments`, `/merchants`, `/webhooks`, `/reconciliation` and `/billing` |
+| `MerchantAdministrationGateway` | Admin | `admin/merchants`, with `/{id}`, `/status`, `/limits`, `/verification`, `/payment-methods/{method}`, `/owners`, `/members` and `/applications`; `admin/applications`, with `/{id}/status` |
+| `MonitoringGateway` | Admin | `admin/payments`, with `/{id}`; `admin/reviews`, with `/{id}/closing` |
+| `DeliveriesGateway` | Admin | `admin/webhook-deliveries`, with `/{id}` and `/{id}/retry` |
+| `ProvidersGateway` | Admin | `admin/providers`, with `/{code}/availability` |
+| `ReconciliationGateway` | Admin | `admin/reconciliation/batches` and `/items`; `admin/reports/reconciliation` |
+| `BillingGateway` | Admin | `admin/billing/plans`, `/subscriptions` and `/invoices` |
+| `UsersGateway` | Admin | `admin/users`, `admin/roles` |
+| `AuditGateway` | Admin | `admin/audit-entries` |
 
-Two differences concern several pages:
+Every application also reads `GET environment` once. It says whether payments are simulated, and the notice at the top of the page depends on it.
 
-- **Review reasons** arrive as `OUTCOME_UNKNOWN`, like every other value of the API. The table of texts in the portal uses `OutcomeUnknown`.
-- **Filters** use the same names as the answers: `merchantReference`, `status`, `method`, `merchantId`, `from` and `to`.
+## Not offered
 
-## Pages that are still missing
+| Missing | Why | What people see |
+|---|---|---|
+| Registration | People are invited. Open registration waits for OD-R5 | A note that accounts are opened by invitation |
+| The request log of an application | Storing requests needs decisions on masking and retention | The page says that it is not connected |
+| Exporting a report | The API has no export | Nothing. There is no button |
+| Disabling a member of a merchant | Only staff disable accounts, because a person can belong to several merchants | Members can be removed |
+| A second approver for staff actions | Not designed | Nothing |
+| Real providers and cards | OD-P1 to OD-P4 | Card payment is shown as not available |
 
-| Page | Endpoint that waits for it |
-|---|---|
-| Second factor: setting up the app, entering a code, recovery codes | `POST auth/second-factor/setup`, `auth/second-factor` |
-| `/accept-invitation?token=` | `POST auth/invitations/accept` |
-| `/reset-password?token=` | `POST auth/password-resets` |
-| `/verify-email?token=` | `POST auth/email-verifications` |
-| Members of a merchant | `{m}/members` |
-| Merchant details and verification | `PUT {m}`, `POST {m}/verification-requests` |
-| Refunds and cancellation | `{m}/payments/{id}/refunds`, `{m}/refunds`, `{m}/payments/{id}/cancellation` |
-| Status history of a payment | `GET {m}/payments/{id}/events` |
-| Invoices of a merchant | `{m}/billing/invoices`, `{m}/billing/subscription` |
-| Staff: users, reconciliation, billing, verification, limits, providers | `admin/users`, `admin/reconciliation`, `admin/billing`, `admin/merchants/{id}/verification` and `/limits`, `admin/providers` |
+## Rules that both sides rely on
 
-The links in emails lead to the first three addresses, so nobody can accept an invitation in the portal until those pages exist. Until then, use the API directly.
+- **Merchant.** It is in the path. The API checks the membership on every request, and answers 404 for any other merchant.
+- **Permissions.** `auth/session` lists what a person may do. Pages use it to hide what would be refused; the API decides.
+- **Forged requests.** Every change sends `X-XSRF-TOKEN` with the value of the `XSRF-TOKEN` cookie. Angular does this by itself.
+- **Days.** `from` and `to` are Mozambican days.
+- **Trace ID.** It is in the body of an error only.
+- **Phone endings.** They choose the result of a simulated payment. The [mock provider](../integrations/mock-provider.md) lists them.
 
-## Not built in the backend
-
-- **Registration.** People are invited. Open registration waits for OD-R5.
-- **The request log.** Storing requests for merchants needs decisions on masking and retention first.
-- **A second approver** for sensitive actions.
-- **Card payments**, which wait for an acquirer (OD-P3).
-
-## Answers to earlier questions
-
-| Question | Answer |
-|---|---|
-| How does a user choose a merchant? | By its ID in the path. The API checks the membership on every request, and answers 404 for any other merchant |
-| Which days do totals use? | Mozambican days. Amounts are integers in minor units |
-| Which cookie and header protect against cross-site request forgery? | `XSRF-TOKEN` and `X-XSRF-TOKEN`, the names that Angular uses by itself |
-| Which methods may a portal offer? | Those in `paymentMethods` of the merchant |
-| Will the sandbox keep the phone endings? | Yes, while it uses the [mock provider](../integrations/mock-provider.md), which has more of them now |
-| Who does the audit log name? | `user:{ID}` for a person, and `admin-cli:{name}` for a command |
-| May a failed checkout payment be followed by another? | Yes, in the same session. The other [rules](../api/checkout.md) are settled too |
-
-Finance staff still need to confirm how the success rate treats payments in progress, and the public address of the API is undecided.
-
-## Connecting a gateway
-
-1. Write an HTTP class that extends the gateway, and a contract test for it.
-2. Provide it in `src/environments/environment.ts` of each application that uses it, instead of the unavailable one.
-3. Serve the portal and `/api` from one origin. In development, use the proxy of the Angular server. The session cookie works on `http://localhost` in current browsers.
-4. Update this page.
+Finance staff still need to confirm how the success rate treats payments in progress.

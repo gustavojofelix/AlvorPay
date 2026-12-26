@@ -28,7 +28,12 @@ public sealed class ApiAccessTests(Containers containers)
 
     // Called without a key by customers and providers, often many behind one address.
     private static readonly string[] PublicWithoutSignIn =
-        ["api/v1/checkout/sessions/{id:guid}", "api/v1/provider-callbacks/{provider}"];
+    [
+        "api/v1/checkout/sessions/{id:guid}",
+        "api/v1/provider-callbacks/{provider}",
+        // Says only whether payments are simulated, which a customer must see before paying.
+        "api/v1/environment",
+    ];
 
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
 

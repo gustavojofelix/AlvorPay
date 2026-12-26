@@ -11,8 +11,8 @@ export interface RequestLogQuery {
 }
 
 /**
- * The API requests of one application. The backend keeps no such log yet. It would have to leave out
- * keys and mask personal data before storing anything. See docs/frontend/backend-dependencies.md.
+ * The API requests of one application. The backend keeps no such log: what it may store, for how long,
+ * and how personal data is masked are undecided. See docs/frontend/backend-dependencies.md.
  */
 export abstract class RequestLogsGateway {
   /** Newest first. */

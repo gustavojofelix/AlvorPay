@@ -1,0 +1,28 @@
+.refunds,
+.form {
+  display: grid;
+  gap: var(--ap-space-4);
+}
+
+.refund {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ap-space-1) var(--ap-space-3);
+}
+
+.date {
+  margin-left: auto;
+  color: var(--ap-text-secondary);
+  font-size: var(--ap-text-sm);
+}
+
+.reason {
+  flex-basis: 100%;
+  color: var(--ap-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.placeholder {
+  height: 4rem;
+}

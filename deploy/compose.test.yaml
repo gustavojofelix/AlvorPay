@@ -1,0 +1,8 @@
+# Added to compose.yaml for the end-to-end tests of the web applications, which send many requests from one
+# address. Never use these limits for a deployment that other people can reach.
+services:
+  api:
+    environment:
+      RateLimits__StrictRequestsPerAddress: "1000"
+      RateLimits__AnonymousRequestsPerAddress: "1000"
+      RateLimits__RequestsPerUser: "5000"

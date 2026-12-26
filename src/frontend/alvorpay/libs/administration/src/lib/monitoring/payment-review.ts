@@ -5,7 +5,7 @@ export const MAX_RESOLUTION_LENGTH = 1000;
 /** A payment that a person must look at. See docs/architecture/payment-lifecycle.md. */
 export interface PaymentReview {
   readonly id: string;
-  /** Such as `OutcomeUnknown`. The backend can add reasons. */
+  /** Such as `OUTCOME_UNKNOWN`. The backend can add reasons. */
   readonly reason: string;
   /** The evidence, in the words of the backend. */
   readonly details: string;
@@ -16,22 +16,19 @@ export interface PaymentReview {
 
 export const REVIEW_REASON_NAMES = defineTranslations({
   pt: {
-    OutcomeUnknown: 'Resultado desconhecido',
-    AmountMismatch: 'Valor diferente',
-    ReferenceMismatch: 'Referência diferente',
-    ContradictsFinalStatus: 'Contradiz o estado final',
+    OUTCOME_UNKNOWN: 'Resultado desconhecido',
+    AMOUNT_MISMATCH: 'Valor diferente',
+    REFERENCE_MISMATCH: 'Referência diferente',
+    CONTRADICTS_FINAL_STATUS: 'Contradiz o estado final',
+    REFUND_OUTCOME_UNKNOWN: 'Resultado do reembolso desconhecido',
+    REFUND_AMOUNT_MISMATCH: 'Valor do reembolso diferente',
   },
   en: {
-    OutcomeUnknown: 'Unknown outcome',
-    AmountMismatch: 'Different amount',
-    ReferenceMismatch: 'Different reference',
-    ContradictsFinalStatus: 'Contradicts the final status',
+    OUTCOME_UNKNOWN: 'Unknown outcome',
+    AMOUNT_MISMATCH: 'Different amount',
+    REFERENCE_MISMATCH: 'Different reference',
+    CONTRADICTS_FINAL_STATUS: 'Contradicts the final status',
+    REFUND_OUTCOME_UNKNOWN: 'Unknown outcome of a refund',
+    REFUND_AMOUNT_MISMATCH: 'Different amount of a refund',
   },
 });
-
-export function describeReviewReason(
-  reason: string,
-  names: Readonly<Record<string, string>>,
-): string {
-  return Object.hasOwn(names, reason) ? names[reason] : reason;
-}

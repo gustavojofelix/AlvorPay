@@ -3,7 +3,9 @@
   [description]="text().register.description"
   [error]="submission.error()"
 >
-  @if (submission.done()) {
+  @if (!acceptsRegistrations) {
+  <ds-alert>{{ text().login.byInvitation }}</ds-alert>
+  } @else if (submission.done()) {
   <ds-alert tone="success" [heading]="text().register.doneTitle"
     >{{ text().register.done }}</ds-alert
   >

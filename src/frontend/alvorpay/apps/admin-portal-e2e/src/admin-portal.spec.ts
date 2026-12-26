@@ -10,6 +10,16 @@ const PAGES = [
   '/reviews',
   '/providers',
   '/audit-logs',
+  '/reconciliation',
+  '/reconciliation/batch-0005',
+  '/reconciliation/items',
+  '/reconciliation/report',
+  '/webhook-deliveries',
+  '/users',
+  '/billing',
+  '/billing/invoices/demo-invoice-1',
+  '/billing/subscriptions',
+  '/billing/plans',
 ];
 
 /** Follows a link inside the portal. Reloading would forget the changes of the demonstration. */
@@ -36,7 +46,9 @@ test('registers a merchant, enables a method, and records both', async ({ page }
   await expect(page.getByRole('button', { name: 'Desativar M-Pesa' })).toBeVisible();
   await openAuditLogOfMerchant(page);
   await expect(page.getByText('Método ativado: M-Pesa')).toBeVisible();
-  await expect(page.getByText('Comerciante registado', { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole('table').getByText('Comerciante registado', { exact: true }),
+  ).toBeVisible();
 });
 
 test('suspends a merchant only after confirming', async ({ page }) => {
@@ -50,7 +62,9 @@ test('suspends a merchant only after confirming', async ({ page }) => {
   await expect(page.getByText('Suspenso', { exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Registar aplicação' })).toHaveCount(0);
   await openAuditLogOfMerchant(page);
-  await expect(page.getByText('Comerciante suspenso', { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole('table').getByText('Comerciante suspenso', { exact: true }),
+  ).toBeVisible();
 });
 
 test('closes the review of a finished payment', async ({ page }) => {
@@ -76,6 +90,69 @@ test('narrows transactions to a status, and keeps it when going back', async ({ 
 test('says that no real provider is connected', async ({ page }) => {
   await openSignedIn(page, '/providers', 'Operadores');
   await expect(page.getByText('Nenhum operador real está ligado')).toBeVisible();
+});
+
+test('resolves a discrepancy with an explanation', async ({ page }) => {
+  await openSignedIn(page, '/reconciliation/items', 'Discrepâncias');
+  const buttons = page.getByRole('table').getByRole('button', { name: /^Resolver / });
+  const before = await buttons.count();
+  expect(before).toBeGreaterThan(0);
+  await buttons.first().click();
+  const dialog = page.getByRole('dialog', { name: /^Resolver / });
+  await dialog.getByLabel('Explicação').fill('Taxa do operador.');
+  await dialog.getByRole('button', { name: 'Resolver' }).click();
+  await expect(page.getByText('Discrepância resolvida.')).toBeVisible();
+  await expect(buttons).toHaveCount(before - 1);
+});
+
+test('takes an invoice from a draft to paid, without rounding', async ({ page }) => {
+  await openSignedIn(page, '/billing', 'Faturação');
+  await page.getByRole('button', { name: 'Criar fatura' }).click();
+  const draft = page.getByRole('dialog', { name: 'Criar fatura' });
+  await draft.getByRole('button', { name: 'Comerciante: Escolher' }).click();
+  await page
+    .getByRole('dialog', { name: 'Escolher comerciante' })
+    .getByRole('button', { name: 'Loja Exemplo' })
+    .click();
+  await draft.getByLabel('Primeiro dia do período').fill('2026-03-01');
+  await draft.getByLabel('Último dia do período').fill('2026-03-31');
+  await draft.getByRole('button', { name: 'Criar rascunho' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Rascunho de fatura' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Juntar linha' }).first().click();
+  const line = page.getByRole('dialog', { name: 'Juntar linha' });
+  await line.getByLabel('Descrição').fill('Apoio');
+  await line.getByLabel('Quantidade').fill('3');
+  await line.getByLabel('Preço unitário').fill('10,05');
+  await line.getByLabel('Imposto da linha inteira').fill('0,07');
+  await line.getByRole('button', { name: 'Juntar linha à fatura' }).click();
+  await expect(page.getByText(/30,22\sMZN/)).toBeVisible();
+
+  await page.getByRole('button', { name: 'Emitir', exact: true }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Emitir' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: /^Fatura DEMO-/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Marcar como paga' }).click();
+  const payment = page.getByRole('dialog', { name: 'Marcar esta fatura como paga?' });
+  await payment.getByLabel('Como foi paga').fill('Transferência 12');
+  await payment.getByRole('button', { name: 'Marcar como paga' }).click();
+  await expect(page.getByText('Transferência 12')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Anular fatura' })).toHaveCount(0);
+});
+
+test('disables an account only after confirming', async ({ page }) => {
+  await openSignedIn(page, '/users', 'Utilizadores');
+  await page.getByRole('button', { name: 'Gerir Finanças Exemplo' }).click();
+  await page.getByRole('button', { name: 'Desativar conta' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Desativar a conta de Finanças Exemplo?' });
+  await dialog.getByRole('button', { name: 'Desativar conta' }).click();
+  await expect(page.getByRole('table').getByText('Desativado', { exact: true })).toBeVisible();
+});
+
+test('lets nothing simulated pass for real', async ({ page }) => {
+  await openSignedIn(page, '/reconciliation', 'Reconciliação');
+  await expect(page.getByText('Nenhum dinheiro real foi comparado aqui.')).toBeVisible();
+  await page.goto('/billing');
+  await expect(page.getByText('O AlvorPay não cobra este dinheiro nem o movimenta.')).toBeVisible();
 });
 
 for (const width of [390, 768, 1100]) {

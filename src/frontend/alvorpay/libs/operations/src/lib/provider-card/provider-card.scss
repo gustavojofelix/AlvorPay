@@ -1,0 +1,19 @@
+@use 'tokens';
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ap-space-2);
+}
+
+.notice {
+  margin-bottom: var(--ap-space-4);
+}
+
+.fields {
+  @include tokens.fields;
+}
+
+.change {
+  margin-top: var(--ap-space-5);
+}

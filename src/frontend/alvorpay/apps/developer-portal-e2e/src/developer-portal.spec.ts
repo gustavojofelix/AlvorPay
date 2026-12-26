@@ -67,6 +67,7 @@ test('creates a test payment and follows it to its result', async ({ page }) => 
 test('shows a new key once, and never stores it', async ({ page }) => {
   await openSignedIn(page, '/api-keys', 'Chaves de API');
   await page.getByRole('button', { name: 'Criar chave' }).click();
+  await page.getByRole('button', { name: 'Criar com estas permissões' }).click();
   const dialog = page.getByRole('dialog', { name: 'Nova chave de API' });
   await expect(dialog.getByText('alvp_sandbox_')).toBeVisible();
   const stored = await page.evaluate(() =>

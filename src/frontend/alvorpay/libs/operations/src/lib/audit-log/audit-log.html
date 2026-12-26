@@ -5,11 +5,42 @@
     </button>
   </ds-page-header>
   <ds-card>
-    @if (merchant(); as id) {
-    <p class="active">
-      <span>{{ text().oneMerchant }}: {{ list.rows()[0]?.merchant?.name ?? id }}</span>
-      <a routerLink="/audit-logs">{{ text().clear }}</a>
-    </p>
+    <div class="filters">
+      <ds-select
+        class="choice"
+        [label]="text().action"
+        [options]="actions()"
+        [value]="action() ?? ''"
+        (valueChange)="narrow({ action: $event })"
+      />
+      @if (canSeeMerchants()) {
+      <adm-merchant-picker
+        clearable
+        [merchantId]="merchant()"
+        (chosen)="narrow({ merchant: $event ?? undefined })"
+      />
+      }
+    </div>
+    <form class="filters" role="search" [formGroup]="form" (ngSubmit)="apply()">
+      <ds-field class="text" [label]="text().actor" [hint]="text().actorHint">
+        <ds-input formControlName="actor" />
+      </ds-field>
+      <ds-field class="text" [label]="text().resourceType" [hint]="text().resourceTypeHint">
+        <ds-input formControlName="resourceType" />
+      </ds-field>
+      <ds-field class="text" [label]="text().resourceId">
+        <ds-input formControlName="resourceId" />
+      </ds-field>
+      <ds-field [label]="text().from">
+        <ds-date-picker formControlName="from" [max]="today" />
+      </ds-field>
+      <ds-field [label]="text().to">
+        <ds-date-picker formControlName="to" [max]="today" />
+      </ds-field>
+      <button dsButton class="apply" type="submit">{{ text().apply }}</button>
+    </form>
+    @if (filtered()) {
+    <p class="clear"><a routerLink="/audit-logs">{{ text().clear }}</a></p>
     } @if (list.error(); as error) {
     <sh-error-state [error]="error" (retried)="list.reload()" />
     } @else if (list.loading() || list.rows().length > 0) {
@@ -26,21 +57,37 @@
         <strong class="action">{{ describe(entry.action) }}</strong>
       </ng-template>
       <ng-template dsCell="merchant" [dsCellOf]="list.rows()" let-entry>
-        @if (entry.merchant; as merchant) {
-        <a [routerLink]="['/merchants', merchant.id]">{{ merchant.name }}</a>
-        } @else { {{ text().noMerchant }} }
+        @if (entry.merchant; as merchant) { @if (canSeeMerchants()) {
+        <a [routerLink]="['/merchants', merchant.id]">{{ merchant.name ?? merchant.id }}</a>
+        } @else { {{ merchant.name ?? merchant.id }} } } @else { {{ text().noMerchant }} }
       </ng-template>
-      <ng-template dsCell="actor" [dsCellOf]="list.rows()" let-entry>{{ entry.actor }}</ng-template>
-      <ng-template dsCell="origin" [dsCellOf]="list.rows()" let-entry>
-        <span class="secondary">{{ entry.origin }}</span>
+      <ng-template dsCell="actor" [dsCellOf]="list.rows()" let-entry>
+        <span class="resource">{{ entry.actor }}</span>
       </ng-template>
       <ng-template dsCell="resource" [dsCellOf]="list.rows()" let-entry>
         <span class="resource">{{ entry.resourceType }} {{ entry.resourceId }}</span>
       </ng-template>
+      <ng-template dsCell="details" [dsCellOf]="list.rows()" let-entry>
+        <button
+          dsButton
+          small
+          type="button"
+          [attr.aria-label]="text().detailsOf(describe(entry.action))"
+          (click)="shown.set(entry)"
+        >
+          {{ text().details }}
+        </button>
+      </ng-template>
     </ds-data-table>
+    } @else if (filtered()) {
+    <ds-empty-state icon="search" [heading]="text().notFound" />
     } @else {
     <ds-empty-state icon="audit" [heading]="text().none" />
     }
     <sh-list-pagination [list]="list" />
   </ds-card>
 </ds-page-container>
+
+@if (shown(); as entry) {
+<op-audit-entry-details [entry]="entry" (closed)="shown.set(null)" />
+}

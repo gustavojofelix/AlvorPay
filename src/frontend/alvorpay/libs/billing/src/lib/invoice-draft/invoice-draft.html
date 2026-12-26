@@ -1,0 +1,30 @@
+<button dsButton variant="primary" type="button" (click)="start()">{{ text().start }}</button>
+
+<ds-dialog [heading]="text().start" [(open)]="open">
+  @if (open()) {
+  <form class="form" novalidate [id]="formId" [formGroup]="form" (ngSubmit)="send()">
+    <p>{{ text().explanation }}</p>
+    <adm-merchant-picker [merchantId]="merchantId()" (chosen)="merchantId.set($event)" />
+    <ds-field [label]="text().from" [error]="errorOf('from')">
+      <ds-date-picker formControlName="from" />
+    </ds-field>
+    <ds-field [label]="text().to" [hint]="text().toHint" [error]="errorOf('to')">
+      <ds-date-picker formControlName="to" />
+    </ds-field>
+    @if (problem() ?? drafting.error(); as message) {
+    <ds-alert role="alert" tone="danger">{{ message }}</ds-alert>
+    }
+  </form>
+  }
+  <ng-container ngProjectAs="[dsDialogActions]">
+    <button
+      dsButton
+      variant="primary"
+      type="submit"
+      [attr.form]="formId"
+      [loading]="drafting.busy()"
+    >
+      {{ text().send }}
+    </button>
+  </ng-container>
+</ds-dialog>

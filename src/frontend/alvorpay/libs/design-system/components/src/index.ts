@@ -5,6 +5,7 @@ export * from './lib/breadcrumbs/breadcrumbs';
 export * from './lib/button/button';
 export * from './lib/card/card';
 export * from './lib/checkbox/checkbox';
+export * from './lib/checkbox-group/checkbox-group';
 export * from './lib/code-block/code-block';
 export * from './lib/confirm-dialog/confirm-dialog';
 export * from './lib/data-table/cell';

@@ -1,0 +1,40 @@
+@use 'tokens';
+
+.fields {
+  @include tokens.fields;
+}
+
+.free {
+  overflow-wrap: anywhere;
+}
+
+.totals {
+  display: grid;
+  gap: var(--ap-space-2);
+  width: min(20rem, 100%);
+  margin-top: var(--ap-space-6);
+  margin-left: auto;
+
+  div {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--ap-space-4);
+  }
+
+  dt {
+    color: var(--ap-text-secondary);
+  }
+
+  dd {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.total {
+  font-weight: var(--ap-weight-medium);
+}
+
+.placeholder {
+  height: 14rem;
+}

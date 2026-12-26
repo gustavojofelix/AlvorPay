@@ -1,0 +1,7 @@
+@use '../form';
+
+@include form.styles;
+
+.placeholder {
+  block-size: 16rem;
+}

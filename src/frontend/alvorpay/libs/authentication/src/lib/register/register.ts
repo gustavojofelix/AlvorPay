@@ -28,6 +28,7 @@ import { AUTHENTICATION_TEXTS, MINIMUM_PASSWORD_LENGTH } from '../texts';
 })
 export class RegisterPage {
   private readonly gateway = inject(AuthenticationGateway);
+  protected readonly acceptsRegistrations = this.gateway.acceptsRegistrations;
   protected readonly text = inject(I18n).texts(AUTHENTICATION_TEXTS);
   protected readonly submission = new FormSubmission();
   protected readonly passwordLength = MINIMUM_PASSWORD_LENGTH;

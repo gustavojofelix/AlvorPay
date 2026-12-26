@@ -1,7 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
-import { OPEN_STATUSES, PAYMENT_STATUSES, countPayments } from '@alvorpay/payments';
+import { OPEN_STATUSES, countPayments } from '@alvorpay/payments';
 import { Clock } from '@alvorpay/shared/services';
+import { BillingGateway } from '../billing/billing-gateway';
+import { DashboardGateway } from '../dashboard/dashboard-gateway';
+import { MOCK_PROVIDER } from '../providers/payment-provider';
+import { ProvidersGateway } from '../providers/providers-gateway';
 import { DemoAdministration } from './demo-administration';
 import { provideDemoAdministration } from './provide-demo-administration';
 
@@ -99,20 +103,48 @@ describe('DemoAdministration', () => {
   });
 
   it('gives figures that agree with each other', async () => {
-    const overview = await firstValueFrom(demo.overview());
-    const providers = await firstValueFrom(demo.providers());
+    const figures = await firstValueFrom(TestBed.inject(DashboardGateway).paymentFigures());
     const sum = (key: 'succeeded' | 'open' | 'failed') =>
-      providers.reduce((total, provider) => total + provider[key], 0);
-    expect(sum('succeeded')).toBe(overview.counts.SUCCEEDED);
-    expect(sum('open')).toBe(countPayments(overview, OPEN_STATUSES));
-    expect(sum('succeeded') + sum('open') + sum('failed')).toBe(
-      countPayments(overview, PAYMENT_STATUSES),
+      figures.methods.reduce((total, method) => total + method[key], 0);
+    expect(sum('succeeded')).toBe(figures.counts.SUCCEEDED);
+    expect(sum('open')).toBe(countPayments(figures, OPEN_STATUSES));
+    expect(sum('failed')).toBe(figures.counts.FAILED);
+    expect(figures.openReviews).toBe((await reviews()).length);
+    const unrouted = figures.methods.filter(({ provider }) => provider === null);
+    expect(unrouted.map(({ method }) => method)).toEqual(['VISA', 'MASTERCARD']);
+  });
+
+  it('has no real provider', async () => {
+    const providers = await firstValueFrom(TestBed.inject(ProvidersGateway).providers());
+    const configured = providers.filter(({ isConfigured }) => isConfigured);
+    expect(configured.map(({ code }) => code)).toEqual([MOCK_PROVIDER]);
+    expect(providers.length).toBeGreaterThan(1);
+  });
+
+  it('follows an invoice from draft to paid, with exact sums', async () => {
+    const billing = TestBed.inject(BillingGateway);
+    const id = await firstValueFrom(
+      billing.draftInvoice('demo-merchant-1', { from: '2026-03-01', to: '2026-04-01' }),
     );
-    expect(overview.openReviews).toBe((await reviews()).length);
-    expect(providers.filter(({ provider }) => provider === null).map((p) => p.method)).toEqual([
-      'VISA',
-      'MASTERCARD',
-    ]);
+    await expect(firstValueFrom(billing.issueInvoice(id, '2026-04-15'))).rejects.toMatchObject({
+      code: 'INVOICE_INCOMPLETE',
+    });
+    await firstValueFrom(
+      billing.addInvoiceLine(id, {
+        description: 'Apoio',
+        quantity: 3,
+        unitPriceMinorUnits: 1_005,
+        taxMinorUnits: 7,
+      }),
+    );
+    await firstValueFrom(billing.issueInvoice(id, '2026-04-15'));
+    await firstValueFrom(billing.markInvoicePaid(id, 'TRF 12'));
+    const invoice = await firstValueFrom(billing.invoice(id));
+    expect(invoice.total).toEqual({ amount: 3_022, currency: 'MZN' });
+    expect(invoice.history.map(({ status }) => status)).toEqual(['DRAFT', 'ISSUED', 'PAID']);
+    await expect(firstValueFrom(billing.cancelInvoice(id, 'x'))).rejects.toMatchObject({
+      code: 'INVOICE_NOT_CANCELLABLE',
+    });
   });
 
   it('closes a review only when its payment has a final status', async () => {

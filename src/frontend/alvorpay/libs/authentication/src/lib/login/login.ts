@@ -3,6 +3,7 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { Router, RouterLink } from '@angular/router';
 import { Button, Field, Input, PasswordInput } from '@alvorpay/design-system/components';
 import { I18n } from '@alvorpay/shared/services';
+import { AuthenticationGateway } from '../authentication-gateway';
 import { AuthenticationPage } from '../authentication-page/authentication-page';
 import { FormSubmission } from '../form-submission';
 import { safeReturnUrl } from '../return-url';
@@ -31,6 +32,7 @@ export class LoginPage {
   readonly staff = input(false);
   private readonly session = inject(SessionStore);
   private readonly router = inject(Router);
+  protected readonly acceptsRegistrations = inject(AuthenticationGateway).acceptsRegistrations;
   protected readonly text = inject(I18n).texts(AUTHENTICATION_TEXTS);
   protected readonly submission = new FormSubmission();
   protected readonly form = inject(NonNullableFormBuilder).group({
@@ -38,15 +40,18 @@ export class LoginPage {
     password: ['', Validators.required],
   });
   protected readonly error = computed(() =>
-    this.submission.errorKind() === 'unauthorized'
+    this.submission.failure()?.kind === 'unauthorized'
       ? this.text().login.refused
       : this.submission.error(),
   );
 
   protected signIn(): Promise<void> {
     return this.submission.send(this.form, async () => {
-      await this.session.signIn(this.form.getRawValue());
-      await this.router.navigateByUrl(safeReturnUrl(this.returnUrl()));
+      const missingStep = await this.session.signIn(this.form.getRawValue());
+      const returnUrl = this.returnUrl();
+      await (missingStep
+        ? this.router.navigate(['/second-factor'], { queryParams: { returnUrl } })
+        : this.router.navigateByUrl(safeReturnUrl(returnUrl)));
     });
   }
 }

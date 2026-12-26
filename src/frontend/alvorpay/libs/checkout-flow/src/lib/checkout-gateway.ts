@@ -8,10 +8,7 @@ export interface PaymentRequest {
   readonly customerPhoneNumber: string;
 }
 
-/**
- * The backend has no checkout sessions yet. docs/frontend/backend-dependencies.md lists what they
- * must guarantee. The payments API cannot be used here, because its key must not reach a browser.
- */
+/** Reads and pays one session. Its unguessable ID is all that a customer needs. */
 export abstract class CheckoutGateway {
   abstract session(sessionId: string): Observable<CheckoutSession>;
 

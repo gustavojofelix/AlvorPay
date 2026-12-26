@@ -1,0 +1,23 @@
+<auth-page
+  [heading]="text().verify.title"
+  [description]="text().verify.description"
+  [error]="action.error()"
+>
+  @if (done()) {
+  <ds-alert tone="success">{{ text().verify.done }}</ds-alert>
+  <a dsButton block variant="primary" routerLink="/">{{ text().verify.next }}</a>
+  } @else if (token(); as value) {
+  <button
+    dsButton
+    block
+    type="button"
+    variant="primary"
+    [loading]="action.busy()"
+    (click)="verify(value)"
+  >
+    {{ text().verify.submit }}
+  </button>
+  } @else {
+  <ds-alert tone="danger">{{ text().invalidLink }}</ds-alert>
+  }
+</auth-page>

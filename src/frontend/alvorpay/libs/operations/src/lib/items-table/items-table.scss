@@ -1,0 +1,15 @@
+.reference {
+  font-family: var(--ap-font-mono);
+  font-size: var(--ap-text-sm);
+  overflow-wrap: anywhere;
+}
+
+.secondary {
+  display: block;
+  color: var(--ap-text-secondary);
+  font-size: var(--ap-text-sm);
+}
+
+.resolution {
+  overflow-wrap: anywhere;
+}

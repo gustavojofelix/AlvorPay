@@ -41,6 +41,11 @@ internal sealed class WebhookStore(WebhooksDbContext context, Outbox<WebhooksDbC
                         SELECT count(*) FROM webhooks.webhook_deliveries busy
                         WHERE busy.endpoint_id = due.endpoint_id AND busy.leased_until > {now}
                     ) < {maxPerEndpoint}
+                    AND NOT EXISTS (
+                        SELECT 1 FROM webhooks.webhook_endpoints paused
+                        WHERE paused.id = due.endpoint_id
+                            AND paused.paused_at IS NOT NULL AND paused.removed_at IS NULL
+                    )
                 ORDER BY due.next_attempt_at
                 LIMIT 1
                 FOR UPDATE OF due SKIP LOCKED

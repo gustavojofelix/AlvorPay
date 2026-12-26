@@ -1,17 +1,29 @@
-.active {
+.filters {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--ap-space-1) var(--ap-space-4);
+  gap: var(--ap-space-3);
   margin-bottom: var(--ap-space-4);
-  overflow-wrap: anywhere;
+}
+
+.choice {
+  flex: 0 1 18rem;
+}
+
+.text {
+  flex: 0 1 16rem;
+}
+
+/* In line with the inputs, below their labels. */
+.apply {
+  margin-top: var(--ap-space-6);
+}
+
+.clear {
+  margin-bottom: var(--ap-space-4);
 }
 
 .action {
   font-weight: var(--ap-weight-medium);
-}
-
-.secondary {
-  color: var(--ap-text-secondary);
 }
 
 .resource {

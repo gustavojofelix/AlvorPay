@@ -31,6 +31,31 @@ public sealed class MembershipTests(Containers containers)
     }
 
     [Fact]
+    public async Task Staff_see_the_members_and_control_the_applications_of_any_merchant_as_their_role_allows()
+    {
+        await using PortalTester portal = await PortalTester.StartAsync(containers);
+        TestMerchant merchant = await portal.Harness.CreateMerchantAsync("Merchant");
+        PortalUser owner = await portal.AddMemberAsync(merchant, "owner@example.com", "OWNER");
+        PortalUser operations = await portal.AddStaffAsync("ops@alvor.test", "OPERATIONS");
+        PortalUser support = await portal.AddStaffAsync("support@alvor.test", "SUPPORT");
+        string members = $"admin/merchants/{merchant.Id}/members";
+        string status = $"admin/applications/{merchant.ApplicationId}/status";
+        using HttpClient application = PlatformHarness.CreateClient(portal.Api, merchant.Credential.Key);
+
+        Assert.Equal("owner@example.com",
+            Assert.Single((await support.GetAsync(members)).EnumerateArray()).GetProperty("email").GetString());
+        await PortalUser.AssertRefusedAsync(HttpStatusCode.Forbidden, "FORBIDDEN", await owner.TryGetAsync(members));
+        await PortalUser.AssertRefusedAsync(
+            HttpStatusCode.Forbidden, "FORBIDDEN", await owner.PutAsync(status, new { Status = "DISABLED" }));
+        await PortalUser.AssertRefusedAsync(
+            HttpStatusCode.Forbidden, "FORBIDDEN", await support.PutAsync(status, new { Status = "DISABLED" }));
+        await PortalUser.ReadAsync(await operations.PutAsync(status, new { Status = "DISABLED" }));
+
+        await PortalUser.AssertRefusedAsync(HttpStatusCode.Unauthorized, "UNAUTHENTICATED", await application.GetAsync(
+            "/api/v1/applications/current", TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
     public async Task An_api_key_does_not_open_the_portal_and_a_session_does_not_open_the_merchant_api()
     {
         await using PortalTester portal = await PortalTester.StartAsync(containers);

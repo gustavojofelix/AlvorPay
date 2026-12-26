@@ -10,7 +10,11 @@ import { Session } from './session';
 @Component({ template: '' })
 class Page {}
 
-const SESSION: Session = { user: { id: 'u', name: 'Ana', email: 'a@b.mz' }, merchants: [] };
+const SESSION: Session = {
+  user: { id: 'u', name: 'Ana', email: 'a@b.mz', isEmailVerified: true },
+  staff: null,
+  merchants: [],
+};
 
 describe('guards', () => {
   async function open(url: string, session: Session | null): Promise<string> {

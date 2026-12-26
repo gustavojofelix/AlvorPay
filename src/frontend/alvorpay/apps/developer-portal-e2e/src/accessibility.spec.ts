@@ -55,6 +55,9 @@ for (const theme of ['light', 'dark'] as const) {
     test('keys and webhooks have no violations', async ({ page }) => {
       await openSignedIn(page, '/api-keys', 'Chaves de API');
       await page.getByRole('button', { name: 'Criar chave' }).click();
+      await expect(page.getByRole('button', { name: 'Criar com estas permissões' })).toBeVisible();
+      await expectNoViolations(page);
+      await page.getByRole('button', { name: 'Criar com estas permissões' }).click();
       await expect(page.getByRole('dialog', { name: 'Nova chave de API' })).toBeVisible();
       await expectNoViolations(page);
       await page.goto('/webhooks?status=DEAD');

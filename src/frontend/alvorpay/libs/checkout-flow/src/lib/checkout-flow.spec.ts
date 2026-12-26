@@ -18,6 +18,8 @@ const SESSION: CheckoutSession = {
   methods: ['MPESA', 'EMOLA'],
   acceptsPayment: true,
   returnUrl: 'https://loja.example/fim',
+  cancelUrl: 'https://loja.example/cancelar',
+  expiresAt: '2026-03-18T10:00:00Z',
   payment: null,
 };
 
@@ -305,10 +307,22 @@ describe('checkout', () => {
       ['javascript:alert(1)', 0],
       ['/relative', 0],
       [null, 0],
-    ])('links back to %s: %i', async (returnUrl, links) => {
-      session.mockReturnValue(of({ ...SESSION, returnUrl }));
+    ])('links back to %s: %i', async (address, links) => {
+      session.mockReturnValue(of({ ...SESSION, returnUrl: address, cancelUrl: address }));
       const { page } = await open();
       expect(page.querySelectorAll('.return')).toHaveLength(links);
+    });
+
+    it('leaves by the cancel address until a payment may succeed', async () => {
+      const unpaid = await open();
+      expect(unpaid.page.querySelector('.return')?.getAttribute('href')).toBe(SESSION.cancelUrl);
+      expect(unpaid.text()).toContain('Pague até');
+      TestBed.resetTestingModule();
+      session.mockReturnValue(of(withPayment({ status: 'SUCCEEDED' })));
+      const paid = await open('/checkout/s1/success');
+      await paid.shows('Pagamento concluído');
+      expect(paid.page.querySelector('.return')?.getAttribute('href')).toBe(SESSION.returnUrl);
+      expect(paid.text()).not.toContain('Pague até');
     });
   });
 });

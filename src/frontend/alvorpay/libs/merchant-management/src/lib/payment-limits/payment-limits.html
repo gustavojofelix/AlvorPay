@@ -1,0 +1,33 @@
+<ds-card [heading]="text().title" [description]="text().description">
+  @if (canWrite()) {
+  <button dsButton small dsCardActions type="button" (click)="start()">{{ text().edit }}</button>
+  }
+  <dl class="fields">
+    @for (name of names; track name) {
+    <div>
+      <dt>{{ text()[name] }}</dt>
+      <dd>{{ describe(merchant().limits[name]) }}</dd>
+    </div>
+    }
+  </dl>
+</ds-card>
+
+<ds-dialog [heading]="text().edit" [(open)]="open">
+  @if (open()) {
+  <form class="form" novalidate [id]="formId" [formGroup]="form" (ngSubmit)="save()">
+    <p>{{ text().explanation }}</p>
+    @for (name of names; track name) {
+    <ds-field [label]="text()[name]" [error]="errorOf(name)">
+      <ds-input autocomplete="off" [formControlName]="name" />
+    </ds-field>
+    } @if (problem() ?? saving.error(); as message) {
+    <ds-alert role="alert" tone="danger">{{ message }}</ds-alert>
+    }
+  </form>
+  }
+  <ng-container ngProjectAs="[dsDialogActions]">
+    <button dsButton variant="primary" type="submit" [attr.form]="formId" [loading]="saving.busy()">
+      {{ text().save }}
+    </button>
+  </ng-container>
+</ds-dialog>

@@ -17,6 +17,8 @@
     "test": "node tools/nx.mjs run-many -t test",
     "lint": "node tools/nx.mjs run-many -t lint",
     "e2e": "node tools/nx.mjs run-many -t e2e --parallel=1",
+    "e2e:stack": "playwright test -c apps/stack-e2e/stack.config.mts",
+    "api:generate": "node tools/generate-api-types.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
@@ -29,6 +31,7 @@
     "@angular/router": "~22.3.4",
     "@fontsource-variable/hanken-grotesk": "~6.0.0",
     "lucide": "~1.96.0",
+    "qrcode-generator": "~2.0.4",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
   },

@@ -35,6 +35,9 @@ export function demoAudit(merchants: readonly DemoMerchant[]): AuditEntry[] {
       merchant: { id: merchant.id, name: merchant.name },
       actor: ACTOR,
       origin: ORIGIN,
+      ipAddress: null,
+      correlationId: null,
+      details: null,
     }));
 }
 

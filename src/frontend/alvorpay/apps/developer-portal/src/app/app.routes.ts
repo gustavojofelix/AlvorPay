@@ -26,6 +26,10 @@ export const appRoutes: Routes = [
         children: [...SANDBOX_ROUTES, ...API_KEY_ROUTES, ...WEBHOOK_ROUTES],
       },
       {
+        path: 'no-access',
+        loadComponent: () => import('@alvorpay/shared/ui').then((f) => f.NoAccessPage),
+      },
+      {
         path: '**',
         loadComponent: () => import('@alvorpay/shared/ui').then((f) => f.NotFoundPage),
       },

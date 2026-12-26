@@ -5,10 +5,19 @@ import { ApiError, CursorPage, DateRange } from '@alvorpay/shared/models';
 import { Clock } from '@alvorpay/shared/services';
 import { addDays, dayInZone, daysIn, previousRange } from '@alvorpay/shared/utilities';
 import { toPayment } from '../api/to-payment';
-import { PAYMENT_METHODS, PAYMENT_STATUSES, Payment, PaymentStatus } from '../payment';
+import {
+  OPEN_STATUSES,
+  PAYMENT_METHODS,
+  PAYMENT_STATUSES,
+  Payment,
+  PaymentStatus,
+} from '../payment';
+import { PaymentDetails } from '../payment-details';
+import { PaymentEvent } from '../payment-event';
 import { PaymentReportsGateway } from '../payment-reports-gateway';
 import { PaymentSummary } from '../payment-summary';
 import { PaymentQuery, PaymentsGateway } from '../payments-gateway';
+import { Refund } from '../refund';
 import { demoPaymentsOn, demoTimeOf } from './demo-payments';
 
 const DAYS_OF_HISTORY = 400;
@@ -22,19 +31,39 @@ export class DemoPaymentsGateway implements PaymentsGateway, PaymentReportsGatew
   private readonly clock = inject(Clock);
   private readonly delay = inject(DEMO_DELAY);
 
-  get(merchantId: string, id: string): Observable<Payment> {
+  get(merchantId: string, id: string): Observable<PaymentDetails> {
+    return this.answer(() => this.find(merchantId, id));
+  }
+
+  events(merchantId: string, id: string): Observable<readonly PaymentEvent[]> {
     return this.answer(() => {
-      const createdAt = demoTimeOf(id);
-      const payment =
-        createdAt &&
-        this.paymentsOn(merchantId, dayInZone(createdAt, BUSINESS_TIME_ZONE)).find(
-          (candidate) => candidate.id === id,
-        );
-      if (!payment) {
-        throw new ApiError('not-found');
-      }
-      return payment;
+      const { status, createdAt, updatedAt, failureReason } = this.find(merchantId, id);
+      const created: PaymentEvent = {
+        status: 'CREATED',
+        source: 'API',
+        reason: null,
+        occurredAt: createdAt,
+      };
+      const latest = { status, source: 'CALLBACK', reason: failureReason, occurredAt: updatedAt };
+      return status === 'CREATED' ? [created] : [created, latest];
     });
+  }
+
+  /** The demonstration changes nothing, so nothing can be stopped or given back. */
+  cancel(): Observable<never> {
+    return this.refuse();
+  }
+
+  refund(): Observable<never> {
+    return this.refuse();
+  }
+
+  refundsOf(): Observable<readonly Refund[]> {
+    return this.answer(() => []);
+  }
+
+  refunds(): Observable<CursorPage<Refund>> {
+    return this.answer(() => ({ items: [], nextCursor: null }));
   }
 
   list(query: PaymentQuery): Observable<CursorPage<Payment>> {
@@ -47,7 +76,10 @@ export class DemoPaymentsGateway implements PaymentsGateway, PaymentReportsGatew
           ...newestFirst.filter(
             (payment) =>
               (!query.cursor || payment.id < query.cursor) &&
-              (!query.merchantReference || payment.merchantReference === query.merchantReference),
+              (!query.merchantReference || payment.merchantReference === query.merchantReference) &&
+              (!query.status || payment.status === query.status) &&
+              (!query.method || payment.method === query.method) &&
+              isWithin(payment, query),
           ),
         );
       }
@@ -71,6 +103,7 @@ export class DemoPaymentsGateway implements PaymentsGateway, PaymentReportsGatew
         previouslyCollected: totals(
           daysIn(previousRange(range)).flatMap((day) => this.paymentsOn(merchantId, day)),
         ).collected,
+        refunded: { amount: 0, currency: DEFAULT_CURRENCY },
         counts: Object.fromEntries(
           PAYMENT_STATUSES.map((status) => [status, count(status)]),
         ) as Record<PaymentStatus, number>,
@@ -83,6 +116,37 @@ export class DemoPaymentsGateway implements PaymentsGateway, PaymentReportsGatew
     });
   }
 
+  private find(merchantId: string, id: string): PaymentDetails {
+    const createdAt = demoTimeOf(id);
+    const payment =
+      createdAt &&
+      this.paymentsOn(merchantId, dayInZone(createdAt, BUSINESS_TIME_ZONE)).find(
+        (candidate) => candidate.id === id,
+      );
+    if (!payment) {
+      throw new ApiError('not-found');
+    }
+    return {
+      ...payment,
+      description: null,
+      customerName: null,
+      customerEmail: null,
+      expiresAt: null,
+      settlementStatus:
+        payment.status === 'SUCCEEDED' || OPEN_STATUSES.includes(payment.status)
+          ? 'AWAITING'
+          : 'NOT_DUE',
+      refunded: { amount: 0, currency: payment.amount.currency },
+      cancelRequestedAt: null,
+    };
+  }
+
+  private refuse(): Observable<never> {
+    return this.answer(() => {
+      throw new ApiError('not-integrated');
+    });
+  }
+
   private paymentsOn(merchantId: string, day: string): Payment[] {
     return demoPaymentsOn(merchantId, day, this.clock.now()).map(toPayment);
   }
@@ -91,6 +155,11 @@ export class DemoPaymentsGateway implements PaymentsGateway, PaymentReportsGatew
     const answer = defer(() => of(create()));
     return this.delay > 0 ? answer.pipe(delay(this.delay)) : answer;
   }
+}
+
+function isWithin({ createdAt }: Payment, { from, to }: PaymentQuery): boolean {
+  const day = dayInZone(new Date(createdAt), BUSINESS_TIME_ZONE);
+  return (!from || day >= from) && (!to || day <= to);
 }
 
 function totals(payments: readonly Payment[]) {

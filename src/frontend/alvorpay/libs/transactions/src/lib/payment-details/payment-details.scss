@@ -1,3 +1,5 @@
+@use 'tokens';
+
 .outcome {
   display: flex;
   flex-wrap: wrap;
@@ -19,4 +21,15 @@
 
 .placeholder {
   height: 14rem;
+}
+
+.note {
+  margin-top: var(--ap-space-3);
+  color: var(--ap-text-secondary);
+}
+
+.more {
+  @include tokens.fields;
+
+  margin-top: var(--ap-space-5);
 }

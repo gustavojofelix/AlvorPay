@@ -1,22 +1,34 @@
-import { ApiError } from '@alvorpay/shared/models';
+import { PaymentView } from '@alvorpay/shared/api-contract';
+import { knownValue } from '@alvorpay/shared/utilities';
 import { PAYMENT_METHODS, PAYMENT_STATUSES, Payment } from '../payment';
+import { PaymentDetails, SETTLEMENT_STATUSES } from '../payment-details';
 import { PaymentDto } from './payment-dto';
 
 /** Refuses values it does not know. Guessing the status of a payment could mislead a merchant. */
 export function toPayment(dto: PaymentDto): Payment {
-  const { amount, currency, method, status, ...rest } = dto;
   return {
-    ...rest,
-    amount: { amount, currency },
-    method: known(PAYMENT_METHODS, method),
-    status: known(PAYMENT_STATUSES, status),
+    id: dto.id,
+    merchantReference: dto.merchantReference,
+    amount: { amount: dto.amount, currency: dto.currency },
+    method: knownValue(PAYMENT_METHODS, dto.method),
+    status: knownValue(PAYMENT_STATUSES, dto.status),
+    failureReason: dto.failureReason,
+    providerReference: dto.providerReference,
+    customerPhoneNumber: dto.customerPhoneNumber,
+    createdAt: dto.createdAt,
+    updatedAt: dto.updatedAt,
   };
 }
 
-function known<T extends string>(values: readonly T[], value: string): T {
-  const match = values.find((candidate) => candidate === value);
-  if (match === undefined) {
-    throw new ApiError('unexpected');
-  }
-  return match;
+export function toPaymentDetails(dto: PaymentView): PaymentDetails {
+  return {
+    ...toPayment(dto),
+    description: dto.description,
+    customerName: dto.customerName,
+    customerEmail: dto.customerEmail,
+    expiresAt: dto.expiresAt,
+    settlementStatus: knownValue(SETTLEMENT_STATUSES, dto.settlementStatus),
+    refunded: { amount: dto.refundedAmount, currency: dto.currency },
+    cancelRequestedAt: dto.cancelRequestedAt,
+  };
 }

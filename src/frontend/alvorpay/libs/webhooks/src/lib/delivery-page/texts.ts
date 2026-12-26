@@ -29,6 +29,9 @@ export const DELIVERY_TEXTS = defineTranslations({
     unknown: 'Resultado desconhecido',
     errors: {
       TIMEOUT: 'O seu servidor não respondeu em dez segundos',
+      ADDRESS_NOT_ALLOWED: 'O endereço não é público',
+      CONNECTION_FAILED: 'Não foi possível ligar ao seu servidor',
+      INTERNAL_ERROR: 'Erro do AlvorPay',
     },
     answerLabel: 'Resposta do seu servidor',
   },
@@ -61,6 +64,9 @@ export const DELIVERY_TEXTS = defineTranslations({
     unknown: 'Unknown result',
     errors: {
       TIMEOUT: 'Your server did not answer within ten seconds',
+      ADDRESS_NOT_ALLOWED: 'The address is not public',
+      CONNECTION_FAILED: 'Your server could not be reached',
+      INTERNAL_ERROR: 'An error of AlvorPay',
     },
     answerLabel: 'Answer of your server',
   },

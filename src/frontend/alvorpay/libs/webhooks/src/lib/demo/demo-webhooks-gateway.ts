@@ -4,9 +4,11 @@ import { ApiError, CursorPage } from '@alvorpay/shared/models';
 import { Clock } from '@alvorpay/shared/services';
 import {
   MAX_ACTIVE_SECRETS,
+  WEBHOOK_EVENTS,
   WebhookDelivery,
   WebhookDeliveryDetails,
   WebhookEndpoint,
+  WebhookStatus,
 } from '../webhook';
 import { isAcceptableAddress } from '../webhook-address';
 import { DeliveryQuery, WebhooksGateway } from '../webhooks-gateway';
@@ -31,7 +33,7 @@ export class DemoWebhooksGateway implements WebhooksGateway {
     return this.answer(() => this.stateOf(applicationId).endpoint);
   }
 
-  register(applicationId: string, url: string): Observable<string> {
+  register(applicationId: string, url: string, events: readonly string[]): Observable<string> {
     return this.answer(() => {
       const state = this.stateOf(applicationId);
       if (state.endpoint) {
@@ -44,11 +46,30 @@ export class DemoWebhooksGateway implements WebhooksGateway {
       state.endpoint = {
         id: `webhook-${secret.id}`,
         url: new URL(url).href,
+        status: 'ACTIVE',
+        events,
         createdAt: secret.createdAt,
         secrets: [secret],
       };
       return value;
     });
+  }
+
+  changeAddress(applicationId: string, url: string): Observable<void> {
+    return this.change(applicationId, () => {
+      if (!isAcceptableAddress(url)) {
+        throw new ApiError('invalid', 'INVALID_WEBHOOK_URL');
+      }
+      return { url: new URL(url).href };
+    });
+  }
+
+  chooseEvents(applicationId: string, events: readonly string[]): Observable<void> {
+    return this.change(applicationId, () => ({ events }));
+  }
+
+  changeStatus(applicationId: string, status: WebhookStatus): Observable<void> {
+    return this.change(applicationId, () => ({ status }));
   }
 
   addSecret(applicationId: string): Observable<string> {
@@ -130,6 +151,13 @@ export class DemoWebhooksGateway implements WebhooksGateway {
     });
   }
 
+  private change(applicationId: string, create: () => Partial<WebhookEndpoint>): Observable<void> {
+    return this.answer(() => {
+      const { state, endpoint } = this.active(applicationId);
+      state.endpoint = { ...endpoint, ...create() };
+    });
+  }
+
   private find(applicationId: string, id: string): WebhookDeliveryDetails {
     const delivery = this.stateOf(applicationId).deliveries.find((item) => item.id === id);
     if (!delivery) {
@@ -155,7 +183,14 @@ export class DemoWebhooksGateway implements WebhooksGateway {
       const createdAt = new Date(today - 40 * 86_400_000).toISOString();
       state = applicationId.endsWith('1')
         ? {
-            endpoint: { id: 'webhook-1', url, createdAt, secrets: [{ id: 'secret-1', createdAt }] },
+            endpoint: {
+              id: 'webhook-1',
+              url,
+              status: 'ACTIVE',
+              events: WEBHOOK_EVENTS,
+              createdAt,
+              secrets: [{ id: 'secret-1', createdAt }],
+            },
             deliveries: demoDeliveries(url, today, this.clock.now().getTime()),
           }
         : { endpoint: null, deliveries: [] };

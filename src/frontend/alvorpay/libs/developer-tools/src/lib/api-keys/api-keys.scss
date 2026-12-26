@@ -7,3 +7,24 @@
   color: var(--ap-text-muted);
   font-size: var(--ap-text-sm);
 }
+
+.environment {
+  display: block;
+}
+
+.scopes {
+  font-family: var(--ap-font-mono);
+  font-size: var(--ap-text-xs);
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--ap-space-2);
+}
+
+.form {
+  display: grid;
+  gap: var(--ap-space-4);
+}

@@ -1,0 +1,61 @@
+<ds-data-table
+  [caption]="text().caption"
+  [columns]="columns()"
+  [rows]="items()"
+  [loading]="loading()"
+>
+  <ng-template dsCell="reference" [dsCellOf]="items()" let-item>
+    @if (item.paymentId && canSeePayments()) {
+    <a class="reference" [routerLink]="['/transactions', item.paymentId]">{{ item.reference }}</a>
+    } @else {
+    <span class="reference">{{ item.reference }}</span>
+    }
+  </ng-template>
+  <ng-template dsCell="finding" [dsCellOf]="items()" let-item>
+    {{ names().findings[item.finding] }}
+    <span class="secondary">{{ names().kinds[item.kind] }}</span>
+  </ng-template>
+  <ng-template dsCell="expected" [dsCellOf]="items()" let-item>
+    {{ item.expected ? format.money(item.expected) : '–' }}
+  </ng-template>
+  <ng-template dsCell="reported" [dsCellOf]="items()" let-item>
+    {{ item.reported ? format.money(item.reported) : '–' }}
+  </ng-template>
+  <ng-template dsCell="state" [dsCellOf]="items()" let-item>
+    @if (item.isOpen) { @if (canWrite()) {
+    <button
+      dsButton
+      small
+      type="button"
+      [attr.aria-label]="text().resolveItem(item.reference)"
+      (click)="start(item)"
+    >
+      {{ text().resolve }}
+    </button>
+    } @else {
+    <ds-badge tone="warning" icon="waiting">{{ text().open }}</ds-badge>
+    } } @else if (item.resolution) {
+    <span class="resolution">
+      {{ item.resolution }}
+      <span class="secondary">{{ resolvedBy(item) }}</span>
+    </span>
+    } @else { – }
+  </ng-template>
+</ds-data-table>
+
+@if (chosen(); as item) {
+<adm-note-dialog
+  [heading]="text().resolveTitle(item.reference)"
+  [label]="text().explanation"
+  [hint]="text().explanationHint"
+  [confirmLabel]="text().resolve"
+  [maxLength]="maxLength"
+  [busy]="resolving.busy()"
+  [error]="resolving.error()"
+  [open]="true"
+  (openChange)="$event || chosen.set(null)"
+  (confirmed)="resolve(item, $event)"
+>
+  <p>{{ text().warning }}</p>
+</adm-note-dialog>
+}

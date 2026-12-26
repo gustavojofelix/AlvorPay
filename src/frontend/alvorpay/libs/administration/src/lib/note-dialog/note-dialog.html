@@ -1,0 +1,29 @@
+<ds-dialog [heading]="heading()" [(open)]="open">
+  @if (open()) {
+  <form class="form" novalidate [id]="formId" (submit)="$event.preventDefault(); submit()">
+    <ng-content />
+    <ds-field
+      [label]="label()"
+      [hint]="hint()"
+      [error]="note.touched && note.invalid ? text().invalid(maxLength()) : null"
+    >
+      <ds-text-area [formControl]="note" [rows]="3" />
+    </ds-field>
+    @if (error(); as message) {
+    <ds-alert tone="danger">{{ message }}</ds-alert>
+    }
+  </form>
+  }
+  <ng-container ngProjectAs="[dsDialogActions]">
+    <button dsButton type="button" (click)="open.set(false)">{{ text().cancel }}</button>
+    <button
+      dsButton
+      type="submit"
+      [attr.form]="formId"
+      [variant]="destructive() ? 'danger' : 'primary'"
+      [loading]="busy()"
+    >
+      {{ confirmLabel() }}
+    </button>
+  </ng-container>
+</ds-dialog>

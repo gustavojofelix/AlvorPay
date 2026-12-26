@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Merchant, MerchantAdministrationGateway } from '@alvorpay/administration';
+import { SessionStore } from '@alvorpay/authentication';
 import {
   Alert,
   Badge,
@@ -35,9 +36,12 @@ export class PaymentMethods {
   readonly merchant = input.required<Merchant>();
   readonly changed = output<void>();
   private readonly gateway = inject(MerchantAdministrationGateway);
+  private readonly session = inject(SessionStore);
   private readonly toaster = inject(Toaster);
   private readonly merchantId = computed(() => this.merchant().id);
   protected readonly text = inject(I18n).texts(PAYMENT_METHODS_TEXTS);
+  protected readonly canWrite = computed(() => this.session.can('platform:merchants:write'));
+  protected readonly canSeeProviders = computed(() => this.session.can('platform:providers:read'));
   protected readonly names = PAYMENT_METHOD_NAMES;
   protected readonly change = new Action(this.merchantId);
   /** The method of the running change, whose button shows it. */

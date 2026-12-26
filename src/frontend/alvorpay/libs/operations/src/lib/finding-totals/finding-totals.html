@@ -1,0 +1,16 @@
+<ds-data-table [caption]="text().caption" [columns]="columns()" [rows]="rows()">
+  <ng-template dsCell="finding" [dsCellOf]="rows()" let-row>
+    <strong class="finding">{{ names().findings[row.finding] }}</strong>
+  </ng-template>
+  <ng-template dsCell="kind" [dsCellOf]="rows()" let-row>{{ names().kinds[row.kind] }}</ng-template>
+  <ng-template dsCell="count" [dsCellOf]="rows()" let-row
+    >{{ format.number(row.count) }}</ng-template
+  >
+  <ng-template dsCell="open" [dsCellOf]="rows()" let-row>{{ format.number(row.open) }}</ng-template>
+  <ng-template dsCell="expected" [dsCellOf]="rows()" let-row>
+    {{ format.money(row.expected) }}
+  </ng-template>
+  <ng-template dsCell="reported" [dsCellOf]="rows()" let-row>
+    {{ format.money(row.reported) }}
+  </ng-template>
+</ds-data-table>

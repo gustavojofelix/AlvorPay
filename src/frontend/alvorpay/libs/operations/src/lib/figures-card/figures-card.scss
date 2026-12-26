@@ -1,0 +1,13 @@
+@use 'tokens';
+
+.fields {
+  @include tokens.fields;
+}
+
+.warning {
+  margin-bottom: var(--ap-space-4);
+}
+
+.placeholder {
+  height: 5rem;
+}

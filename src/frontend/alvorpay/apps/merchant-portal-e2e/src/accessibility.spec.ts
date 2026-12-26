@@ -40,6 +40,27 @@ for (const theme of ['light', 'dark'] as const) {
       await expectNoViolations(page);
     });
 
+    for (const [path, title] of [
+      ['/refunds', 'Reembolsos'],
+      ['/reports', 'Relatórios'],
+      ['/applications', 'Aplicações'],
+      ['/team', 'Equipa'],
+      ['/billing', 'Faturação'],
+      ['/billing/demo-invoice-1', ''],
+    ]) {
+      test(`${path} has no violations`, async ({ page }) => {
+        await signIn(page);
+        await page.goto(path);
+        await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
+        await expect(page.locator('ds-skeleton')).toHaveCount(0);
+        await expectNoViolations(page);
+        const width = await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        );
+        expect(width).toBe(0);
+      });
+    }
+
     test('the settings have no violations', async ({ page }) => {
       await signIn(page);
       await page.goto('/settings');

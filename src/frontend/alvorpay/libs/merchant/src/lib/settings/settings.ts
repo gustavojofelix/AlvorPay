@@ -1,21 +1,24 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { SessionStore } from '@alvorpay/authentication';
-import { Alert, Badge, Card, Option, RadioGroup } from '@alvorpay/design-system/components';
+import { Card, Option, RadioGroup } from '@alvorpay/design-system/components';
 import { PageContainer, PageHeader } from '@alvorpay/design-system/layouts';
 import { LANGUAGES } from '@alvorpay/shared/constants';
 import { I18n, THEME_PREFERENCES, Theme, usePageTitle } from '@alvorpay/shared/services';
 import { LANGUAGE_NAMES, PREFERENCE_TEXTS } from '@alvorpay/shared/ui';
+import { AccountSettings } from './account-settings/account-settings';
+import { BusinessSettings } from './business-settings/business-settings';
 import { SETTINGS_TEXTS } from './texts';
 
-/** Only the preferences can change. No endpoint changes a merchant or a user yet. */
 @Component({
   selector: 'mc-settings-page',
-  imports: [Alert, Badge, Card, PageContainer, PageHeader, RadioGroup],
+  imports: [AccountSettings, BusinessSettings, Card, PageContainer, PageHeader, RadioGroup],
   templateUrl: './settings.html',
   styleUrl: './settings.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SettingsPage {
+  /** From the route. Alvor staff have settings without a business. */
+  readonly business = input(false);
   protected readonly session = inject(SessionStore);
   protected readonly i18n = inject(I18n);
   protected readonly theme = inject(Theme);

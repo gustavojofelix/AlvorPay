@@ -1,0 +1,25 @@
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ap-space-2);
+  margin-bottom: var(--ap-space-4);
+}
+
+.payment {
+  flex: 0 1 20rem;
+  min-width: 0;
+}
+
+.choice {
+  flex: 0 1 13rem;
+}
+
+.clear {
+  margin-bottom: var(--ap-space-4);
+}
+
+.event {
+  font-family: var(--ap-font-mono);
+  font-size: var(--ap-text-sm);
+  overflow-wrap: anywhere;
+}

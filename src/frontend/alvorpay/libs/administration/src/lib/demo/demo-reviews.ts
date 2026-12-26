@@ -15,10 +15,10 @@ export function demoReviews(payments: readonly MonitoredPayment[], now: number):
       index === 0
         ? review(
             payment,
-            'AmountMismatch',
+            'AMOUNT_MISMATCH',
             `Expected ${payment.amount.amount} ${payment.amount.currency}, the provider reported ${payment.amount.amount - 500} ${payment.amount.currency} for DEMO-${payment.id.slice(-4)}.`,
           )
-        : review(payment, 'OutcomeUnknown', 'No clear answer after 10 checks.'),
+        : review(payment, 'OUTCOME_UNKNOWN', 'No clear answer after 10 checks.'),
     );
   const contradicted = payments
     .filter((payment) => payment.status === 'EXPIRED' && age(payment) > 24 * HOUR)
@@ -26,7 +26,7 @@ export function demoReviews(payments: readonly MonitoredPayment[], now: number):
     .map((payment) =>
       review(
         payment,
-        'ContradictsFinalStatus',
+        'CONTRADICTS_FINAL_STATUS',
         'The payment is Expired, but the provider reported Succeeded.',
       ),
     );

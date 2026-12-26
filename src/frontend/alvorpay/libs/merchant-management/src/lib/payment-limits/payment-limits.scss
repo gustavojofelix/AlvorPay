@@ -1,0 +1,10 @@
+@use 'tokens';
+
+.fields {
+  @include tokens.fields;
+}
+
+.form {
+  display: grid;
+  gap: var(--ap-space-4);
+}

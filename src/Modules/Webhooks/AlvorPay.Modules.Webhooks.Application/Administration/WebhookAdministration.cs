@@ -73,6 +73,51 @@ public sealed class WebhookAdministration(
         return await store.SaveAsync(cancellationToken);
     }
 
+    public async Task<Result> ChangeAddressAsync(
+        Guid endpointId,
+        string url,
+        Actor actor,
+        CancellationToken cancellationToken)
+    {
+        if (await FindActiveAsync(endpointId, cancellationToken) is not { } endpoint)
+        {
+            return Result.Failure(WebhookErrors.EndpointNotFound);
+        }
+
+        DateTimeOffset now = timeProvider.GetUtcNow();
+        Result changed = endpoint.ChangeAddress(url, now);
+        if (!changed.IsSuccess)
+        {
+            return changed;
+        }
+
+        store.Outbox.Record(actor, "webhook.address-changed", Endpoint, endpoint.Id, endpoint.MerchantId, now);
+        return await store.SaveAsync(cancellationToken);
+    }
+
+    /// <summary>Pausing keeps every delivery waiting until the webhook is resumed.</summary>
+    public async Task<Result> SetPausedAsync(
+        Guid endpointId,
+        bool isPaused,
+        Actor actor,
+        CancellationToken cancellationToken)
+    {
+        if (await FindActiveAsync(endpointId, cancellationToken) is not { } endpoint)
+        {
+            return Result.Failure(WebhookErrors.EndpointNotFound);
+        }
+
+        DateTimeOffset now = timeProvider.GetUtcNow();
+        if (!endpoint.SetPaused(isPaused, now))
+        {
+            return Result.Success();
+        }
+
+        store.Outbox.Record(
+            actor, isPaused ? "webhook.paused" : "webhook.resumed", Endpoint, endpoint.Id, endpoint.MerchantId, now);
+        return await store.SaveAsync(cancellationToken);
+    }
+
     /// <summary>Adds a second secret. Both sign every webhook until the old one is revoked.</summary>
     public async Task<Result<NewSecret>> RotateSecretAsync(
         Guid endpointId,

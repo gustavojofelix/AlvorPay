@@ -19,7 +19,7 @@ public sealed class WebhookOverviewEndpoint(WebhooksDbContext context, TimeProvi
     public override async Task HandleAsync(CancellationToken ct)
     {
         DateTimeOffset now = timeProvider.GetUtcNow();
-        DateTimeOffset? oldest = await context.Deliveries.MinAsync(delivery => delivery.NextAttemptAt, ct);
+        DateTimeOffset? oldest = await context.FindOldestDueAsync(ct);
         await Send.OkAsync(
             new WebhookOverviewResponse(
                 await context.Endpoints.LongCountAsync(endpoint => endpoint.RemovedAt == null, ct),

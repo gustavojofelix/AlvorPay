@@ -39,14 +39,14 @@ internal static class PaymentTotals
         this PaymentsDbContext context,
         DateOnly from,
         DateOnly to,
-        Guid merchantId,
+        Guid? merchantId,
         Guid? applicationId,
         CancellationToken cancellationToken)
     {
         DateTimeOffset start = MozambicanDay.StartOf(from);
         DateTimeOffset end = MozambicanDay.StartOf(to.AddDays(1));
         return context.Refunds
-            .Where(refund => refund.MerchantId == merchantId
+            .Where(refund => (merchantId == null || refund.MerchantId == merchantId)
                 && refund.Status == RefundStatus.Succeeded
                 && refund.CreatedAt >= start
                 && refund.CreatedAt < end

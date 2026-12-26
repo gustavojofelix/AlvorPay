@@ -1,8 +1,14 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { of, throwError } from 'rxjs';
-import { Merchant, MerchantAdministrationGateway } from '@alvorpay/administration';
+import {
+  Merchant,
+  MerchantAdministrationGateway,
+  MerchantApplication,
+} from '@alvorpay/administration';
 import { openPage } from '@alvorpay/applications/testing';
+import { AuthenticationGateway, Permission } from '@alvorpay/authentication';
+import { sessionOf, staffAccess } from '@alvorpay/authentication/testing';
 import { ApiError } from '@alvorpay/shared/models';
 import { MERCHANT_MANAGEMENT_ROUTES } from './merchant-management.routes';
 
@@ -10,15 +16,36 @@ const MERCHANT: Merchant = {
   id: 'm1',
   name: 'Loja A',
   status: 'ACTIVE',
+  verification: 'SUBMITTED',
+  verificationNote: null,
   paymentMethods: ['MPESA'],
+  currencies: ['MZN'],
+  profile: {
+    legalName: 'Loja A, Lda.',
+    taxNumber: '400000000',
+    address: null,
+    website: null,
+    contactName: null,
+    contactEmail: null,
+    contactPhone: null,
+    isComplete: false,
+  },
+  limits: {
+    minAmount: null,
+    maxAmount: { amount: 5_000_050, currency: 'MZN' },
+    dailyAmount: null,
+  },
   createdAt: '2026-03-18T09:30:00Z',
   updatedAt: '2026-03-18T09:31:00Z',
 };
-const APPLICATION = {
+const APPLICATION: MerchantApplication = {
   id: 'a1',
   merchantId: 'm1',
   merchantName: 'Loja A',
   name: 'Loja online',
+  description: null,
+  status: 'ACTIVE',
+  paymentMethods: [],
   activeKeys: 1,
   createdAt: '2026-03-18T09:30:00Z',
 };
@@ -30,13 +57,30 @@ describe('merchant management pages', () => {
     register: vi.fn(),
     changeStatus: vi.fn(),
     changePaymentMethod: vi.fn(),
+    changeLimits: vi.fn(),
+    decideVerification: vi.fn(),
+    inviteOwner: vi.fn(),
+    members: vi.fn(),
+    changeApplicationStatus: vi.fn(),
     applications: vi.fn(),
     registerApplication: vi.fn(),
   };
-  const open = (url: string) =>
-    openPage(MERCHANT_MANAGEMENT_ROUTES, url, [
+  const open = (url: string, permissions?: readonly Permission[]) => {
+    const staff = permissions ? staffAccess({ permissions }) : staffAccess();
+    return openPage(MERCHANT_MANAGEMENT_ROUTES, url, [
+      {
+        provide: AuthenticationGateway,
+        useValue: { signIn: () => of(sessionOf({ staff, merchants: [] })) },
+      },
       { provide: MerchantAdministrationGateway, useValue: gateway },
     ]);
+  };
+  const submit = async ({ page, settle }: Awaited<ReturnType<typeof open>>) => {
+    page
+      .querySelector('dialog[open] form')
+      ?.dispatchEvent(new Event('submit', { cancelable: true }));
+    await settle();
+  };
   const url = () => TestBed.inject(Router).url;
   /** The last button with this text, which is the one in the open dialog. */
   const lastButton = (page: HTMLElement, name: string) =>
@@ -50,6 +94,26 @@ describe('merchant management pages', () => {
     gateway.register.mockReset().mockReturnValue(of('m2'));
     gateway.changeStatus.mockReset().mockReturnValue(of(undefined));
     gateway.changePaymentMethod.mockReset().mockReturnValue(of(undefined));
+    for (const mock of [
+      gateway.changeLimits,
+      gateway.decideVerification,
+      gateway.inviteOwner,
+      gateway.changeApplicationStatus,
+    ]) {
+      mock.mockReset().mockReturnValue(of(undefined));
+    }
+    gateway.members.mockReset().mockReturnValue(
+      of([
+        {
+          id: 'u1',
+          name: 'Ana',
+          email: 'ana@exemplo.co.mz',
+          role: 'OWNER',
+          status: 'ACTIVE',
+          addedAt: '2026-03-18T09:30:00Z',
+        },
+      ]),
+    );
     gateway.applications
       .mockReset()
       .mockReturnValue(of({ items: [APPLICATION], nextCursor: null }));
@@ -61,6 +125,15 @@ describe('merchant management pages', () => {
       const { text, link } = await open('/merchants');
       expect(text()).toContain('M-Pesa');
       expect(link('Loja A')?.getAttribute('href')).toBe('/merchants/m1');
+    });
+
+    it('filters by verification, and offers no registration to a reader', async () => {
+      const { text, button } = await open('/merchants?verification=SUBMITTED', [
+        'platform:merchants:read',
+      ]);
+      expect(gateway.merchants).toHaveBeenCalledWith({ verification: 'SUBMITTED', limit: 20 });
+      expect(text()).toContain('À espera de decisão');
+      expect(button('Registar comerciante')).toBeUndefined();
     });
 
     it('filters by the status of the address', async () => {
@@ -143,6 +216,75 @@ describe('merchant management pages', () => {
       expect(text()).toContain('não pode ter novas aplicações');
     });
 
+    it('accepts a verification only after confirming', async () => {
+      const { page, click, settle, text } = await open('/merchants/m1');
+      expect(text()).toContain('Loja A, Lda.');
+      await click('Aceitar verificação');
+      expect(gateway.decideVerification).not.toHaveBeenCalled();
+      page.querySelector<HTMLButtonElement>('dialog[open] footer button:last-of-type')?.click();
+      await settle();
+      expect(gateway.decideVerification).toHaveBeenCalledWith('m1', true, null);
+    });
+
+    it('rejects a verification only with a reason', async () => {
+      const opened = await open('/merchants/m1');
+      await opened.click('Rejeitar verificação');
+      await submit(opened);
+      expect(gateway.decideVerification).not.toHaveBeenCalled();
+      await opened.type('Motivo', 'Falta o NUIT');
+      await submit(opened);
+      expect(gateway.decideVerification).toHaveBeenCalledWith('m1', false, 'Falta o NUIT');
+    });
+
+    it('decides nothing that the merchant did not ask for', async () => {
+      gateway.merchant.mockReturnValue(of({ ...MERCHANT, verification: 'NOT_SUBMITTED' }));
+      expect((await open('/merchants/m1')).button('Aceitar verificação')).toBeUndefined();
+    });
+
+    it('changes the limits as exact amounts, in order', async () => {
+      const opened = await open('/merchants/m1');
+      expect(opened.text()).toContain('50 000,50 MZN');
+      await opened.click('Alterar limites');
+      await opened.type('Mínimo por pagamento', '0');
+      await submit(opened);
+      expect(opened.text()).toContain('Escreva um valor exato acima de zero');
+      await opened.type('Mínimo por pagamento', '60 000');
+      await submit(opened);
+      expect(opened.text()).toContain('O mínimo não pode passar o máximo');
+      expect(gateway.changeLimits).not.toHaveBeenCalled();
+      await opened.type('Mínimo por pagamento', '10,05');
+      await submit(opened);
+      expect(gateway.changeLimits).toHaveBeenCalledWith('m1', {
+        minAmount: { amount: 1_005, currency: 'MZN' },
+        maxAmount: { amount: 5_000_050, currency: 'MZN' },
+        dailyAmount: null,
+      });
+    });
+
+    it('lists the people, and invites an owner', async () => {
+      const opened = await open('/merchants/m1');
+      expect(opened.text()).toContain('Proprietário');
+      await opened.click('Convidar proprietário');
+      await opened.type('Nome', 'Rui');
+      await opened.type('Email', 'rui@exemplo.co.mz');
+      await submit(opened);
+      expect(gateway.inviteOwner).toHaveBeenCalledWith('m1', {
+        name: 'Rui',
+        email: 'rui@exemplo.co.mz',
+      });
+    });
+
+    it('lets a reader change nothing', async () => {
+      const { page, link } = await open('/merchants/m1', ['platform:merchants:read']);
+      const names = Array.from(page.querySelectorAll('ds-page-container button'))
+        .filter((button) => !button.closest('dialog'))
+        .map((button) => button.textContent?.trim());
+      expect(names).toEqual([]);
+      expect(link('Ver registo de auditoria')).toBeUndefined();
+      expect(link('Ver transações')).toBeUndefined();
+      expect(link('Ver operadores')).toBeUndefined();
+    });
+
     it('says so when the merchant does not exist', async () => {
       gateway.merchant.mockReturnValue(throwError(() => new ApiError('not-found')));
       const { text, link } = await open('/merchants/none');
@@ -154,7 +296,19 @@ describe('merchant management pages', () => {
   it('lists the applications of one merchant', async () => {
     const { text, link } = await open('/applications?merchant=m1');
     expect(gateway.applications).toHaveBeenCalledWith({ merchant: 'm1', limit: 20 });
-    expect(text()).toContain('Só um comerciante: Loja A');
+    expect(text()).toContain('Comerciante: Loja A');
+    expect(text()).toContain('Todos os do comerciante');
     expect(link('Loja A')?.getAttribute('href')).toBe('/merchants/m1');
+  });
+
+  it('disables an application only after confirming', async () => {
+    const { page, click, settle, text } = await open('/applications');
+    await click('Desativar Loja online');
+    expect(text()).toContain('deixam logo de funcionar');
+    expect(gateway.changeApplicationStatus).not.toHaveBeenCalled();
+    page.querySelector<HTMLButtonElement>('dialog[open] footer button.danger')?.click();
+    await settle();
+    expect(gateway.changeApplicationStatus).toHaveBeenCalledWith('a1', 'DISABLED');
+    expect(gateway.applications).toHaveBeenCalledTimes(2);
   });
 });

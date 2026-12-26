@@ -4,10 +4,31 @@ export interface WebhookSecret {
   readonly createdAt: string;
 }
 
+export const WEBHOOK_STATUSES = ['ACTIVE', 'PAUSED'] as const;
+export type WebhookStatus = (typeof WEBHOOK_STATUSES)[number];
+
+/** What an application can be told about. */
+export const WEBHOOK_EVENTS = [
+  'payment.created',
+  'payment.pending',
+  'payment.processing',
+  'payment.succeeded',
+  'payment.failed',
+  'payment.expired',
+  'payment.cancelled',
+  'refund.created',
+  'refund.processing',
+  'refund.succeeded',
+  'refund.failed',
+] as const;
+
 /** Where an application receives its webhooks. It has at most one. */
 export interface WebhookEndpoint {
   readonly id: string;
   readonly url: string;
+  /** Events wait while it is paused, and are sent when it is active again. */
+  readonly status: WebhookStatus;
+  readonly events: readonly string[];
   readonly createdAt: string;
   /** The active ones: one, or two while a secret is being replaced. */
   readonly secrets: readonly WebhookSecret[];

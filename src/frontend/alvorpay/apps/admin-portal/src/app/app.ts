@@ -1,10 +1,11 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { ToastOutlet } from '@alvorpay/design-system/components';
 import { I18n, Theme } from '@alvorpay/shared/services';
 
 @Component({
   selector: 'ap-root',
-  imports: [RouterOutlet],
+  imports: [RouterOutlet, ToastOutlet],
   templateUrl: './app.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

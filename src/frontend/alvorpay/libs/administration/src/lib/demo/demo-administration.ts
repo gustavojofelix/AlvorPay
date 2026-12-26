@@ -1,13 +1,6 @@
 import { Injectable, InjectionToken, inject } from '@angular/core';
 import { Observable, defer, delay, of } from 'rxjs';
-import {
-  OPEN_STATUSES,
-  PAYMENT_METHODS,
-  PAYMENT_STATUSES,
-  PaymentMethod,
-  PaymentStatus,
-  toPayment,
-} from '@alvorpay/payments';
+import { OPEN_STATUSES, PaymentEvent, PaymentMethod, toPayment } from '@alvorpay/payments';
 import { demoPaymentsOn, demoTimeOf } from '@alvorpay/payments/demo';
 import { BUSINESS_TIME_ZONE } from '@alvorpay/shared/constants';
 import { ApiError, CursorPage } from '@alvorpay/shared/models';
@@ -19,7 +12,10 @@ import {
   MAX_NAME_LENGTH,
   Merchant,
   MerchantApplication,
+  MerchantApplicationStatus,
+  MerchantMember,
   MerchantStatus,
+  PaymentLimits,
 } from '../merchants/merchant';
 import {
   ApplicationQuery,
@@ -32,19 +28,18 @@ import {
   OpenReview,
 } from '../monitoring/monitored-payment';
 import { MonitoringGateway, MonitoringQuery } from '../monitoring/monitoring-gateway';
-import { OVERVIEW_DAYS, OperationsOverview } from '../monitoring/operations-overview';
 import { MAX_RESOLUTION_LENGTH, PaymentReview } from '../monitoring/payment-review';
-import { MOCK_PROVIDER, ProviderRoute } from '../monitoring/provider-route';
+import { MOCK_PROVIDER } from '../providers/payment-provider';
 import { demoAudit, demoAuditId } from './demo-audit';
-import { demoMerchants } from './demo-merchants';
+import { DEMO_CURRENCY, demoMerchants } from './demo-merchants';
+import { newestFirst, pageOf } from './demo-pages';
 import { demoReviews } from './demo-reviews';
 
 export const DEMO_ADMINISTRATION_DELAY = new InjectionToken<number>('DEMO_ADMINISTRATION_DELAY');
 
 const DAYS_OF_HISTORY = 60;
-const DEAD_WEBHOOKS = 3;
-/** The mock provider handles only these today. */
-const ROUTED_METHODS: readonly PaymentMethod[] = ['MPESA', 'EMOLA'];
+/** Reviews are invented for the payments of these last days. */
+const DAYS_WITH_REVIEWS = 7;
 
 /** Follows the rules of the Merchants, Payments and Audit modules. Changes last until a reload. */
 @Injectable()
@@ -60,17 +55,25 @@ export class DemoAdministration
   // Oldest first. The lists read them backwards.
   private allMerchants: readonly Merchant[] = this.examples.map(({ merchant }) => merchant);
   private allApplications = this.examples.flatMap(({ applications }) => applications);
+  private allMembers: readonly (MerchantMember & { readonly merchantId: string })[] =
+    this.examples.flatMap(({ members }) => members);
   private audit: readonly AuditEntry[] = demoAudit(this.examples);
   private reviews: readonly OpenReview[] | null = null;
 
-  merchants({ name, status, ...page }: MerchantQuery): Observable<CursorPage<Merchant>> {
+  merchants({
+    name,
+    status,
+    verification,
+    ...page
+  }: MerchantQuery): Observable<CursorPage<Merchant>> {
     return this.answer(() => {
       const part = name?.trim().toLocaleLowerCase('pt') ?? '';
       return newestFirst(
         this.allMerchants.filter(
           (merchant) =>
             merchant.name.toLocaleLowerCase('pt').includes(part) &&
-            (!status || merchant.status === status),
+            (!status || merchant.status === status) &&
+            (!verification || merchant.verification === verification),
         ),
         page,
       );
@@ -88,7 +91,21 @@ export class DemoAdministration
         id: `demo-merchant-${this.allMerchants.length + 1}`,
         name: checkedName(name),
         status: 'ACTIVE',
+        verification: 'NOT_SUBMITTED',
+        verificationNote: null,
         paymentMethods: [],
+        currencies: [DEMO_CURRENCY],
+        profile: {
+          legalName: null,
+          taxNumber: null,
+          address: null,
+          website: null,
+          contactName: null,
+          contactEmail: null,
+          contactPhone: null,
+          isComplete: false,
+        },
+        limits: { minAmount: null, maxAmount: null, dailyAmount: null },
         createdAt: now,
         updatedAt: now,
       };
@@ -125,6 +142,79 @@ export class DemoAdministration
     });
   }
 
+  changeLimits(id: string, limits: PaymentLimits): Observable<void> {
+    return this.answer(() => {
+      const [min, max, daily] = [limits.minAmount, limits.maxAmount, limits.dailyAmount].map(
+        (limit) => limit?.amount ?? null,
+      );
+      const isAscending = [min, max, daily]
+        .filter((amount) => amount !== null)
+        .every((amount, index, all) => amount > 0 && (index === 0 || all[index - 1] <= amount));
+      if (!isAscending) {
+        throw new ApiError('invalid', 'INVALID_LIMITS');
+      }
+      this.record('merchant.limits-changed', 'merchant', id, this.change(id, { limits }));
+    });
+  }
+
+  decideVerification(id: string, accepted: boolean, note: string | null): Observable<void> {
+    return this.answer(() => {
+      if (this.find(id).verification !== 'SUBMITTED') {
+        throw new ApiError('conflict', 'VERIFICATION_NOT_REQUESTED');
+      }
+      if (!accepted && !note?.trim()) {
+        throw new ApiError('invalid', 'INVALID_NOTE');
+      }
+      const merchant = this.change(id, {
+        verification: accepted ? 'VERIFIED' : 'REJECTED',
+        verificationNote: accepted ? null : note,
+      });
+      const action = accepted ? 'merchant.verified' : 'merchant.verification-rejected';
+      this.record(action, 'merchant', id, merchant);
+    });
+  }
+
+  inviteOwner(id: string, { name, email }: { name: string; email: string }): Observable<void> {
+    return this.answer(() => {
+      const merchant = this.find(id);
+      if (this.allMembers.some((member) => member.merchantId === id && member.email === email)) {
+        throw new ApiError('conflict', 'ALREADY_MEMBER');
+      }
+      const member = {
+        id: `demo-member-${this.allMembers.length + 1}`,
+        merchantId: id,
+        name: checkedName(name),
+        email,
+        role: 'OWNER',
+        status: 'INVITED' as const,
+        addedAt: this.clock.now().toISOString(),
+      };
+      this.allMembers = [...this.allMembers, member];
+      this.record('member.added', 'user', member.id, merchant);
+    });
+  }
+
+  members(id: string): Observable<readonly MerchantMember[]> {
+    return this.answer(() => this.allMembers.filter(({ merchantId }) => merchantId === id));
+  }
+
+  changeApplicationStatus(id: string, status: MerchantApplicationStatus): Observable<void> {
+    return this.answer(() => {
+      const application = this.allApplications.find((candidate) => candidate.id === id);
+      if (!application) {
+        throw new ApiError('not-found', 'APPLICATION_NOT_FOUND');
+      }
+      if (application.status === status) {
+        return;
+      }
+      this.allApplications = this.allApplications.map((item) =>
+        item.id === id ? { ...item, status } : item,
+      );
+      const action = status === 'ACTIVE' ? 'application.activated' : 'application.deactivated';
+      this.record(action, 'application', id, this.find(application.merchantId));
+    });
+  }
+
   applications({ merchant, ...page }: ApplicationQuery) {
     return this.answer(() =>
       newestFirst(
@@ -146,6 +236,9 @@ export class DemoAdministration
         merchantId,
         merchantName: merchant.name,
         name: checkedName(name),
+        description: null,
+        status: 'ACTIVE',
+        paymentMethods: [],
         activeKeys: 0,
         createdAt: this.clock.now().toISOString(),
       };
@@ -155,36 +248,24 @@ export class DemoAdministration
     });
   }
 
-  overview(): Observable<OperationsOverview> {
-    return this.answer(() => {
-      const payments = this.recentPayments(OVERVIEW_DAYS);
-      const withStatus = (status: MerchantStatus) =>
-        this.allMerchants.filter((merchant) => merchant.status === status).length;
-      return {
-        activeMerchants: withStatus('ACTIVE'),
-        suspendedMerchants: withStatus('SUSPENDED'),
-        openReviews: this.stillOpen().length,
-        deadWebhooks: DEAD_WEBHOOKS,
-        counts: Object.fromEntries(
-          PAYMENT_STATUSES.map((status) => [status, countOf(payments, [status])]),
-        ) as Record<PaymentStatus, number>,
-      };
-    });
-  }
-
   payments(query: MonitoringQuery): Observable<CursorPage<MonitoredPayment>> {
     return this.answer(() => {
-      const { cursor, limit, merchant, reference, status } = query;
+      const { cursor, limit, merchant, reference, status, method, from, to } = query;
       const found: MonitoredPayment[] = [];
       const today = this.clock.today();
       for (let age = 0; age < DAYS_OF_HISTORY && found.length <= limit; age++) {
+        const day = addDays(today, -age);
+        if ((from && day < from) || (to && day > to)) {
+          continue;
+        }
         found.push(
-          ...this.paymentsOn(addDays(today, -age)).filter(
+          ...this.paymentsOn(day).filter(
             (payment) =>
               (!cursor || payment.id < cursor) &&
               (!merchant || payment.merchantId === merchant) &&
               (!reference || payment.merchantReference === reference) &&
-              (!status || payment.status === status),
+              (!status || payment.status === status) &&
+              (!method || payment.method === method),
           ),
         );
       }
@@ -204,7 +285,7 @@ export class DemoAdministration
       const reviews = this.allReviews()
         .filter((review) => review.payment.id === id)
         .map(withoutPayment);
-      return { ...payment, reviews };
+      return { ...payment, ...invisibleInLists(payment), reviews };
     });
   }
 
@@ -239,34 +320,48 @@ export class DemoAdministration
     });
   }
 
-  providers(): Observable<readonly ProviderRoute[]> {
-    return this.answer(() => {
-      const payments = this.recentPayments(OVERVIEW_DAYS);
-      return PAYMENT_METHODS.map((method) => {
-        const own = payments.filter((payment) => payment.method === method);
-        const routed = ROUTED_METHODS.includes(method);
-        return {
-          method,
-          provider: routed ? MOCK_PROVIDER : null,
-          statusQuery: routed,
-          succeeded: countOf(own, ['SUCCEEDED']),
-          failed: countOf(own, ['FAILED', 'EXPIRED', 'CANCELLED']),
-          open: countOf(own, OPEN_STATUSES),
-        };
-      });
-    });
-  }
-
-  entries({ merchant, ...page }: AuditQuery): Observable<CursorPage<AuditEntry>> {
+  entries({
+    merchant,
+    action,
+    actor,
+    resourceType,
+    resourceId,
+    from,
+    to,
+    ...page
+  }: AuditQuery): Observable<CursorPage<AuditEntry>> {
     return this.answer(() =>
       newestFirst(
-        this.audit.filter((entry) => !merchant || entry.merchant?.id === merchant),
+        this.audit.filter((entry) => {
+          const day = dayInZone(new Date(entry.occurredAt), BUSINESS_TIME_ZONE);
+          return (
+            (!merchant || entry.merchant?.id === merchant) &&
+            (!action || entry.action === action) &&
+            (!actor || entry.actor === actor) &&
+            (!resourceType || entry.resourceType === resourceType) &&
+            (!resourceId || entry.resourceId === resourceId) &&
+            (!from || day >= from) &&
+            (!to || day <= to)
+          );
+        }),
         page,
       ),
     );
   }
 
-  private find(id: string): Merchant {
+  today(): string {
+    return this.clock.today();
+  }
+
+  now(): string {
+    return this.clock.now().toISOString();
+  }
+
+  everyMerchant(): readonly Merchant[] {
+    return this.allMerchants;
+  }
+
+  find(id: string): Merchant {
     const merchant = this.allMerchants.find((candidate) => candidate.id === id);
     if (!merchant) {
       throw new ApiError('not-found', 'MERCHANT_NOT_FOUND');
@@ -276,46 +371,58 @@ export class DemoAdministration
 
   private change(
     id: string,
-    changes: Partial<Pick<Merchant, 'status' | 'paymentMethods'>>,
+    changes: Partial<Omit<Merchant, 'id' | 'createdAt' | 'updatedAt'>>,
   ): Merchant {
     const merchant = { ...this.find(id), ...changes, updatedAt: this.clock.now().toISOString() };
     this.allMerchants = this.allMerchants.map((item) => (item.id === id ? merchant : item));
     return merchant;
   }
 
-  private record(action: string, resourceType: string, resourceId: string, merchant: Merchant) {
+  record(
+    action: string,
+    resourceType: string,
+    resourceId: string,
+    merchant: { readonly id: string; readonly name: string } | null,
+    details: Readonly<Record<string, string>> | null = null,
+  ): void {
     this.audit = [
       ...this.audit,
       {
         id: demoAuditId(this.audit.length),
         occurredAt: this.clock.now().toISOString(),
-        merchant: { id: merchant.id, name: merchant.name },
+        merchant: merchant && { id: merchant.id, name: merchant.name },
         actor: 'DEMO-utilizador',
         origin: 'DEMO-portal',
         action,
         resourceType,
         resourceId,
+        ipAddress: null,
+        correlationId: null,
+        details,
       },
     ];
   }
 
   /** Fixed at the first look, so that a review does not vanish when its payment finishes. */
   private allReviews(): readonly OpenReview[] {
-    this.reviews ??= demoReviews(this.recentPayments(OVERVIEW_DAYS), this.clock.now().getTime());
+    this.reviews ??= demoReviews(
+      this.recentPayments(DAYS_WITH_REVIEWS),
+      this.clock.now().getTime(),
+    );
     return this.reviews;
   }
 
   /** With the present status of each payment. */
-  private stillOpen(): OpenReview[] {
+  stillOpen(): OpenReview[] {
     const present = new Map(
-      this.recentPayments(OVERVIEW_DAYS + 1).map((payment) => [payment.id, payment]),
+      this.recentPayments(DAYS_WITH_REVIEWS + 1).map((payment) => [payment.id, payment]),
     );
     return this.allReviews()
       .filter((review) => review.closedAt === null)
       .map((review) => ({ ...review, payment: present.get(review.payment.id) ?? review.payment }));
   }
 
-  private recentPayments(days: number): MonitoredPayment[] {
+  recentPayments(days: number): MonitoredPayment[] {
     const today = this.clock.today();
     return Array.from({ length: days }, (_, age) => this.paymentsOn(addDays(today, -age))).flat();
   }
@@ -341,14 +448,39 @@ export class DemoAdministration
       .sort((a, b) => b.id.localeCompare(a.id));
   }
 
-  private answer<T>(create: () => T): Observable<T> {
+  answer<T>(create: () => T): Observable<T> {
     const answer = defer(() => of(create()));
     return this.delay > 0 ? answer.pipe(delay(this.delay)) : answer;
   }
 }
 
-function countOf(payments: readonly MonitoredPayment[], statuses: readonly PaymentStatus[]) {
-  return payments.filter((payment) => statuses.includes(payment.status)).length;
+/** The rest of what the details of a payment show. */
+function invisibleInLists({
+  amount,
+  status,
+  createdAt,
+  updatedAt,
+  failureReason,
+}: MonitoredPayment) {
+  const created: PaymentEvent = {
+    status: 'CREATED',
+    source: 'API',
+    reason: null,
+    occurredAt: createdAt,
+  };
+  const latest = { status, source: 'CALLBACK', reason: failureReason, occurredAt: updatedAt };
+  return {
+    description: null,
+    customerName: null,
+    customerEmail: null,
+    expiresAt: null,
+    settlementStatus: status === 'SUCCEEDED' ? ('AWAITING' as const) : ('NOT_DUE' as const),
+    refunded: { amount: 0, currency: amount.currency },
+    cancelRequestedAt: null,
+    provider: MOCK_PROVIDER,
+    events: status === 'CREATED' ? [created] : [created, latest],
+    refunds: [],
+  };
 }
 
 function withoutPayment({ payment: _, ...review }: OpenReview): PaymentReview {
@@ -361,22 +493,4 @@ function checkedName(name: string): string {
     throw new ApiError('invalid', 'VALIDATION_FAILED');
   }
   return trimmed;
-}
-
-function pageOf<T extends { readonly id: string }>(
-  found: readonly T[],
-  limit: number,
-): CursorPage<T> {
-  const items = found.slice(0, limit);
-  return { items, nextCursor: found.length > limit ? items[items.length - 1].id : null };
-}
-
-/** Takes rows that are oldest first. The cursor is the ID of the last row shown. */
-function newestFirst<T extends { readonly id: string }>(
-  oldestFirst: readonly T[],
-  { cursor, limit }: PageRequest,
-): CursorPage<T> {
-  const rows = [...oldestFirst].reverse();
-  const start = cursor ? rows.findIndex((row) => row.id === cursor) + 1 : 0;
-  return pageOf(rows.slice(start), limit);
 }

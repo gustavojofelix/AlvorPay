@@ -17,6 +17,6 @@ public sealed class ChangePaymentMethodEndpoint(ChangePaymentMethodHandler handl
 
     public override async Task HandleAsync(ChangePaymentMethodRequest req, CancellationToken ct) =>
         await Send.ResultAsync((await handler.HandleAsync(
-            new ChangePaymentMethod(req.MerchantId, req.Method, req.IsEnabled, HttpContext.GetActor()), ct))
+            new ChangePaymentMethod(req.MerchantId, req.Method, req.IsEnabled is true, HttpContext.GetActor()), ct))
             .ToHttpResult());
 }

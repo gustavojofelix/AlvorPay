@@ -1,0 +1,34 @@
+@use 'tokens';
+
+:host {
+  display: contents;
+}
+
+.fields {
+  @include tokens.fields;
+}
+
+.form {
+  display: grid;
+  gap: var(--ap-space-4);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ap-space-2);
+  margin-top: var(--ap-space-5);
+}
+
+.notice {
+  margin-bottom: var(--ap-space-5);
+}
+
+.explanation {
+  margin-top: var(--ap-space-3);
+  color: var(--ap-text-secondary);
+}
+
+.placeholder {
+  height: 10rem;
+}

@@ -24,3 +24,18 @@ export function toDecimalString({ amount, currency }: Money): `${number}` {
   const fraction = decimals > 0 ? `.${digits.slice(-decimals)}` : '';
   return `${amount < 0 ? '-' : ''}${whole}${fraction}` as `${number}`;
 }
+
+/**
+ * Reads an amount that a person typed, such as "1 250,50" or "1250.50", as minor units.
+ * Null when it is not one, or has more decimal places than the currency. Nothing is ever rounded.
+ */
+export function parseAmount(text: string, currency: string): number | null {
+  const decimals = currencyDecimals(currency);
+  const match = /^(\d{1,3}(?:[ \u00a0]\d{3})+|\d+)(?:[.,](\d+))?$/.exec(text.trim());
+  const fraction = match?.[2] ?? '';
+  if (!match || fraction.length > decimals) {
+    return null;
+  }
+  const amount = Number(match[1].replace(/\D/g, '') + fraction.padEnd(decimals, '0'));
+  return Number.isSafeInteger(amount) ? amount : null;
+}

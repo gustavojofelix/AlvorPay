@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { Observable, Subject, of, throwError } from 'rxjs';
 import { AuthenticationGateway, SessionStore } from '@alvorpay/authentication';
+import { merchantAccount } from '@alvorpay/authentication/testing';
 import {
   Payment,
   PaymentReportsGateway,
@@ -20,6 +21,7 @@ function summary(merchantId: string, range: DateRange, succeeded = 90): PaymentS
     range,
     collected: mzn(succeeded * 100_000),
     previouslyCollected: mzn(8_000_000),
+    refunded: mzn(0),
     counts: {
       CREATED: 0,
       PENDING: succeeded && 2,
@@ -83,10 +85,11 @@ describe('DashboardPage', () => {
           useValue: {
             signIn: () =>
               of({
-                user: { id: 'u', name: 'Ana', email: 'a@b.mz' },
+                user: { id: 'u', name: 'Ana', email: 'a@b.mz', isEmailVerified: true },
+                staff: null,
                 merchants: [
-                  { id: 'a', name: 'A', status: 'ACTIVE' },
-                  { id: 'b', name: 'B', status: 'ACTIVE' },
+                  merchantAccount({ id: 'a', name: 'A' }),
+                  merchantAccount({ id: 'b', name: 'B' }),
                 ],
               }),
           },

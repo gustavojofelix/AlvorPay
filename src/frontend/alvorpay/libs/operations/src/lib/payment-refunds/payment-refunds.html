@@ -1,0 +1,21 @@
+<ds-card [heading]="text().title" [description]="total()">
+  @if (refunds().length > 0) {
+  <ul class="refunds">
+    @for (refund of refunds(); track refund.id) {
+    <li class="refund">
+      <strong>{{ format.money(refund.amount) }}</strong>
+      <pay-refund-status-badge [status]="refund.status" />
+      <time class="secondary date" [attr.datetime]="refund.createdAt"
+        >{{ format.dateTime(refund.createdAt) }}</time
+      >
+      <p class="secondary line">{{ refund.reason }}</p>
+      @if (refund.failureReason; as reason) {
+      <p class="secondary line">{{ text().failure(reason) }}</p>
+      }
+    </li>
+    }
+  </ul>
+  } @else {
+  <p class="secondary">{{ text().none }}</p>
+  }
+</ds-card>

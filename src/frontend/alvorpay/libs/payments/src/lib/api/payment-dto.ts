@@ -1,15 +1,17 @@
-/** A payment as `GET /api/v1/payments` sends it. It mirrors `PaymentView` in the Payments module. */
-export interface PaymentDto {
-  readonly id: string;
-  readonly merchantReference: string;
-  /** In minor units. */
-  readonly amount: number;
-  readonly currency: string;
-  readonly method: string;
-  readonly status: string;
-  readonly failureReason: string | null;
-  readonly providerReference: string | null;
-  readonly customerPhoneNumber: string;
-  readonly createdAt: string;
-  readonly updatedAt: string;
-}
+import { PaymentView } from '@alvorpay/shared/api-contract';
+
+/** A payment as every endpoint sends it. The details have more. */
+export type PaymentDto = Pick<
+  PaymentView,
+  | 'id'
+  | 'merchantReference'
+  | 'amount'
+  | 'currency'
+  | 'method'
+  | 'status'
+  | 'failureReason'
+  | 'providerReference'
+  | 'customerPhoneNumber'
+  | 'createdAt'
+  | 'updatedAt'
+>;

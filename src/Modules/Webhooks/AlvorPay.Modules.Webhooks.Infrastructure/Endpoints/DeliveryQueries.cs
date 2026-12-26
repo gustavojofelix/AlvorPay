@@ -20,6 +20,12 @@ internal static class DeliveryQueries
             query = query.Where(delivery => delivery.MerchantId == merchantId);
         }
 
+        if (request.ApplicationId is { } applicationId)
+        {
+            query = query.Where(delivery => context.Endpoints.Any(endpoint =>
+                endpoint.Id == delivery.EndpointId && endpoint.ApplicationId == applicationId));
+        }
+
         if (request.WebhookId is { } webhookId)
         {
             query = query.Where(delivery => delivery.EndpointId == webhookId);

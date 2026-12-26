@@ -1,6 +1,5 @@
 import { Routes } from '@angular/router';
 import { STAFF_AUTHENTICATION_ROUTES, signedInGuard } from '@alvorpay/authentication';
-import { PLANNED_PAGES } from './planned-pages';
 
 export const appRoutes: Routes = [
   ...STAFF_AUTHENTICATION_ROUTES,
@@ -21,9 +20,16 @@ export const appRoutes: Routes = [
       },
       {
         path: '',
+        loadChildren: () => import('@alvorpay/billing').then((f) => f.BILLING_ROUTES),
+      },
+      {
+        path: '',
         loadChildren: () => import('@alvorpay/merchant').then((f) => f.SETTINGS_ROUTES),
       },
-      ...PLANNED_PAGES,
+      {
+        path: 'no-access',
+        loadComponent: () => import('@alvorpay/shared/ui').then((f) => f.NoAccessPage),
+      },
       {
         path: '**',
         loadComponent: () => import('@alvorpay/shared/ui').then((f) => f.NotFoundPage),

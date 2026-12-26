@@ -1,0 +1,46 @@
+<ds-page-container>
+  <ds-page-header [heading]="text().title" [description]="text().description">
+    <ds-select [label]="text().application" [options]="choices()" [(value)]="applicationId" />
+    <rp-range-picker [(range)]="range" />
+  </ds-page-header>
+
+  @if (report.error(); as error) {
+  <ds-card><sh-error-state [error]="error" (retried)="report.reload()" /></ds-card>
+  } @else {
+  <div class="stats">
+    <ds-stat-card [label]="text().collected" [value]="figures()?.collected ?? null" />
+    <ds-stat-card [label]="text().refunded" [value]="figures()?.refunded ?? null" />
+    <ds-stat-card [label]="text().payments" [value]="figures()?.payments ?? null" />
+    <ds-stat-card [label]="text().successRate" [value]="figures()?.successRate ?? null" />
+  </div>
+  <rp-volume-card [summary]="summary()" />
+  <div class="details">
+    <ds-card [heading]="text().methods">
+      <ds-data-table
+        [caption]="text().methods"
+        [columns]="columns()"
+        [rows]="methods()"
+        [loading]="!summary()"
+      >
+        <ng-template dsCell="method" [dsCellOf]="methods()" let-row
+          >{{ methodNames[row.method] }}</ng-template
+        >
+        <ng-template dsCell="paid" [dsCellOf]="methods()" let-row
+          >{{ format.number(row.succeeded) }}</ng-template
+        >
+        <ng-template dsCell="collected" [dsCellOf]="methods()" let-row
+          >{{ format.money(row.collected) }}</ng-template
+        >
+      </ds-data-table>
+    </ds-card>
+    <ds-card [heading]="text().statuses">
+      @if (summary(); as summary) {
+      <pay-status-distribution [summary]="summary" />
+      } @else {
+      <ds-skeleton class="placeholder" />
+      }
+    </ds-card>
+  </div>
+  <p class="note">{{ text().note }}</p>
+  }
+</ds-page-container>

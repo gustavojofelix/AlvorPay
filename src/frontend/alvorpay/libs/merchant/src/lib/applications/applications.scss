@@ -1,0 +1,22 @@
+.form {
+  display: grid;
+  gap: var(--ap-space-4);
+}
+
+.secondary {
+  display: block;
+  color: var(--ap-text-secondary);
+  font-size: var(--ap-text-sm);
+  overflow-wrap: anywhere;
+}
+
+.id {
+  font-family: var(--ap-font-mono);
+  user-select: all;
+}
+
+.actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--ap-space-2);
+}

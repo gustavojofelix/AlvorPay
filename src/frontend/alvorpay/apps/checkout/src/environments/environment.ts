@@ -1,10 +1,11 @@
 import { EnvironmentProviders, Provider } from '@angular/core';
-import { provideUnavailableCheckout } from '@alvorpay/checkout-flow';
+import { provideHttpCheckout } from '@alvorpay/checkout-flow';
 import { AppConfig } from '@alvorpay/shared/models';
 
 /**
- * Production. Builds replace this file for development and testing (see project.json).
- * It must never import a `/demo` entry point: nobody may be shown a payment that did not happen.
+ * Every deployment, whether sandbox or production, uses this same build. The address is relative,
+ * because each portal is served from the origin that also answers its `/api`.
+ * It must never import a `/demo` entry point: a real page may not show invented data.
  */
 export const config: AppConfig = {
   environment: 'production',
@@ -12,5 +13,4 @@ export const config: AppConfig = {
   demonstration: false,
 };
 
-/** Checkout sessions do not exist in the backend yet. Replace this when they do. */
-export const integrations: (Provider | EnvironmentProviders)[] = [provideUnavailableCheckout()];
+export const integrations: (Provider | EnvironmentProviders)[] = [provideHttpCheckout()];

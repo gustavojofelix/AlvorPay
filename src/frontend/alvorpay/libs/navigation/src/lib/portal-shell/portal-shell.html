@@ -2,7 +2,7 @@
   <ds-sidebar
     dsShellSidebar
     [label]="text().navigation"
-    [sections]="sections()"
+    [sections]="visibleSections()"
     (navigated)="drawerOpen.set(false)"
   />
   <ng-container ngProjectAs="[dsShellTopBar]">
@@ -53,7 +53,12 @@
       </ng-container>
     </ds-top-bar>
   </ng-container>
+  @if (refusal(); as refusal) {
+  <h1 class="hidden">{{ refusal.heading }}</h1>
+  <ds-empty-state icon="account" [heading]="refusal.heading" [description]="refusal.description" />
+  } @else {
   <router-outlet />
+  }
 </ds-app-shell>
 <ds-dialog [heading]="text().notifications" [(open)]="notificationsOpen">
   <ds-empty-state

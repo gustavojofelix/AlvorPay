@@ -8,11 +8,3 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-
-.suspended {
-  margin-bottom: var(--ap-space-5);
-}
-
-.fields {
-  @include tokens.fields;
-}

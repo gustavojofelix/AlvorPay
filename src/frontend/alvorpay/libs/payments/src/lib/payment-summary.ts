@@ -21,6 +21,8 @@ export interface PaymentSummary {
   readonly collected: Money;
   /** The same figure for the range just before, to compare with. */
   readonly previouslyCollected: Money;
+  /** Given back during the range, whenever the payment was made. */
+  readonly refunded: Money;
   readonly counts: Readonly<Record<PaymentStatus, number>>;
   readonly daily: readonly DailyVolume[];
   readonly methods: readonly MethodVolume[];

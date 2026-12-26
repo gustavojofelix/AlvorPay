@@ -12,6 +12,7 @@ export const REVIEW_TEXTS = defineTranslations({
     resolutionError: (length: number) => `Escreva entre 1 e ${length} caracteres.`,
     close: 'Fechar revisão',
     done: 'Revisão fechada.',
+    notAllowed: 'A sua função não permite fechar revisões.',
     notFinished:
       'Só pode fechar esta revisão quando o pagamento tiver um estado final. Até lá não se sabe onde está o dinheiro. Ainda não é possível definir o estado final à mão.',
   },
@@ -26,6 +27,7 @@ export const REVIEW_TEXTS = defineTranslations({
     resolutionError: (length) => `Write between 1 and ${length} characters.`,
     close: 'Close review',
     done: 'Review closed.',
+    notAllowed: 'Your role cannot close reviews.',
     notFinished:
       'You can close this review only when the payment has a final status. Until then nobody knows where the money is. A final status cannot be set by hand yet.',
   },

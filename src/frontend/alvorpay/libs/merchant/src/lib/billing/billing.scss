@@ -1,0 +1,9 @@
+@use 'tokens';
+
+.fields {
+  @include tokens.fields;
+}
+
+.placeholder {
+  height: 6rem;
+}

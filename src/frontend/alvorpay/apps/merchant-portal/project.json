@@ -43,7 +43,15 @@
               "maximumError": "8kb"
             }
           ],
-          "outputHashing": "all"
+          "outputHashing": "all",
+          "optimization": {
+            "scripts": true,
+            "styles": {
+              "minify": true,
+              "inlineCritical": false
+            },
+            "fonts": false
+          }
         },
         "development": {
           "optimization": false,
@@ -77,7 +85,8 @@
       "executor": "@angular/build:dev-server",
       "defaultConfiguration": "development",
       "options": {
-        "port": 4200
+        "port": 4200,
+        "proxyConfig": "proxy.conf.mjs"
       },
       "configurations": {
         "production": {
@@ -95,7 +104,7 @@
       "executor": "@angular/build:unit-test",
       "options": {
         "watch": false,
-        "buildTarget": "merchant-portal:build:development"
+        "buildTarget": "merchant-portal:build:testing"
       }
     }
   },

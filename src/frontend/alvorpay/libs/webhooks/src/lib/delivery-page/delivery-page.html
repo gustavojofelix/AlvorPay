@@ -4,7 +4,7 @@
     <button dsButton type="button" [loading]="resource.isLoading()" (click)="resource.reload()">
       {{ text().refresh }}
     </button>
-    @if (delivery.status === 'DEAD') {
+    @if (canWrite() && delivery.status === 'DEAD') {
     <button dsButton variant="primary" type="button" [loading]="sending()" (click)="sendAgain()">
       {{ text().sendAgain }}
     </button>

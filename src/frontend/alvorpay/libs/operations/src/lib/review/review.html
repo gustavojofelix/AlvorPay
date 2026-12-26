@@ -31,7 +31,9 @@
     }
   </dl>
 
-  @if (!review().closedAt) { @if (finished()) {
+  @if (!review().closedAt) { @if (!canClose()) {
+  <p class="blocked">{{ text().notAllowed }}</p>
+  } @else if (finished()) {
   <form class="form" novalidate (submit)="$event.preventDefault(); close()">
     @if (closing.error(); as message) {
     <ds-alert tone="danger">{{ message }}</ds-alert>

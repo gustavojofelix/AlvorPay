@@ -4,14 +4,18 @@
     <a dsButton small routerLink="/applications" [queryParams]="{ merchant: merchantId() }"
       >{{ text().all }}</a
     >
-    } @if (merchant().status === 'ACTIVE') {
+    } @if (canWrite() && merchant().status === 'ACTIVE') {
     <button dsButton small type="button" (click)="openRegistration()">{{ text().register }}</button>
     }
   </div>
   @if (resource.error(); as error) {
   <sh-error-state [error]="error" (retried)="resource.reload()" />
   } @else if (!resource.hasValue() || applications().length > 0) {
-  <mm-applications-table [applications]="applications()" [loading]="!resource.hasValue()" />
+  <mm-applications-table
+    [applications]="applications()"
+    [loading]="!resource.hasValue()"
+    (changed)="resource.reload()"
+  />
   } @else {
   <ds-empty-state icon="applications" [heading]="text().none" />
   } @if (merchant().status === 'SUSPENDED') {

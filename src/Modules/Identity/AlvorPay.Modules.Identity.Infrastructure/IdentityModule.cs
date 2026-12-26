@@ -97,11 +97,11 @@ public static class IdentityModule
                 email => email.UseTls || !environment.IsProduction(),
                 "Production needs Email:UseTls, because the emails contain sign-in links.")
             .ValidateOnStart();
-        string? portalUrl = configuration[$"{IdentityOptions.SectionName}:{nameof(IdentityOptions.PortalUrl)}"];
-        if (!Uri.TryCreate(portalUrl, UriKind.Absolute, out Uri? address)
-            || (environment.IsProduction() && address.Scheme != Uri.UriSchemeHttps))
+        IConfigurationSection identity = configuration.GetSection(IdentityOptions.SectionName);
+        RequirePortalAddress(identity[nameof(IdentityOptions.PortalUrl)], nameof(IdentityOptions.PortalUrl), environment);
+        if (identity[nameof(IdentityOptions.AdminPortalUrl)] is { Length: > 0 } adminPortalUrl)
         {
-            throw new InvalidOperationException("Identity:PortalUrl needs the address of the portal, with https.");
+            RequirePortalAddress(adminPortalUrl, nameof(IdentityOptions.AdminPortalUrl), environment);
         }
 
         services.AddSingleton<IEmailSender, SmtpEmailSender>();
@@ -111,4 +111,13 @@ public static class IdentityModule
 
     public static IServiceCollection AddIdentityProcessing(this IServiceCollection services) =>
         services.AddHostedService<EmailLinkWorker>();
+
+    private static void RequirePortalAddress(string? url, string setting, IHostEnvironment environment)
+    {
+        if (!Uri.TryCreate(url, UriKind.Absolute, out Uri? address)
+            || (environment.IsProduction() && address.Scheme != Uri.UriSchemeHttps))
+        {
+            throw new InvalidOperationException($"Identity:{setting} needs the address of the portal, with https.");
+        }
+    }
 }

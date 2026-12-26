@@ -2,6 +2,7 @@ import { Observable } from 'rxjs';
 import { CursorPage } from '@alvorpay/shared/models';
 import {
   DeliveryStatus,
+  WebhookStatus,
   WebhookDelivery,
   WebhookDeliveryDetails,
   WebhookEndpoint,
@@ -14,17 +15,20 @@ export interface DeliveryQuery {
   readonly status?: DeliveryStatus;
 }
 
-/**
- * The webhook of one application, and what was sent to it.
- *
- * Only admin commands do this today, so there is no HTTP version. The rules are those of the
- * Webhooks module. See docs/frontend/backend-dependencies.md.
- */
+/** The webhook of one application, and what was sent to it. The Webhooks module sets the rules. */
 export abstract class WebhooksGateway {
   /** Null when the application has no webhook. */
   abstract endpoint(applicationId: string): Observable<WebhookEndpoint | null>;
   /** Answers with the signing secret, which cannot be read again. */
-  abstract register(applicationId: string, url: string): Observable<string>;
+  abstract register(
+    applicationId: string,
+    url: string,
+    events: readonly string[],
+  ): Observable<string>;
+  /** Events that are still waiting go to the new address too. */
+  abstract changeAddress(applicationId: string, url: string): Observable<void>;
+  abstract chooseEvents(applicationId: string, events: readonly string[]): Observable<void>;
+  abstract changeStatus(applicationId: string, status: WebhookStatus): Observable<void>;
   /** Answers with a second signing secret. Both sign every request until one is revoked. */
   abstract addSecret(applicationId: string): Observable<string>;
   /** The last active secret cannot be revoked. */

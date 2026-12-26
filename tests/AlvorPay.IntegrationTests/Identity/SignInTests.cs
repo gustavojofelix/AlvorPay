@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.Json;
+using AlvorPay.IntegrationTests.Platform;
 using AlvorPay.IntegrationTests.Support;
 
 namespace AlvorPay.IntegrationTests.Identity;
@@ -148,6 +149,22 @@ public sealed class SignInTests(Containers containers)
 
         JsonElement session = await ana.GetAsync("auth/session");
         Assert.Equal("Ana Maria", session.GetProperty("user").GetProperty("name").GetString());
+    }
+
+    [Fact]
+    public async Task Invitations_lead_staff_and_merchants_to_their_own_portal()
+    {
+        await using PortalTester tester = await PortalTester.StartAsync(containers);
+        TestMerchant merchant = await tester.Harness.CreateMerchantAsync("Shop");
+        await tester.Harness.RunAsync("invite-staff", "staff@alvor.test", "SUPPORT", "Staff");
+        await tester.Harness.RunAsync("invite-member", merchant.Id.ToString(), "ana@shop.test", "OWNER", "Ana");
+
+        await tester.SendEmailsAsync();
+
+        Assert.Contains(
+            "https://admin.test/accept-invitation?", tester.Harness.Mailbox.GetBody("staff@alvor.test"), StringComparison.Ordinal);
+        Assert.Contains(
+            "https://portal.test/accept-invitation?", tester.Harness.Mailbox.GetBody("ana@shop.test"), StringComparison.Ordinal);
     }
 
     [Fact]

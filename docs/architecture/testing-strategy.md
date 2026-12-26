@@ -11,7 +11,8 @@ Tests concentrate on the places where a defect loses money, charges twice or exp
 | API | HTTP contract, authentication, errors and idempotency | ASP.NET Core test host; Testcontainers when data is involved |
 | Provider contract | Every adapter honours the shared contract | Recorded or simulated official responses |
 | Frontend | Components, state and forms | Vitest, through the Angular test builder |
-| End to end | Critical journeys and accessibility, with demo data until portals have a backend | Playwright and axe |
+| Browser, demo data | Every page of each application, on a desktop and a phone, with accessibility | Playwright and axe: `npm run e2e` |
+| Browser, real stack | Signing in, one payment through every application, checkout, and access that must be refused | Playwright with the API, worker, PostgreSQL and RabbitMQ: `npm run e2e:stack` |
 
 Use real PostgreSQL for database behaviour. An in-memory substitute does not reproduce its constraints, locking or concurrency.
 

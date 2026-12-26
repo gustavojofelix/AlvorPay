@@ -1,4 +1,5 @@
 using AlvorPay.BuildingBlocks.Contracts.Access;
+using AlvorPay.BuildingBlocks.Domain.Monetary;
 using AlvorPay.BuildingBlocks.Domain.Time;
 using AlvorPay.BuildingBlocks.Infrastructure.Persistence;
 using AlvorPay.Modules.Payments.Application;
@@ -28,12 +29,19 @@ public sealed class PaymentOverviewEndpoint(
     public override async Task HandleAsync(CancellationToken ct)
     {
         DateOnly today = MozambicanDay.Of(timeProvider.GetUtcNow());
+        DateOnly from = today.AddDays(1 - Days);
         IReadOnlyList<DailyTotal> totals = await context.GetDailyTotalsAsync(
-            today.AddDays(1 - Days), today, merchantId: null, applicationId: null, ct);
+            from, today, merchantId: null, applicationId: null, ct);
         await Send.OkAsync(
             new PaymentOverviewResponse(
                 Days,
                 totals.CountByStatus(),
+                new MoneyResponse(
+                    totals.Where(row => row.Status == PaymentStatus.Succeeded.ToText()).Sum(row => row.Amount),
+                    Currency.Mzn.Code),
+                new MoneyResponse(
+                    await context.GetRefundedAsync(from, today, merchantId: null, applicationId: null, ct),
+                    Currency.Mzn.Code),
                 await context.Reviews.LongCountAsync(review => review.ClosedAt == null, ct),
                 await context.Refunds.LongCountAsync(
                     refund => refund.Status == RefundStatus.Pending || refund.Status == RefundStatus.Processing, ct),

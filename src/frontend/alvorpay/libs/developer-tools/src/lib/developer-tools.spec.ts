@@ -5,7 +5,8 @@ import { openPage } from '@alvorpay/applications/testing';
 import { Clock } from '@alvorpay/shared/services';
 import { API_KEY_ROUTES, SANDBOX_ROUTES } from './developer-tools.routes';
 import { provideDemoDeveloperTools } from './demo/provide-demo-developer-tools';
-import { provideUnavailableDeveloperTools } from './unavailable-developer-tools';
+import { RequestLogsGateway } from './request-logs-gateway';
+import { UnavailableRequestLogs } from './unavailable-request-logs';
 
 describe('developer tools', () => {
   let now: number;
@@ -23,10 +24,11 @@ describe('developer tools', () => {
       const view = await open('/api-keys');
       expect(view.page.querySelectorAll('tbody tr')).toHaveLength(2);
       await view.click('Criar chave');
+      await view.click('Criar com estas permissões');
       expect(view.text()).toMatch(/alvp_sandbox_de00\d{12}_DEMO-/);
       await view.click('Já guardei o valor');
       expect(view.text()).not.toContain('alvp_sandbox_');
-      expect(view.button('Criar chave')).toBeUndefined();
+      expect(view.page.querySelector('ds-page-header button')).toBeNull();
       expect(view.text()).toContain('Já existem duas chaves ativas');
     });
 
@@ -43,16 +45,19 @@ describe('developer tools', () => {
     it('forgets a new key when another application is chosen', async () => {
       const view = await open('/api-keys');
       await view.click('Criar chave');
+      await view.click('Criar com estas permissões');
       TestBed.inject(ApplicationStore).choose('a2');
       await view.settle();
       expect(view.text()).not.toContain('alvp_sandbox_');
       expect(view.text()).toContain('ainda não tem chaves');
     });
 
-    it('says so while there is no backend', async () => {
-      const view = await open('/api-keys', provideUnavailableDeveloperTools());
-      expect(view.text()).toContain('ainda não está ligada ao serviço');
-      expect(view.button('Criar chave')).toBeUndefined();
+    it('replaces a key, and leaves the old one working', async () => {
+      const view = await open('/api-keys');
+      await view.click('Substituir a chave');
+      await view.click('Criar chave nova');
+      expect(view.text()).toContain('alvp_sandbox_');
+      expect(view.page.querySelectorAll('ds-badge.success')).toHaveLength(2);
     });
   });
 
@@ -150,6 +155,14 @@ describe('developer tools', () => {
     );
     expect(statuses.length).toBeGreaterThan(0);
     expect(statuses.every((status) => status >= 400)).toBe(true);
+  });
+
+  it('says so where the backend keeps no log', async () => {
+    const view = await open('/logs', [
+      ...provideDemoDeveloperTools({ delay: 0 }),
+      { provide: RequestLogsGateway, useClass: UnavailableRequestLogs },
+    ]);
+    expect(view.text()).toContain('ainda não está ligada ao serviço');
   });
 
   it('opens a logged request from its address', async () => {

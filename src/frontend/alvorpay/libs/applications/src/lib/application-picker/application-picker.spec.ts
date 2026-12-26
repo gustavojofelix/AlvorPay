@@ -1,18 +1,18 @@
 import { TestBed } from '@angular/core/testing';
 import { NEVER, Observable, of, throwError } from 'rxjs';
 import { AuthenticationGateway, SessionStore } from '@alvorpay/authentication';
+import { merchantAccount } from '@alvorpay/authentication/testing';
 import { ApiError } from '@alvorpay/shared/models';
+import { application } from '../../testing';
 import { Application } from '../application';
 import { ApplicationStore } from '../application-store';
 import { ApplicationsGateway } from '../applications-gateway';
 import { ApplicationPicker } from './application-picker';
 
 const SESSION = {
-  user: { id: 'u', name: 'Ana', email: 'a@b.mz' },
-  merchants: [
-    { id: 'a', name: 'A', status: 'ACTIVE' },
-    { id: 'b', name: 'B', status: 'ACTIVE' },
-  ],
+  user: { id: 'u', name: 'Ana', email: 'a@b.mz', isEmailVerified: true },
+  staff: null,
+  merchants: [merchantAccount({ id: 'a', name: 'A' }), merchantAccount({ id: 'b', name: 'B' })],
 };
 
 describe('ApplicationPicker', () => {
@@ -33,7 +33,9 @@ describe('ApplicationPicker', () => {
   }
 
   const two = (merchantId: string) =>
-    of([1, 2].map((n) => ({ id: `${merchantId}${n}`, merchantId, name: `Sistema ${n}` })));
+    of(
+      [1, 2].map((n) => application({ id: `${merchantId}${n}`, merchantId, name: `Sistema ${n}` })),
+    );
 
   it('starts with the first application, and never keeps one of another merchant', async () => {
     const { fixture, root } = await render(two);

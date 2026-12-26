@@ -1,0 +1,13 @@
+:host {
+  display: block;
+}
+
+// Always dark on white, because many readers cannot read the opposite.
+.code {
+  display: block;
+  inline-size: 12rem;
+  margin-inline: auto;
+  background: #fff;
+  border-radius: var(--ap-radius-md);
+  fill: #000;
+}

@@ -1,0 +1,32 @@
+<button dsButton variant="primary" type="button" (click)="start()">{{ text().invite }}</button>
+
+<ds-dialog [heading]="text().title" [(open)]="open">
+  @if (open()) {
+  <form class="form" novalidate [id]="formId" [formGroup]="form" (ngSubmit)="send()">
+    <p>{{ text().explanation }}</p>
+    <ds-field [label]="text().name" [error]="errorOf('name')">
+      <ds-input formControlName="name" autocomplete="off" />
+    </ds-field>
+    <ds-field [label]="text().email" [error]="errorOf('email')">
+      <ds-input formControlName="email" type="email" autocomplete="off" />
+    </ds-field>
+    <ds-field [label]="text().role" [error]="errorOf('role')">
+      <ds-select formControlName="role" [options]="roles()" [placeholder]="text().chooseRole" />
+    </ds-field>
+    @if (inviting.error(); as message) {
+    <ds-alert tone="danger">{{ message }}</ds-alert>
+    }
+  </form>
+  }
+  <ng-container ngProjectAs="[dsDialogActions]">
+    <button
+      dsButton
+      variant="primary"
+      type="submit"
+      [attr.form]="formId"
+      [loading]="inviting.busy()"
+    >
+      {{ text().send }}
+    </button>
+  </ng-container>
+</ds-dialog>

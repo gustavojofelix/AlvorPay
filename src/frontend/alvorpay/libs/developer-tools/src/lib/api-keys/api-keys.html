@@ -1,19 +1,11 @@
 <ds-page-container>
   <ds-page-header [heading]="text().title" [description]="text().description">
-    @if (resource.hasValue() && !isFull()) {
-    <button
-      dsButton
-      variant="primary"
-      type="button"
-      [loading]="busy() === 'create'"
-      (click)="create()"
-    >
-      {{ text().create }}
-    </button>
+    @if (canWrite() && resource.hasValue() && !isFull()) {
+    <button dsButton variant="primary" type="button" (click)="choose()">{{ text().create }}</button>
     }
   </ds-page-header>
   <apl-application-picker />
-  @if (error(); as message) {
+  @if (action.error(); as message) {
   <ds-alert tone="danger">{{ message }}</ds-alert>
   } @if (applicationId()) {
   <ds-card [heading]="text().keys" [description]="isFull() ? text().full : text().limit">
@@ -28,13 +20,15 @@
     >
       <ng-template dsCell="keyId" [dsCellOf]="keys()" let-row>
         <span class="key">{{ row.keyId }}</span>
+        <span class="muted environment">{{ text().environments[row.environment] }}</span>
       </ng-template>
-      <ng-template dsCell="environment" [dsCellOf]="keys()" let-row>
-        {{ text().environments[row.environment] }}
+      <ng-template dsCell="scopes" [dsCellOf]="keys()" let-row>
+        <span class="scopes">{{ row.scopes.join(', ') }}</span>
       </ng-template>
       <ng-template dsCell="status" [dsCellOf]="keys()" let-row>
         @if (row.revokedAt) {
         <ds-badge icon="cancelled">{{ text().revoked }}</ds-badge>
+        <span class="muted environment">{{ format.dateTime(row.revokedAt) }}</span>
         } @else {
         <ds-badge tone="success" icon="success">{{ text().active }}</ds-badge>
         }
@@ -42,19 +36,37 @@
       <ng-template dsCell="createdAt" [dsCellOf]="keys()" let-row>
         <time [attr.datetime]="row.createdAt">{{ format.dateTime(row.createdAt) }}</time>
       </ng-template>
-      <ng-template dsCell="actions" [dsCellOf]="keys()" let-row>
-        @if (row.revokedAt; as revokedAt) {
-        <span class="muted">{{ text().revokedAt }} {{ format.dateTime(revokedAt) }}</span>
+      <ng-template dsCell="lastUsedAt" [dsCellOf]="keys()" let-row>
+        @if (row.lastUsedAt; as lastUsedAt) {
+        <time [attr.datetime]="lastUsedAt">{{ format.dateTime(lastUsedAt) }}</time>
         } @else {
-        <button
-          dsButton
-          small
-          type="button"
-          [attr.aria-label]="text().revokeKey(row.keyId)"
-          (click)="revoking.set(row)"
-        >
-          {{ text().revoke }}
-        </button>
+        <span class="muted">{{ text().neverUsed }}</span>
+        }
+      </ng-template>
+      <ng-template dsCell="actions" [dsCellOf]="keys()" let-row>
+        @if (!row.revokedAt) {
+        <span class="actions">
+          @if (!isFull()) {
+          <button
+            dsButton
+            small
+            type="button"
+            [attr.aria-label]="text().rotateKey(row.keyId)"
+            (click)="rotating.set(row)"
+          >
+            {{ text().rotate }}
+          </button>
+          }
+          <button
+            dsButton
+            small
+            type="button"
+            [attr.aria-label]="text().revokeKey(row.keyId)"
+            (click)="revoking.set(row)"
+          >
+            {{ text().revoke }}
+          </button>
+        </span>
         }
       </ng-template>
     </ds-data-table>
@@ -65,11 +77,35 @@
   }
 </ds-page-container>
 
+<ds-dialog [heading]="text().chooseTitle" [(open)]="choosing">
+  <form id="new-key" class="form" [formGroup]="form" (ngSubmit)="create()">
+    <p>{{ text().chooseDescription }}</p>
+    <ds-checkbox-group [legend]="text().scopes" [options]="scopes()" formControlName="scopes" />
+    @if (form.touched && form.invalid) {
+    <ds-alert tone="danger">{{ text().chooseOne }}</ds-alert>
+    }
+  </form>
+  <ng-container ngProjectAs="[dsDialogActions]">
+    <button dsButton variant="primary" type="submit" form="new-key" [loading]="action.busy()">
+      {{ text().createConfirm }}
+    </button>
+  </ng-container>
+</ds-dialog>
+<ds-confirm-dialog
+  [heading]="text().rotateTitle"
+  [confirmLabel]="text().rotateConfirm"
+  [busy]="action.busy()"
+  [open]="rotating() !== null"
+  (openChange)="$event || rotating.set(null)"
+  (confirmed)="rotate()"
+>
+  {{ text().rotateDescription(rotating()?.keyId ?? '') }}
+</ds-confirm-dialog>
 <ds-confirm-dialog
   destructive
   [heading]="text().revokeTitle"
   [confirmLabel]="text().revokeConfirm"
-  [busy]="busy() === 'revoke'"
+  [busy]="action.busy()"
   [open]="revoking() !== null"
   (openChange)="$event || revoking.set(null)"
   (confirmed)="revoke()"

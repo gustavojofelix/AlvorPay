@@ -1,0 +1,145 @@
+<ds-page-container>
+  <ds-page-header [heading]="text().title" [description]="text().description">
+    @if (canWrite() && store.resource.hasValue()) {
+    <button dsButton variant="primary" type="button" (click)="start(null)">
+      {{ text().create }}
+    </button>
+    }
+  </ds-page-header>
+
+  @if (action.error(); as message) { @if (!open()) {
+  <ds-alert tone="danger">{{ message }}</ds-alert>
+  } }
+  <ds-card>
+    @if (store.resource.error(); as error) {
+    <sh-error-state [error]="error" (retried)="store.resource.reload()" />
+    } @else if (loading() || store.applications().length > 0) {
+    <ds-data-table
+      [caption]="text().title"
+      [columns]="columns()"
+      [rows]="store.applications()"
+      [loading]="loading()"
+    >
+      <ng-template dsCell="name" [dsCellOf]="store.applications()" let-row>
+        <strong>{{ row.name }}</strong>
+        @if (row.description; as description) {
+        <span class="secondary">{{ description }}</span>
+        }
+        <span class="secondary id">{{ row.id }}</span>
+      </ng-template>
+      <ng-template dsCell="status" [dsCellOf]="store.applications()" let-row>
+        <ds-badge
+          [tone]="row.status === 'ACTIVE' ? 'success' : 'neutral'"
+          [icon]="row.status === 'ACTIVE' ? 'success' : 'cancelled'"
+          >{{ text().statuses[row.status] }}</ds-badge
+        >
+      </ng-template>
+      <ng-template dsCell="methods" [dsCellOf]="store.applications()" let-row>
+        {{ methodNames(row) }}
+      </ng-template>
+      <ng-template dsCell="keys" [dsCellOf]="store.applications()" let-row>
+        @if (canSeeKeys()) {
+        <a
+          routerLink="/api-keys"
+          [attr.aria-label]="text().keysOf(row.name, row.activeKeys)"
+          (click)="store.choose(row.id)"
+          >{{ format.number(row.activeKeys) }}</a
+        >
+        } @else { {{ format.number(row.activeKeys) }} }
+      </ng-template>
+      <ng-template dsCell="createdAt" [dsCellOf]="store.applications()" let-row>
+        <time [attr.datetime]="row.createdAt">{{ format.dateTime(row.createdAt) }}</time>
+      </ng-template>
+      <ng-template dsCell="actions" [dsCellOf]="store.applications()" let-row>
+        <span class="actions">
+          <button
+            dsButton
+            small
+            type="button"
+            [attr.aria-label]="text().editOf(row.name)"
+            (click)="start(row)"
+          >
+            {{ text().edit }}
+          </button>
+          @if (row.status === 'ACTIVE') {
+          <button
+            dsButton
+            small
+            type="button"
+            [attr.aria-label]="text().disableOf(row.name)"
+            (click)="disabling.set(row)"
+          >
+            {{ text().disable }}
+          </button>
+          } @else {
+          <button
+            dsButton
+            small
+            type="button"
+            [attr.aria-label]="text().enableOf(row.name)"
+            (click)="changeStatus(row)"
+          >
+            {{ text().enable }}
+          </button>
+          }
+        </span>
+      </ng-template>
+    </ds-data-table>
+    } @else {
+    <ds-empty-state
+      icon="applications"
+      [heading]="text().none"
+      [description]="text().noneDescription"
+    />
+    }
+  </ds-card>
+</ds-page-container>
+
+<ds-dialog [heading]="edited() ? text().editTitle : text().create" [(open)]="open">
+  <form id="application" class="form" novalidate [formGroup]="form" (ngSubmit)="save()">
+    <ds-field
+      [label]="text().name"
+      [hint]="text().nameHint"
+      [error]="form.controls.name.touched && form.controls.name.invalid ? text().nameError : null"
+    >
+      <ds-input autocomplete="off" formControlName="name" />
+    </ds-field>
+    @if (edited()) {
+    <ds-field
+      [label]="text().descriptionLabel"
+      [error]="form.controls.description.invalid ? text().descriptionError : null"
+    >
+      <ds-text-area formControlName="description" [rows]="3" />
+    </ds-field>
+    <ds-checkbox-group
+      [legend]="text().methods"
+      [options]="methods"
+      formControlName="paymentMethods"
+    />
+    <p class="secondary">{{ text().methodsHint }}</p>
+    } @else {
+    <p class="secondary">{{ text().environments }}</p>
+    } @if (action.error(); as message) {
+    <ds-alert tone="danger">{{ message }}</ds-alert>
+    }
+  </form>
+  <ng-container ngProjectAs="[dsDialogActions]">
+    <button dsButton variant="primary" type="submit" form="application" [loading]="action.busy()">
+      {{ edited() ? text().save : text().createConfirm }}
+    </button>
+  </ng-container>
+</ds-dialog>
+
+@if (disabling(); as application) {
+<ds-confirm-dialog
+  destructive
+  [heading]="text().disableTitle(application.name)"
+  [confirmLabel]="text().disableConfirm"
+  [busy]="action.busy()"
+  [open]="true"
+  (openChange)="$event || disabling.set(null)"
+  (confirmed)="changeStatus(application)"
+>
+  {{ text().disableDescription }}
+</ds-confirm-dialog>
+}

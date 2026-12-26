@@ -1,0 +1,9 @@
+@use 'tokens';
+
+.fields {
+  @include tokens.fields;
+}
+
+.value {
+  overflow-wrap: anywhere;
+}

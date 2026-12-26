@@ -1,3 +1,11 @@
+@use 'tokens';
+
+.fields {
+  @include tokens.fields;
+
+  margin-top: var(--ap-space-5);
+}
+
 .outcome {
   display: flex;
   flex-wrap: wrap;

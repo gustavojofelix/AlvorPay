@@ -1,0 +1,49 @@
+@let current = merchant();
+
+<ds-card [heading]="text().title">
+  <adm-status-badge dsCardActions kind="verification" [status]="current.verification" />
+  <p>{{ text().explanations[current.verification] }}</p>
+  @if (current.verificationNote; as note) {
+  <dl class="note">
+    <dt>{{ text().note }}</dt>
+    <dd>{{ note }}</dd>
+  </dl>
+  } @if (canWrite() && current.verification === 'SUBMITTED') {
+  <div class="actions">
+    <button dsButton variant="primary" type="button" (click)="ask('accept')">
+      {{ text().accept }}
+    </button>
+    <button dsButton type="button" (click)="ask('reject')">{{ text().reject }}</button>
+  </div>
+  }
+</ds-card>
+
+@if (question() === 'accept') {
+<ds-confirm-dialog
+  [heading]="text().acceptTitle(current.name)"
+  [confirmLabel]="text().accept"
+  [busy]="deciding.busy()"
+  [open]="true"
+  (openChange)="$event || question.set(null)"
+  (confirmed)="decide(true, null)"
+>
+  <p>{{ text().acceptWarning }}</p>
+  @if (deciding.error(); as message) {
+  <ds-alert tone="danger">{{ message }}</ds-alert>
+  }
+</ds-confirm-dialog>
+} @if (question() === 'reject') {
+<adm-note-dialog
+  destructive
+  [heading]="text().rejectTitle(current.name)"
+  [label]="text().reason"
+  [hint]="text().reasonHint"
+  [confirmLabel]="text().reject"
+  [maxLength]="maxLength"
+  [busy]="deciding.busy()"
+  [error]="deciding.error()"
+  [open]="true"
+  (openChange)="$event || question.set(null)"
+  (confirmed)="decide(false, $event)"
+/>
+}

@@ -19,11 +19,11 @@ public sealed class WebhooksMonitor(
     {
         await using AsyncServiceScope scope = scopeFactory.CreateAsyncScope();
         scope.ServiceProvider.GetRequiredService<TenantContext>().UsePlatform("Webhook monitoring");
-        DbSet<WebhookDelivery> deliveries = scope.ServiceProvider.GetRequiredService<WebhooksDbContext>().Deliveries;
+        WebhooksDbContext context = scope.ServiceProvider.GetRequiredService<WebhooksDbContext>();
         DateTimeOffset now = timeProvider.GetUtcNow();
-        long dead = await deliveries.LongCountAsync(
+        long dead = await context.Deliveries.LongCountAsync(
             delivery => delivery.Status == DeliveryStatus.Dead, cancellationToken);
-        DateTimeOffset? oldest = await deliveries.MinAsync(delivery => delivery.NextAttemptAt, cancellationToken);
+        DateTimeOffset? oldest = await context.FindOldestDueAsync(cancellationToken);
         telemetry.RecordBacklog(dead, oldest < now ? now - oldest.Value : TimeSpan.Zero);
     }
 }

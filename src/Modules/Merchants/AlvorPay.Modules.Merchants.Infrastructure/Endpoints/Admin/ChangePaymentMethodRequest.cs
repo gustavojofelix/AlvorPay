@@ -7,5 +7,6 @@ public sealed class ChangePaymentMethodRequest
     /// <summary>MPESA, EMOLA, VISA or MASTERCARD.</summary>
     public string Method { get; set; } = string.Empty;
 
-    public bool IsEnabled { get; set; }
+    /// <summary>Required, so that leaving it out never means "no".</summary>
+    public bool? IsEnabled { get; set; }
 }

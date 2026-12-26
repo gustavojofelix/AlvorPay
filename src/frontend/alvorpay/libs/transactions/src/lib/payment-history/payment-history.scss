@@ -1,0 +1,25 @@
+.events {
+  display: grid;
+  gap: var(--ap-space-3);
+}
+
+.event {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ap-space-1) var(--ap-space-3);
+}
+
+.reason,
+.date {
+  color: var(--ap-text-secondary);
+  font-size: var(--ap-text-sm);
+}
+
+.date {
+  margin-left: auto;
+}
+
+.placeholder {
+  height: 5rem;
+}

@@ -7,6 +7,9 @@ import { PageContainer, PageHeader } from '@alvorpay/design-system/layouts';
 import { OPEN_STATUSES, PaymentFacts, PaymentStatusBadge } from '@alvorpay/payments';
 import { Formatter, I18n, usePageTitle } from '@alvorpay/shared/services';
 import { ErrorState } from '@alvorpay/shared/ui';
+import { PaymentEvents } from '../payment-events/payment-events';
+import { PaymentRefunds } from '../payment-refunds/payment-refunds';
+import { ProviderName } from '../provider-name/provider-name';
 import { Review } from '../review/review';
 import { PAYMENT_PAGE_TEXTS } from './texts';
 
@@ -19,8 +22,11 @@ import { PAYMENT_PAGE_TEXTS } from './texts';
     ErrorState,
     PageContainer,
     PageHeader,
+    PaymentEvents,
     PaymentFacts,
+    PaymentRefunds,
     PaymentStatusBadge,
+    ProviderName,
     Review,
     RouterLink,
     Skeleton,

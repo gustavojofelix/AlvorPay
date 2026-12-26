@@ -1,47 +1,27 @@
 <ds-page-container>
   <ds-page-header [heading]="text().title" [description]="text().description">
-    <button dsButton type="button" [loading]="resource.isLoading()" (click)="resource.reload()">
+    <button dsButton type="button" [loading]="providers.isLoading()" (click)="reload()">
       {{ text().refresh }}
     </button>
   </ds-page-header>
   @if (noneReal()) {
   <ds-alert tone="warning" [heading]="text().noneRealTitle">{{ text().noneReal }}</ds-alert>
-  }
-  <ds-card [heading]="text().routes(days)" [description]="text().noHealth">
-    @if (resource.error(); as error) {
-    <sh-error-state [error]="error" (retried)="resource.reload()" />
+  } @if (providers.error(); as error) {
+  <ds-card><sh-error-state [error]="error" (retried)="providers.reload()" /></ds-card>
+  } @else if (providers.hasValue()) { @for (provider of providers.value(); track provider.code) {
+  <op-provider-card [provider]="provider" (changed)="reload()" />
+  } } @else {
+  <ds-card aria-busy="true"><ds-skeleton class="placeholder" /></ds-card>
+  } @if (canSeeFigures()) {
+  <ds-card
+    [heading]="figures.hasValue() ? text().routes(figures.value().days) : ''"
+    [description]="text().routesDescription"
+  >
+    @if (figures.error(); as error) {
+    <sh-error-state [error]="error" (retried)="figures.reload()" />
     } @else {
-    <ds-data-table
-      [caption]="text().title"
-      [columns]="columns()"
-      [rows]="rows()"
-      [loading]="loading()"
-    >
-      <ng-template dsCell="method" [dsCellOf]="rows()" let-row>
-        <strong class="method">{{ methodNames[row.method] }}</strong>
-      </ng-template>
-      <ng-template dsCell="provider" [dsCellOf]="rows()" let-row>
-        @if (row.provider === mock) {
-        <ds-badge tone="warning" icon="demonstration">{{ text().mock }}</ds-badge>
-        } @else if (row.provider) {
-        <ds-badge icon="providers">{{ row.provider }}</ds-badge>
-        } @else {
-        <ds-badge icon="cancelled">{{ text().noProvider }}</ds-badge>
-        }
-      </ng-template>
-      <ng-template dsCell="statusQuery" [dsCellOf]="rows()" let-row>
-        {{ row.provider === null ? '–' : row.statusQuery ? text().yes : text().no }}
-      </ng-template>
-      <ng-template dsCell="succeeded" [dsCellOf]="rows()" let-row>
-        {{ format.number(row.succeeded) }}
-      </ng-template>
-      <ng-template dsCell="failed" [dsCellOf]="rows()" let-row>
-        {{ format.number(row.failed) }}
-      </ng-template>
-      <ng-template dsCell="open" [dsCellOf]="rows()" let-row>
-        {{ format.number(row.open) }}
-      </ng-template>
-    </ds-data-table>
+    <op-method-routes [routes]="figures.hasValue() ? figures.value().methods : null" />
     }
   </ds-card>
+  }
 </ds-page-container>

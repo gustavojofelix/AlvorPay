@@ -13,6 +13,7 @@ import {
   MerchantAdministrationGateway,
   MerchantStatusBadge,
 } from '@alvorpay/administration';
+import { SessionStore } from '@alvorpay/authentication';
 import {
   Alert,
   Button,
@@ -25,7 +26,11 @@ import { PageContainer, PageHeader } from '@alvorpay/design-system/layouts';
 import { Formatter, I18n, usePageTitle } from '@alvorpay/shared/services';
 import { Action, ErrorState } from '@alvorpay/shared/ui';
 import { MerchantApplications } from '../merchant-applications/merchant-applications';
+import { MerchantMembers } from '../merchant-members/merchant-members';
+import { MerchantProfileCard } from '../merchant-profile/merchant-profile';
+import { PaymentLimitsCard } from '../payment-limits/payment-limits';
 import { PaymentMethods } from '../payment-methods/payment-methods';
+import { Verification } from '../verification/verification';
 import { MERCHANT_PAGE_TEXTS } from './texts';
 
 @Component({
@@ -37,12 +42,16 @@ import { MERCHANT_PAGE_TEXTS } from './texts';
     ConfirmDialog,
     ErrorState,
     MerchantApplications,
+    MerchantMembers,
+    MerchantProfileCard,
     MerchantStatusBadge,
     PageContainer,
     PageHeader,
+    PaymentLimitsCard,
     PaymentMethods,
     RouterLink,
     Skeleton,
+    Verification,
   ],
   templateUrl: './merchant-page.html',
   styleUrl: './merchant-page.scss',
@@ -52,9 +61,13 @@ export class MerchantPage {
   /** From the address. */
   readonly id = input.required<string>();
   private readonly gateway = inject(MerchantAdministrationGateway);
+  private readonly session = inject(SessionStore);
   private readonly toaster = inject(Toaster);
   protected readonly format = inject(Formatter);
   protected readonly text = inject(I18n).texts(MERCHANT_PAGE_TEXTS);
+  protected readonly canWrite = computed(() => this.session.can('platform:merchants:write'));
+  protected readonly canSeeAudit = computed(() => this.session.can('platform:audit:read'));
+  protected readonly canSeePayments = computed(() => this.session.can('platform:payments:read'));
 
   protected readonly resource = rxResource({
     params: () => this.id(),

@@ -2,7 +2,13 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiError } from '@alvorpay/shared/models';
 import { Clock } from '@alvorpay/shared/services';
-import { ApiKey, ApiKeysGateway, MAX_ACTIVE_KEYS } from '../api-keys/api-keys-gateway';
+import {
+  ApiKey,
+  ApiKeysGateway,
+  KEY_SCOPES,
+  KeyScope,
+  MAX_ACTIVE_KEYS,
+} from '../api-keys/api-keys-gateway';
 import { injectDemoAnswer } from './demo-answer';
 
 const DAY = 86_400_000;
@@ -19,7 +25,7 @@ export class DemoApiKeys implements ApiKeysGateway {
     return this.answer(() => this.keysOf(applicationId));
   }
 
-  create(applicationId: string): Observable<string> {
+  create(applicationId: string, scopes: readonly KeyScope[]): Observable<string> {
     return this.answer(() => {
       const keys = this.keysOf(applicationId);
       if (keys.filter((key) => key.revokedAt === null).length >= MAX_ACTIVE_KEYS) {
@@ -28,11 +34,23 @@ export class DemoApiKeys implements ApiKeysGateway {
       const keyId = `de00${String(++this.created).padStart(12, '0')}`;
       const createdAt = this.clock.now().toISOString();
       this.keys.set(applicationId, [
-        { id: keyId, keyId, environment: 'SANDBOX', createdAt, revokedAt: null },
+        {
+          id: keyId,
+          keyId,
+          environment: 'SANDBOX',
+          scopes,
+          createdAt,
+          lastUsedAt: null,
+          revokedAt: null,
+        },
         ...keys,
       ]);
       return `alvp_sandbox_${keyId}_DEMO-isto-nao-e-uma-chave-real`;
     });
+  }
+
+  rotate(applicationId: string): Observable<string> {
+    return this.create(applicationId, KEY_SCOPES);
   }
 
   revoke(applicationId: string, id: string): Observable<void> {
@@ -57,7 +75,9 @@ export class DemoApiKeys implements ApiKeysGateway {
         id: keyId,
         keyId,
         environment: 'SANDBOX',
+        scopes: KEY_SCOPES,
         createdAt,
+        lastUsedAt: null,
         revokedAt,
       });
       keys = applicationId.endsWith('1')

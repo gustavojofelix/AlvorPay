@@ -1,11 +1,12 @@
 import { EnvironmentProviders, Provider } from '@angular/core';
-import { provideUnavailableAdministration } from '@alvorpay/administration';
-import { provideUnavailableAuthentication } from '@alvorpay/authentication';
+import { provideHttpAdministration } from '@alvorpay/administration';
+import { provideHttpAuthentication } from '@alvorpay/authentication';
 import { AppConfig } from '@alvorpay/shared/models';
 
 /**
- * Production. Builds replace this file for development and testing (see project.json).
- * It must never import a `/demo` entry point: a production page may not show invented figures.
+ * Every deployment, whether sandbox or production, uses this same build. The address is relative,
+ * because each portal is served from the origin that also answers its `/api`.
+ * It must never import a `/demo` entry point: a real page may not show invented data.
  */
 export const config: AppConfig = {
   environment: 'production',
@@ -13,8 +14,7 @@ export const config: AppConfig = {
   demonstration: false,
 };
 
-/** Backends that do not exist yet are reported as unavailable. Replace each one when it is built. */
 export const integrations: (Provider | EnvironmentProviders)[] = [
-  provideUnavailableAuthentication(),
-  provideUnavailableAdministration(),
+  provideHttpAdministration(),
+  provideHttpAuthentication(),
 ];

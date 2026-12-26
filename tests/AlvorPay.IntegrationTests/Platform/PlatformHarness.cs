@@ -55,6 +55,7 @@ public sealed class PlatformHarness : IAsyncDisposable
         ["Identity:ActiveEncryptionKey"] = "test",
         ["Identity:EncryptionKeys:test"] = AesSecretProtector.GenerateKey(),
         ["Identity:PortalUrl"] = "https://portal.test",
+        ["Identity:AdminPortalUrl"] = "https://admin.test",
         ["Email:Host"] = "mail.invalid",
         ["Email:From"] = "no-reply@alvorpay.test",
         ["RateLimits:StrictRequestsPerAddress"] = "1000",

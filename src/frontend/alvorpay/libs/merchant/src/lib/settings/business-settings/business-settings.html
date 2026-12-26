@@ -1,0 +1,120 @@
+<ds-card [heading]="text().title" [description]="text().description">
+  @if (resource.error(); as error) {
+  <sh-error-state [error]="error" (retried)="resource.reload()" />
+  } @else if (business(); as business) { @if (business.status === 'SUSPENDED') {
+  <ds-alert class="notice" tone="warning">{{ text().suspended }}</ds-alert>
+  }
+  <dl class="fields">
+    <div>
+      <dt>{{ text().name }}</dt>
+      <dd>{{ business.name }}</dd>
+    </div>
+    <div>
+      <dt>{{ text().status }}</dt>
+      <dd>
+        <ds-badge
+          [tone]="business.status === 'ACTIVE' ? 'success' : 'warning'"
+          [icon]="business.status === 'ACTIVE' ? 'success' : 'warning'"
+          >{{ text().statuses[business.status] }}</ds-badge
+        >
+      </dd>
+    </div>
+    @for (fact of facts(); track fact.key) {
+    <div>
+      <dt>{{ fact.name }}</dt>
+      <dd>{{ fact.value ?? text().missing }}</dd>
+    </div>
+    }
+    <div>
+      <dt>{{ text().methods }}</dt>
+      <dd>{{ methods() || text().noMethods }}</dd>
+    </div>
+    <div class="wide">
+      <dt>{{ text().merchantId }}</dt>
+      <dd class="id">{{ business.id }}</dd>
+    </div>
+  </dl>
+  @if (canWrite()) {
+  <div class="actions">
+    <button dsButton type="button" (click)="edit(business)">{{ text().edit }}</button>
+  </div>
+  } } @else {
+  <ds-skeleton class="placeholder" />
+  }
+</ds-card>
+
+@if (business(); as business) {
+<ds-card [heading]="text().verification">
+  <ds-badge [tone]="looks[business.verification].tone" [icon]="looks[business.verification].icon"
+    >{{ text().verifications[business.verification] }}</ds-badge
+  >
+  <p class="explanation">{{ text().explanations[business.verification] }}</p>
+  @if (business.verificationNote; as note) {
+  <ds-alert [heading]="text().note">{{ note }}</ds-alert>
+  } @if (canRequest()) { @if (!business.isComplete) {
+  <p class="explanation">{{ text().incomplete }}</p>
+  }
+  <div class="actions">
+    <button
+      dsButton
+      type="button"
+      [disabled]="!business.isComplete"
+      [loading]="action.busy()"
+      (click)="requestVerification()"
+    >
+      {{ text().request }}
+    </button>
+  </div>
+  } @if (action.error(); as message) { @if (!editing()) {
+  <ds-alert tone="danger">{{ message }}</ds-alert>
+  } }
+</ds-card>
+}
+
+<ds-dialog [heading]="text().edit" [(open)]="editing">
+  <form id="business" class="form" novalidate [formGroup]="form" (ngSubmit)="save()">
+    <ds-field [label]="text().name" [hint]="text().nameHint" [error]="fieldError('name')">
+      <ds-input autocomplete="off" formControlName="name" />
+    </ds-field>
+    @if (locked()) {
+    <p class="explanation">{{ text().locked }}</p>
+    }
+    <ds-field [label]="text().fields.legalName" [error]="fieldError('legalName')">
+      <ds-input autocomplete="off" formControlName="legalName" />
+    </ds-field>
+    <ds-field [label]="text().fields.taxNumber" [error]="fieldError('taxNumber')">
+      <ds-input autocomplete="off" formControlName="taxNumber" />
+    </ds-field>
+    <ds-field [label]="text().fields.address" [error]="fieldError('address')">
+      <ds-text-area formControlName="address" [rows]="2" />
+    </ds-field>
+    <ds-field
+      [label]="text().fields.website"
+      [hint]="text().websiteHint"
+      [error]="fieldError('website')"
+    >
+      <ds-input type="url" autocomplete="off" formControlName="website" />
+    </ds-field>
+    <ds-field [label]="text().fields.contactName" [error]="fieldError('contactName')">
+      <ds-input autocomplete="off" formControlName="contactName" />
+    </ds-field>
+    <ds-field [label]="text().fields.contactEmail" [error]="fieldError('contactEmail')">
+      <ds-input type="email" autocomplete="off" formControlName="contactEmail" />
+    </ds-field>
+    <ds-field
+      [label]="text().fields.contactPhone"
+      [hint]="text().phoneHint"
+      [error]="fieldError('contactPhone')"
+    >
+      <ds-input type="tel" autocomplete="off" formControlName="contactPhone" />
+    </ds-field>
+    @if (action.error(); as message) {
+    <ds-alert tone="danger">{{ message }}</ds-alert>
+    }
+  </form>
+  <ng-container ngProjectAs="[dsDialogActions]">
+    <button dsButton variant="primary" type="submit" form="business" [loading]="action.busy()">
+      {{ text().save }}
+    </button>
+  </ng-container>
+</ds-dialog>

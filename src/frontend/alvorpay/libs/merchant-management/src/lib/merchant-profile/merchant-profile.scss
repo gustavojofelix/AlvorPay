@@ -1,0 +1,14 @@
+@use 'tokens';
+
+.fields {
+  @include tokens.fields;
+}
+
+.value {
+  overflow-wrap: anywhere;
+}
+
+.incomplete {
+  margin-top: var(--ap-space-4);
+  color: var(--ap-text-secondary);
+}

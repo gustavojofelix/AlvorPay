@@ -1,0 +1,98 @@
+@if (session.user(); as user) {
+<ds-card [heading]="text().title">
+  <dl class="fields">
+    <div>
+      <dt>{{ text().name }}</dt>
+      <dd>{{ user.name }}</dd>
+    </div>
+    <div>
+      <dt>{{ text().email }}</dt>
+      <dd>
+        {{ user.email }} @if (user.isEmailVerified) {
+        <ds-badge tone="success" icon="success">{{ text().verified }}</ds-badge>
+        } @else {
+        <ds-badge tone="warning" icon="waiting">{{ text().unverified }}</ds-badge>
+        }
+      </dd>
+    </div>
+  </dl>
+  @if (verificationSent()) {
+  <ds-alert tone="success">{{ text().verificationSent }}</ds-alert>
+  } @if (verification.error(); as message) {
+  <ds-alert tone="danger">{{ message }}</ds-alert>
+  }
+  <div class="actions">
+    <button dsButton type="button" (click)="startRenaming()">{{ text().rename }}</button>
+    <button dsButton type="button" (click)="startPassword()">{{ text().changePassword }}</button>
+    @if (!user.isEmailVerified && !verificationSent()) {
+    <button dsButton type="button" [loading]="verification.busy()" (click)="verifyEmail()">
+      {{ text().verify }}
+    </button>
+    }
+  </div>
+</ds-card>
+}
+
+<ds-dialog [heading]="text().rename" [(open)]="renaming">
+  <form id="rename" class="form" novalidate (submit)="$event.preventDefault(); rename()">
+    <ds-field
+      [label]="text().name"
+      [error]="name.touched && name.invalid ? text().nameError : null"
+    >
+      <ds-input autocomplete="name" [formControl]="name" />
+    </ds-field>
+    @if (nameAction.error(); as message) {
+    <ds-alert tone="danger">{{ message }}</ds-alert>
+    }
+  </form>
+  <ng-container ngProjectAs="[dsDialogActions]">
+    <button dsButton variant="primary" type="submit" form="rename" [loading]="nameAction.busy()">
+      {{ text().save }}
+    </button>
+  </ng-container>
+</ds-dialog>
+
+<ds-dialog
+  [heading]="text().changePassword"
+  [open]="changingPassword()"
+  (openChange)="closePassword($event)"
+>
+  <form id="password" class="form" novalidate [formGroup]="passwords" (ngSubmit)="changePassword()">
+    <p>{{ text().passwordDescription }}</p>
+    <ds-field
+      [label]="text().currentPassword"
+      [error]="
+        passwords.controls.current.touched && passwords.controls.current.invalid
+          ? text().currentError
+          : null
+      "
+    >
+      <ds-password-input autocomplete="current-password" formControlName="current" />
+    </ds-field>
+    <ds-field
+      [label]="text().newPassword"
+      [hint]="text().newHint(passwordLength)"
+      [error]="
+        passwords.controls.replacement.touched && passwords.controls.replacement.invalid
+          ? text().newHint(passwordLength)
+          : null
+      "
+    >
+      <ds-password-input autocomplete="new-password" formControlName="replacement" />
+    </ds-field>
+    @if (passwordAction.error(); as message) {
+    <ds-alert tone="danger">{{ message }}</ds-alert>
+    }
+  </form>
+  <ng-container ngProjectAs="[dsDialogActions]">
+    <button
+      dsButton
+      variant="primary"
+      type="submit"
+      form="password"
+      [loading]="passwordAction.busy()"
+    >
+      {{ text().changePassword }}
+    </button>
+  </ng-container>
+</ds-dialog>

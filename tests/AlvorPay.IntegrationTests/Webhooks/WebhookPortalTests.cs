@@ -55,6 +55,62 @@ public sealed class WebhookPortalTests(Containers containers)
         Assert.Empty((await developer.GetAsync(webhooks)).EnumerateArray());
     }
 
+    [Fact]
+    public async Task A_paused_webhook_waits_and_then_goes_to_the_new_address()
+    {
+        await using WebhookTester webhooks = await WebhookTester.StartAsync(containers);
+        await using PortalTester tester = PortalTester.On(webhooks.Harness, webhooks.Harness.StartApi());
+        await using WebhookReceiver other = await WebhookReceiver.StartAsync();
+        PortalUser developer = await tester.AddMemberAsync(webhooks.Merchant, "dev@shop.test", "DEVELOPER");
+        PortalUser viewer = await tester.AddMemberAsync(webhooks.Merchant, "viewer@shop.test", "VIEWER");
+        PortalUser staff = await tester.AddStaffAsync("staff@alvor.test", "OPERATIONS");
+        string webhook = $"portal/merchants/{webhooks.Merchant.Id}/webhooks/{webhooks.EndpointId}";
+
+        await PortalUser.AssertRefusedAsync(
+            HttpStatusCode.Forbidden, "FORBIDDEN", await viewer.PutAsync($"{webhook}/status", new { Status = "PAUSED" }));
+        await PortalUser.AssertRefusedAsync(
+            HttpStatusCode.BadRequest, "VALIDATION_FAILED", await developer.PutAsync($"{webhook}/status", new { Status = "OFF" }));
+        await PortalUser.ReadAsync(await developer.PutAsync($"{webhook}/status", new { Status = "PAUSED" }));
+        await webhooks.FinishPaymentAsync();
+        await webhooks.SendLaterAsync();
+        JsonElement paused = Assert.Single(
+            (await developer.GetAsync($"portal/merchants/{webhooks.Merchant.Id}/webhooks")).EnumerateArray());
+        JsonElement overview = await staff.GetAsync("admin/dashboard/webhooks");
+        Assert.Equal("PAUSED", paused.GetProperty("status").GetString());
+        Assert.Equal(1, overview.GetProperty("pendingDeliveries").GetInt64());
+        Assert.Equal(0, overview.GetProperty("mostOverdueSeconds").GetInt64());
+        Assert.Empty(webhooks.Receiver.Received);
+
+        await PortalUser.AssertRefusedAsync(
+            HttpStatusCode.BadRequest,
+            "INVALID_WEBHOOK_URL",
+            await developer.PutAsync($"{webhook}/address", new { Url = "https://localhost/hooks" }));
+        await PortalUser.ReadAsync(await developer.PutAsync($"{webhook}/address", new { other.Url }));
+        await PortalUser.ReadAsync(await developer.PutAsync($"{webhook}/status", new { Status = "ACTIVE" }));
+        await webhooks.SendAsync();
+
+        Assert.Empty(webhooks.Receiver.Received);
+        Assert.Single(other.Received);
+    }
+
+    [Fact]
+    public async Task A_member_cannot_change_the_webhook_of_another_merchant()
+    {
+        await using WebhookTester webhooks = await WebhookTester.StartAsync(containers);
+        await using PortalTester tester = PortalTester.On(webhooks.Harness, webhooks.Harness.StartApi());
+        TestMerchant other = await webhooks.Harness.CreateMerchantAsync("Other");
+        PortalUser stranger = await tester.AddMemberAsync(other, "dev@other.test", "OWNER");
+
+        foreach (string change in new[] { "address", "status" })
+        {
+            await PortalUser.AssertRefusedAsync(
+                HttpStatusCode.NotFound,
+                "WEBHOOK_NOT_FOUND",
+                await stranger.PutAsync(
+                    $"portal/merchants/{other.Id}/webhooks/{webhooks.EndpointId}/{change}", new { Url, Status = "PAUSED" }));
+        }
+    }
+
     [Theory]
     [InlineData("http://hooks.merchant.co.mz/", "payment.succeeded")]
     [InlineData("https://169.254.169.254/latest", "payment.succeeded")]
@@ -115,6 +171,8 @@ public sealed class WebhookPortalTests(Containers containers)
 
         JsonElement listed = Assert.Single((await developer.GetAsync($"{own}?status=DEAD&paymentId={finished.PaymentId}"))
             .GetProperty("items").EnumerateArray());
+        JsonElement ofApplication = await developer.GetAsync($"{own}?applicationId={webhooks.Merchant.ApplicationId}");
+        JsonElement ofAnother = await developer.GetAsync($"{own}?applicationId={Guid.NewGuid()}");
         string id = listed.GetProperty("id").GetString()!;
         JsonElement details = await developer.GetAsync($"{own}/{id}");
         JsonElement overview = await staff.GetAsync("admin/dashboard/webhooks");
@@ -127,6 +185,9 @@ public sealed class WebhookPortalTests(Containers containers)
         await webhooks.SendLaterAsync();
         JsonElement after = await staff.GetAsync($"admin/webhook-deliveries/{id}");
 
+        Assert.Equal(
+            id, Assert.Single(ofApplication.GetProperty("items").EnumerateArray()).GetProperty("id").GetString());
+        Assert.Empty(ofAnother.GetProperty("items").EnumerateArray());
         Assert.Equal("payment.succeeded", listed.GetProperty("eventType").GetString());
         Assert.Equal(WebhookDelivery.MaxAttempts, details.GetProperty("attempts").GetArrayLength());
         Assert.Equal(500, details.GetProperty("attempts")[0].GetProperty("responseStatus").GetInt32());

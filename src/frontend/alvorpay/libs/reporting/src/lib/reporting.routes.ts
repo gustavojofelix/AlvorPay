@@ -1,15 +1,15 @@
 import { Routes } from '@angular/router';
-import { defineTranslations } from '@alvorpay/shared/services';
-import { PlannedPage } from '@alvorpay/shared/ui';
+import { permissionGuard } from '@alvorpay/authentication';
 
 export const REPORTING_ROUTES: Routes = [
   {
     path: 'dashboard',
+    canActivate: [permissionGuard('reports:read')],
     loadComponent: () => import('./dashboard/dashboard').then((file) => file.DashboardPage),
   },
   {
     path: 'reports',
-    component: PlannedPage,
-    data: { text: defineTranslations({ pt: { title: 'Relatórios' }, en: { title: 'Reports' } }) },
+    canActivate: [permissionGuard('reports:read')],
+    loadComponent: () => import('./reports/reports').then((file) => file.ReportsPage),
   },
 ];

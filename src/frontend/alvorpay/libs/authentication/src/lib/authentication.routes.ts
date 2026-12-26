@@ -1,7 +1,24 @@
 import { Routes } from '@angular/router';
-import { signedOutGuard } from './guards';
+import { secondFactorGuard, signedOutGuard } from './guards';
 
-const RECOVERY_ROUTES: Routes = [
+const SHARED_ROUTES: Routes = [
+  {
+    path: 'second-factor',
+    canActivate: [secondFactorGuard],
+    loadComponent: () =>
+      import('./second-factor/second-factor').then((file) => file.SecondFactorPage),
+  },
+  {
+    // The links in emails are open to everyone, because someone who is signed in may follow one too.
+    path: 'accept-invitation',
+    data: { invitation: true },
+    loadComponent: () =>
+      import('./reset-password/reset-password').then((file) => file.ResetPasswordPage),
+  },
+  {
+    path: 'verify-email',
+    loadComponent: () => import('./verify-email/verify-email').then((file) => file.VerifyEmailPage),
+  },
   {
     path: 'forgot-password',
     canActivate: [signedOutGuard],
@@ -9,7 +26,6 @@ const RECOVERY_ROUTES: Routes = [
       import('./forgot-password/forgot-password').then((file) => file.ForgotPasswordPage),
   },
   {
-    // Open to everyone: someone who is signed in may also follow a recovery link.
     path: 'reset-password',
     loadComponent: () =>
       import('./reset-password/reset-password').then((file) => file.ResetPasswordPage),
@@ -27,7 +43,7 @@ export const AUTHENTICATION_ROUTES: Routes = [
     canActivate: [signedOutGuard],
     loadComponent: () => import('./register/register').then((file) => file.RegisterPage),
   },
-  ...RECOVERY_ROUTES,
+  ...SHARED_ROUTES,
 ];
 
 /** For Alvor staff, who cannot create their own account. */
@@ -38,5 +54,5 @@ export const STAFF_AUTHENTICATION_ROUTES: Routes = [
     data: { staff: true },
     loadComponent: () => import('./login/login').then((file) => file.LoginPage),
   },
-  ...RECOVERY_ROUTES,
+  ...SHARED_ROUTES,
 ];

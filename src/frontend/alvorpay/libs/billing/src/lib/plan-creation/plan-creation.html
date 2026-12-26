@@ -1,0 +1,41 @@
+<button dsButton variant="primary" type="button" (click)="start()">{{ text().start }}</button>
+
+<ds-dialog [heading]="text().start" [(open)]="open">
+  @if (open()) {
+  <form class="form" novalidate [id]="formId" [formGroup]="form" (ngSubmit)="send()">
+    <p>{{ text().explanation }}</p>
+    <ds-field [label]="text().code" [hint]="text().codeHint" [error]="errorOf('code')">
+      <ds-input formControlName="code" autocomplete="off" />
+    </ds-field>
+    <ds-field [label]="text().name" [error]="errorOf('name')">
+      <ds-input formControlName="name" autocomplete="off" />
+    </ds-field>
+    <ds-field [label]="text().description" [error]="errorOf('description')">
+      <ds-text-area formControlName="description" [rows]="2" />
+    </ds-field>
+    <ds-field [label]="text().interval">
+      <ds-select formControlName="interval" [options]="intervals()" />
+    </ds-field>
+    <ds-field [label]="text().price" [hint]="shared().amountHint" [error]="errorOf('price')">
+      <ds-input formControlName="price" autocomplete="off" />
+    </ds-field>
+    <ds-field [label]="text().tax" [hint]="text().taxHint" [error]="errorOf('tax')">
+      <ds-input formControlName="tax" autocomplete="off" />
+    </ds-field>
+    @if (creating.error(); as message) {
+    <ds-alert tone="danger">{{ message }}</ds-alert>
+    }
+  </form>
+  }
+  <ng-container ngProjectAs="[dsDialogActions]">
+    <button
+      dsButton
+      variant="primary"
+      type="submit"
+      [attr.form]="formId"
+      [loading]="creating.busy()"
+    >
+      {{ text().send }}
+    </button>
+  </ng-container>
+</ds-dialog>

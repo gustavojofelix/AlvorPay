@@ -1,64 +1,67 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { MOCK_PROVIDER, MonitoringGateway, OVERVIEW_DAYS } from '@alvorpay/administration';
 import {
-  Alert,
-  Badge,
-  Button,
-  Card,
-  Cell,
-  DataTable,
-  TableColumn,
-} from '@alvorpay/design-system/components';
+  DashboardGateway,
+  NOT_IMPLEMENTED,
+  ProvidersGateway,
+  SIMULATION_ONLY,
+} from '@alvorpay/administration';
+import { SessionStore } from '@alvorpay/authentication';
+import { Alert, Button, Card, Skeleton } from '@alvorpay/design-system/components';
 import { PageContainer, PageHeader } from '@alvorpay/design-system/layouts';
-import { PAYMENT_METHOD_NAMES } from '@alvorpay/payments';
-import { Formatter, I18n, usePageTitle } from '@alvorpay/shared/services';
+import { I18n, usePageTitle } from '@alvorpay/shared/services';
 import { ErrorState } from '@alvorpay/shared/ui';
+import { MethodRoutes } from '../method-routes/method-routes';
+import { ProviderCard } from '../provider-card/provider-card';
 import { PROVIDERS_TEXTS } from './texts';
 
 @Component({
   selector: 'op-providers-page',
-  imports: [Alert, Badge, Button, Card, Cell, DataTable, ErrorState, PageContainer, PageHeader],
+  imports: [
+    Alert,
+    Button,
+    Card,
+    ErrorState,
+    MethodRoutes,
+    PageContainer,
+    PageHeader,
+    ProviderCard,
+    Skeleton,
+  ],
   templateUrl: './providers.html',
   styleUrl: './providers.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProvidersPage {
-  private readonly gateway = inject(MonitoringGateway);
-  protected readonly format = inject(Formatter);
+  private readonly gateway = inject(ProvidersGateway);
+  private readonly dashboard = inject(DashboardGateway);
+  private readonly session = inject(SessionStore);
   protected readonly text = inject(I18n).texts(PROVIDERS_TEXTS);
-  protected readonly methodNames = PAYMENT_METHOD_NAMES;
-  protected readonly mock = MOCK_PROVIDER;
-  protected readonly days = OVERVIEW_DAYS;
+  protected readonly canSeeFigures = computed(() => this.session.can('platform:dashboard:read'));
 
-  protected readonly resource = rxResource({ stream: () => this.gateway.providers() });
-  protected readonly rows = computed(() =>
-    this.resource.hasValue()
-      ? this.resource.value().map((route) => ({ ...route, id: route.method }))
-      : [],
-  );
-  protected readonly loading = computed(
-    () => this.resource.isLoading() && !this.resource.hasValue(),
-  );
+  protected readonly providers = rxResource({ stream: () => this.gateway.providers() });
+  protected readonly figures = rxResource({
+    params: () => this.canSeeFigures() || undefined,
+    stream: () => this.dashboard.paymentFigures(),
+  });
   /** Said only when the answer shows it, so the notice goes away once a real provider is added. */
   protected readonly noneReal = computed(
     () =>
-      this.resource.hasValue() &&
-      this.rows().every(({ provider }) => provider === null || provider === MOCK_PROVIDER),
+      this.providers.hasValue() &&
+      this.providers
+        .value()
+        .every(
+          ({ readiness, isConfigured }) =>
+            !isConfigured || readiness === SIMULATION_ONLY || readiness === NOT_IMPLEMENTED,
+        ),
   );
-  protected readonly columns = computed<readonly TableColumn[]>(() => {
-    const text = this.text();
-    return [
-      { key: 'method', heading: text.method },
-      { key: 'provider', heading: text.provider },
-      { key: 'statusQuery', heading: text.statusQuery },
-      { key: 'succeeded', heading: text.succeeded, numeric: true },
-      { key: 'failed', heading: text.failed, numeric: true },
-      { key: 'open', heading: text.open, numeric: true },
-    ];
-  });
 
   constructor() {
     usePageTitle(() => this.text().title);
+  }
+
+  protected reload(): void {
+    this.providers.reload();
+    this.figures.reload();
   }
 }

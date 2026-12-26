@@ -1,0 +1,29 @@
+<ds-page-container>
+  <ds-page-header
+    [heading]="text().title"
+    [description]="text().description"
+    [breadcrumbs]="breadcrumbs()"
+  />
+  @if (resource.error(); as error) {
+  <ds-card><sh-error-state [error]="error" (retried)="resource.reload()" /></ds-card>
+  } @else if (resource.hasValue()) { @for (group of groups(); track group.kind) {
+  <section class="group">
+    <h2 class="heading">{{ group.name }}</h2>
+    <div class="roles">
+      @for (role of group.roles; track role.name) {
+      <ds-card [heading]="role.label">
+        <ul class="permissions">
+          @for (permission of role.permissions; track permission) {
+          <li>{{ describe(permission) }}</li>
+          }
+        </ul>
+      </ds-card>
+      }
+    </div>
+  </section>
+  } @empty {
+  <ds-card><ds-empty-state icon="team" [heading]="text().none" /></ds-card>
+  } } @else {
+  <ds-card aria-busy="true"><ds-skeleton class="placeholder" /></ds-card>
+  }
+</ds-page-container>

@@ -1,8 +1,24 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  linkedSignal,
+} from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { SessionStore } from '@alvorpay/authentication';
-import { Alert, Button, Card, Skeleton, Tone } from '@alvorpay/design-system/components';
+import {
+  Alert,
+  Button,
+  Card,
+  ConfirmDialog,
+  Skeleton,
+  Toaster,
+  Tone,
+} from '@alvorpay/design-system/components';
 import { PageContainer, PageHeader } from '@alvorpay/design-system/layouts';
 import {
   OPEN_STATUSES,
@@ -11,8 +27,13 @@ import {
   PaymentsGateway,
 } from '@alvorpay/payments';
 import { Formatter, I18n, usePageTitle } from '@alvorpay/shared/services';
-import { ErrorState } from '@alvorpay/shared/ui';
+import { Action, ErrorState } from '@alvorpay/shared/ui';
+import { PaymentHistory } from '../payment-history/payment-history';
+import { PaymentRefunds } from '../payment-refunds/payment-refunds';
 import { PAYMENT_DETAILS_TEXTS } from './texts';
+
+/** How often an open payment is read again while its page is visible. */
+const CHECK_INTERVAL = 5_000;
 
 @Component({
   selector: 'tx-payment-details-page',
@@ -20,10 +41,13 @@ import { PAYMENT_DETAILS_TEXTS } from './texts';
     Alert,
     Button,
     Card,
+    ConfirmDialog,
     ErrorState,
     PageContainer,
     PageHeader,
     PaymentFacts,
+    PaymentHistory,
+    PaymentRefunds,
     PaymentStatusBadge,
     RouterLink,
     Skeleton,
@@ -37,6 +61,7 @@ export class PaymentDetailsPage {
   readonly id = input.required<string>();
 
   private readonly gateway = inject(PaymentsGateway);
+  private readonly toaster = inject(Toaster);
   private readonly session = inject(SessionStore);
   private readonly merchantId = computed(() => this.session.merchant()?.id);
   protected readonly format = inject(Formatter);
@@ -59,6 +84,27 @@ export class PaymentDetailsPage {
     { label: this.text().transactions, link: '/transactions' },
     { label: this.heading() },
   ]);
+
+  protected readonly canCancel = computed(() => {
+    const payment = this.payment();
+    return (
+      !!payment &&
+      OPEN_STATUSES.includes(payment.status) &&
+      !payment.cancelRequestedAt &&
+      this.session.can('payments:write')
+    );
+  });
+  protected readonly canStillChange = computed(() => {
+    const payment = this.payment();
+    return !!payment && OPEN_STATUSES.includes(payment.status);
+  });
+  protected readonly canSeeRefunds = computed(() => this.session.can('refunds:read'));
+  /** Belongs to one payment, and must not outlive it. */
+  protected readonly cancelling = linkedSignal({
+    source: () => `${this.merchantId()}/${this.id()}`,
+    computation: () => false,
+  });
+  protected readonly cancellation = new Action(() => `${this.merchantId()}/${this.id()}`);
 
   /** What the status means for the merchant. */
   protected readonly explanation = computed<{ tone: Tone; sentences: readonly string[] } | null>(
@@ -83,6 +129,30 @@ export class PaymentDetailsPage {
 
   constructor() {
     usePageTitle(() => this.heading());
+    // Reading again is harmless. Only the server ever decides the status.
+    effect((onCleanup) => {
+      const payment = this.payment();
+      if (payment && OPEN_STATUSES.includes(payment.status)) {
+        const timer = setInterval(() => {
+          if (document.visibilityState === 'visible') {
+            this.resource.reload();
+          }
+        }, CHECK_INTERVAL);
+        onCleanup(() => clearInterval(timer));
+      }
+    });
+  }
+
+  protected async cancel(): Promise<void> {
+    const merchantId = this.merchantId();
+    if (merchantId) {
+      const done = await this.cancellation.run(this.gateway.cancel(merchantId, this.id()));
+      this.cancelling.set(false);
+      if (done) {
+        this.toaster.show(this.text().cancelRequested);
+      }
+      this.resource.reload();
+    }
   }
 
   /** The API can add reasons, so an unknown one is shown as it is. */

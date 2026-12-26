@@ -22,9 +22,8 @@ export interface SandboxPaymentQuery {
 /**
  * Sends test requests for an application of the signed-in user.
  *
- * It cannot call `/api/v1/payments` itself, because that needs an API key, and a key must never
- * reach a browser. The backend has to offer this, in the sandbox environment only.
- * See docs/frontend/backend-dependencies.md.
+ * It does not call `/api/v1/payments` itself, because that needs an API key, and a key must never
+ * reach a browser. The backend offers its own endpoint for this, in the sandbox environment only.
  */
 export abstract class SandboxGateway {
   /** An answer such as 400 is a result here, not an error. */

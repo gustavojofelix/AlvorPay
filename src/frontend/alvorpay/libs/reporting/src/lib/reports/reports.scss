@@ -1,0 +1,19 @@
+.stats,
+.details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: var(--ap-space-4);
+}
+
+.details {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+}
+
+.placeholder {
+  height: 9rem;
+}
+
+.note {
+  color: var(--ap-text-secondary);
+  font-size: var(--ap-text-sm);
+}

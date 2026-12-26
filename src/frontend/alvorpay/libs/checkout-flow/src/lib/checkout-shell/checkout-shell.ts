@@ -47,10 +47,17 @@ export class CheckoutShell {
     const session = this.checkout.session();
     return !!session && !session.payment && !session.acceptsPayment;
   });
-  /** The merchant chooses this address, so only a secure web address becomes a link. */
-  protected readonly returnUrl = computed(() => {
-    const url = this.checkout.session()?.returnUrl;
-    return url && URL.canParse(url) && new URL(url).protocol === 'https:' ? url : null;
+  /** Without a payment that may still succeed, the customer leaves by the merchant's cancel address. */
+  protected readonly exitUrl = computed(() => {
+    const session = this.checkout.session();
+    const isPaying = ['pending', 'success'].includes(this.checkout.page());
+    return isPaying
+      ? secureAddress(session?.returnUrl)
+      : (secureAddress(session?.cancelUrl) ?? secureAddress(session?.returnUrl));
+  });
+  protected readonly deadline = computed(() => {
+    const session = this.checkout.session();
+    return session?.acceptsPayment && !this.checkout.page() ? session.expiresAt : null;
   });
 
   constructor() {
@@ -65,4 +72,9 @@ export class CheckoutShell {
       }
     });
   }
+}
+
+/** The merchant chooses these addresses, so only a secure web address becomes a link. */
+function secureAddress(url: string | null | undefined): string | null {
+  return url && URL.canParse(url) && new URL(url).protocol === 'https:' ? url : null;
 }

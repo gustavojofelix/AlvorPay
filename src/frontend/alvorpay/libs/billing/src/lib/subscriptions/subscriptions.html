@@ -1,0 +1,99 @@
+<ds-page-container>
+  <ds-page-header
+    [heading]="shared().subscriptions"
+    [description]="text().description"
+    [breadcrumbs]="breadcrumbs()"
+  >
+    <button dsButton type="button" [loading]="list.refreshing()" (click)="list.reload()">
+      {{ shared().refresh }}
+    </button>
+    @if (canWrite()) {
+    <bil-subscription-start (started)="list.reload()" />
+    }
+  </ds-page-header>
+  <ds-card>
+    <div class="filters">
+      <ds-select
+        class="choice"
+        [label]="text().show"
+        [options]="choices()"
+        [value]="active() ?? ''"
+        (valueChange)="chooseActive($event)"
+      />
+      <adm-merchant-picker
+        clearable
+        [merchantId]="merchant()"
+        (chosen)="narrow({ merchant: $event ?? undefined })"
+      />
+    </div>
+    @if (filtered()) {
+    <p class="clear"><a routerLink="/billing/subscriptions">{{ shared().clear }}</a></p>
+    } @if (list.error(); as error) {
+    <sh-error-state [error]="error" (retried)="list.reload()" />
+    } @else if (list.loading() || list.rows().length > 0) {
+    <ds-data-table
+      [caption]="shared().subscriptions"
+      [columns]="columns()"
+      [rows]="list.rows()"
+      [loading]="list.loading()"
+    >
+      <ng-template dsCell="merchant" [dsCellOf]="list.rows()" let-row>
+        <a routerLink="/billing" [queryParams]="{ merchant: row.merchant.id }">
+          {{ row.merchant.name }}
+        </a>
+      </ng-template>
+      <ng-template dsCell="plan" [dsCellOf]="list.rows()" let-row>
+        {{ row.plan.name }}
+        <span class="secondary">
+          {{ format.money(row.plan.price) }}, {{ shared().intervals[row.plan.interval] }}
+        </span>
+      </ng-template>
+      <ng-template dsCell="status" [dsCellOf]="list.rows()" let-row>
+        <adm-status-badge kind="subscription" [status]="row.status" />
+        @if (row.endsOn; as day) {
+        <span class="secondary">{{ text().endsOn(format.day(day, 'long')) }}</span>
+        }
+      </ng-template>
+      <ng-template dsCell="since" [dsCellOf]="list.rows()" let-row>
+        {{ format.day(row.startsOn, 'long') }}
+      </ng-template>
+      <ng-template dsCell="next" [dsCellOf]="list.rows()" let-row>
+        {{ row.nextInvoiceOn ? format.day(row.nextInvoiceOn, 'long') : '–' }}
+      </ng-template>
+      <ng-template dsCell="actions" [dsCellOf]="list.rows()" let-row>
+        @if (row.status === 'ACTIVE') {
+        <button
+          dsButton
+          small
+          type="button"
+          [attr.aria-label]="text().cancelOf(row.merchant.name)"
+          (click)="chosen.set(row)"
+        >
+          {{ text().cancel }}
+        </button>
+        }
+      </ng-template>
+    </ds-data-table>
+    } @else {
+    <ds-empty-state icon="billing" [heading]="filtered() ? text().notFound : text().none" />
+    }
+    <sh-list-pagination [list]="list" />
+  </ds-card>
+</ds-page-container>
+
+@if (chosen(); as row) {
+<ds-confirm-dialog
+  destructive
+  [heading]="text().cancelTitle(row.merchant.name)"
+  [confirmLabel]="text().cancel"
+  [busy]="cancelling.busy()"
+  [open]="true"
+  (openChange)="$event || chosen.set(null)"
+  (confirmed)="cancel(row)"
+>
+  <p>{{ text().cancelWarning }}</p>
+  @if (cancelling.error(); as message) {
+  <ds-alert tone="danger">{{ message }}</ds-alert>
+  }
+</ds-confirm-dialog>
+}

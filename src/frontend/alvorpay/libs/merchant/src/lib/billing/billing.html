@@ -1,0 +1,74 @@
+<ds-page-container>
+  <ds-page-header [heading]="text().title" [description]="text().description" />
+
+  <ds-card [heading]="text().subscription">
+    @if (subscription.error(); as error) {
+    <sh-error-state [error]="error" (retried)="subscription.reload()" />
+    } @else if (subscription.isLoading() && !subscription.hasValue()) {
+    <ds-skeleton class="placeholder" />
+    } @else if (subscription.value(); as current) {
+    <dl class="fields">
+      <div>
+        <dt>{{ text().plan }}</dt>
+        <dd>{{ current.planName }}</dd>
+      </div>
+      <div>
+        <dt>{{ text().price }}</dt>
+        <dd>
+          {{ text().priceAndTax(format.money(current.price), format.money(current.tax)) }} {{
+          describeInterval(current.interval) }}
+        </dd>
+      </div>
+      <div>
+        <dt>{{ text().startsOn }}</dt>
+        <dd>{{ format.day(current.startsOn, 'long') }}</dd>
+      </div>
+      @if (current.endsOn; as endsOn) {
+      <div>
+        <dt>{{ text().endsOn }}</dt>
+        <dd>{{ format.day(endsOn, 'long') }}</dd>
+      </div>
+      } @else if (current.nextInvoiceOn; as nextInvoiceOn) {
+      <div>
+        <dt>{{ text().nextInvoiceOn }}</dt>
+        <dd>{{ format.day(nextInvoiceOn, 'long') }}</dd>
+      </div>
+      }
+    </dl>
+    } @else {
+    <p>{{ text().noSubscription }}</p>
+    }
+  </ds-card>
+
+  <ds-card [heading]="text().invoices">
+    @if (invoices.error(); as error) {
+    <sh-error-state [error]="error" (retried)="invoices.reload()" />
+    } @else if (invoices.loading() || invoices.rows().length > 0) {
+    <ds-data-table
+      [caption]="text().invoices"
+      [columns]="columns()"
+      [rows]="invoices.rows()"
+      [loading]="invoices.loading()"
+    >
+      <ng-template dsCell="number" [dsCellOf]="invoices.rows()" let-row>
+        <a [routerLink]="['/billing', row.id]">{{ row.number ?? text().invoice }}</a>
+      </ng-template>
+      <ng-template dsCell="period" [dsCellOf]="invoices.rows()" let-row>
+        {{ format.day(row.periodStart) }} – {{ format.day(row.periodEnd) }}
+      </ng-template>
+      <ng-template dsCell="status" [dsCellOf]="invoices.rows()" let-row>
+        <mc-invoice-status-badge [status]="row.status" />
+      </ng-template>
+      <ng-template dsCell="dueOn" [dsCellOf]="invoices.rows()" let-row>
+        {{ row.dueOn ? format.day(row.dueOn, 'long') : '–' }}
+      </ng-template>
+      <ng-template dsCell="total" [dsCellOf]="invoices.rows()" let-row>
+        <strong>{{ format.money(row.total) }}</strong>
+      </ng-template>
+    </ds-data-table>
+    } @else {
+    <ds-empty-state icon="billing" [heading]="text().none" />
+    }
+    <sh-list-pagination [list]="invoices" />
+  </ds-card>
+</ds-page-container>

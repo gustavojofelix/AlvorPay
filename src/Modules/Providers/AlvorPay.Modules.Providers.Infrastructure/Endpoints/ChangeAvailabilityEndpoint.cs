@@ -42,20 +42,21 @@ public sealed class ChangeAvailabilityEndpoint(
             return;
         }
 
+        bool isEnabled = req.IsEnabled is true;
         DateTimeOffset now = timeProvider.GetUtcNow();
         ProviderSetting? setting = await context.Settings.SingleOrDefaultAsync(row => row.Code == req.Code, ct);
         if (setting is null)
         {
-            setting = new ProviderSetting { Code = req.Code, IsEnabled = req.IsEnabled, UpdatedAt = now };
+            setting = new ProviderSetting { Code = req.Code, IsEnabled = isEnabled, UpdatedAt = now };
             context.Add(setting);
         }
 
-        setting.IsEnabled = req.IsEnabled;
+        setting.IsEnabled = isEnabled;
         setting.Note = req.Note;
         setting.UpdatedAt = now;
         outbox.Record(
             Actor.User(User.GetUserId(), HttpContext.GetClientAddress()),
-            req.IsEnabled ? "provider.enabled" : "provider.disabled",
+            isEnabled ? "provider.enabled" : "provider.disabled",
             "provider",
             NoResourceId,
             merchantId: null,

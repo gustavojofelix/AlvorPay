@@ -34,7 +34,10 @@ public sealed class EmailLinkProcessor(
             return true;
         }
 
-        (string subject, string body) = EmailTexts.For(link.Purpose, options.PortalUrl, token);
+        string portalUrl = user.StaffRole is not null && options.AdminPortalUrl.Length > 0
+            ? options.AdminPortalUrl
+            : options.PortalUrl;
+        (string subject, string body) = EmailTexts.For(link.Purpose, portalUrl, token);
         await sender.SendAsync(user.Email, subject, body, cancellationToken);
         link.MarkSent(timeProvider.GetUtcNow());
 

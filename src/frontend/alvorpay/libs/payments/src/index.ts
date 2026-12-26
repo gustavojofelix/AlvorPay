@@ -1,6 +1,10 @@
+export * from './lib/api/http-payments';
 export * from './lib/api/payment-dto';
 export * from './lib/api/to-payment';
+export * from './lib/api/to-refund';
 export * from './lib/payment';
+export * from './lib/payment-details';
+export * from './lib/payment-event';
 export * from './lib/payment-facts/payment-facts';
 export * from './lib/payment-field-names';
 export * from './lib/payment-method-names';
@@ -11,4 +15,5 @@ export * from './lib/payment-summary';
 export * from './lib/payments-gateway';
 export * from './lib/payments-table/payments-table';
 export * from './lib/status-distribution/status-distribution';
-export * from './lib/unavailable-payments';
+export * from './lib/refund';
+export * from './lib/refund-status-badge/refund-status-badge';

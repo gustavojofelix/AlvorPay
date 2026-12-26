@@ -1,0 +1,31 @@
+<ds-data-table
+  [caption]="text().caption"
+  [columns]="columns()"
+  [rows]="rows()"
+  [loading]="routes() === null"
+>
+  <ng-template dsCell="method" [dsCellOf]="rows()" let-row>
+    <strong class="method">{{ methodNames[row.method] }}</strong>
+  </ng-template>
+  <ng-template dsCell="provider" [dsCellOf]="rows()" let-row>
+    @if (row.provider === mock) {
+    <ds-badge tone="warning" icon="demonstration">{{ text().mock }}</ds-badge>
+    } @else if (row.provider) {
+    <ds-badge icon="providers">{{ row.provider }}</ds-badge>
+    } @else {
+    <ds-badge icon="cancelled">{{ text().noProvider }}</ds-badge>
+    }
+  </ng-template>
+  <ng-template dsCell="statusQuery" [dsCellOf]="rows()" let-row>
+    {{ row.provider === null ? '–' : row.statusQuery ? text().yes : text().no }}
+  </ng-template>
+  <ng-template dsCell="succeeded" [dsCellOf]="rows()" let-row>
+    {{ format.number(row.succeeded) }}
+  </ng-template>
+  <ng-template dsCell="failed" [dsCellOf]="rows()" let-row>
+    {{ format.number(row.failed) }}
+  </ng-template>
+  <ng-template dsCell="open" [dsCellOf]="rows()" let-row>
+    {{ format.number(row.open) }}
+  </ng-template>
+</ds-data-table>

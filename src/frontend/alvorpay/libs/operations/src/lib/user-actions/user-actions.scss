@@ -1,0 +1,19 @@
+.options,
+.option {
+  display: grid;
+  gap: var(--ap-space-6);
+}
+
+.option {
+  justify-items: start;
+  gap: var(--ap-space-2);
+
+  ds-field {
+    width: 100%;
+  }
+
+  h3 {
+    color: var(--ap-text);
+    font-size: var(--ap-text-base);
+  }
+}

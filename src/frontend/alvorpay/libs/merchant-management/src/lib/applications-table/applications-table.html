@@ -6,9 +6,18 @@
 >
   <ng-template dsCell="name" [dsCellOf]="applications()" let-application>
     <strong class="name">{{ application.name }}</strong>
+    @if (application.description) {
+    <span class="secondary description">{{ application.description }}</span>
+    }
   </ng-template>
   <ng-template dsCell="merchant" [dsCellOf]="applications()" let-application>
     <a [routerLink]="['/merchants', application.merchantId]">{{ application.merchantName }}</a>
+  </ng-template>
+  <ng-template dsCell="status" [dsCellOf]="applications()" let-application>
+    <adm-status-badge kind="application" [status]="application.status" />
+  </ng-template>
+  <ng-template dsCell="methods" [dsCellOf]="applications()" let-application>
+    {{ methodsOf(application) }}
   </ng-template>
   <ng-template dsCell="activeKeys" [dsCellOf]="applications()" let-application>
     {{ format.number(application.activeKeys) }}
@@ -21,4 +30,32 @@
   <ng-template dsCell="id" [dsCellOf]="applications()" let-application>
     <span class="id">{{ application.id }}</span>
   </ng-template>
+  <ng-template dsCell="actions" [dsCellOf]="applications()" let-application>
+    <button
+      dsButton
+      small
+      type="button"
+      [attr.aria-label]="labelOf(application)"
+      (click)="chosen.set(application)"
+    >
+      {{ application.status === 'ACTIVE' ? text().disable : text().activate }}
+    </button>
+  </ng-template>
 </ds-data-table>
+
+@if (chosen(); as application) { @let active = application.status === 'ACTIVE';
+<ds-confirm-dialog
+  [destructive]="active"
+  [heading]="labelOf(application) + '?'"
+  [confirmLabel]="active ? text().disable : text().activate"
+  [busy]="changing.busy()"
+  [open]="true"
+  (openChange)="$event || chosen.set(null)"
+  (confirmed)="change(application)"
+>
+  <p>{{ active ? text().disableWarning : text().activateWarning }}</p>
+  @if (changing.error(); as message) {
+  <ds-alert tone="danger">{{ message }}</ds-alert>
+  }
+</ds-confirm-dialog>
+}

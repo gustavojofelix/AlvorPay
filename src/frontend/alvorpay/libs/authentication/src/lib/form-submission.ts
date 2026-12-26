@@ -1,25 +1,25 @@
 import { computed, inject, signal } from '@angular/core';
 import { AbstractControl, FormGroup } from '@angular/forms';
-import { ApiErrorKind } from '@alvorpay/shared/models';
+import { ApiError } from '@alvorpay/shared/models';
 import { I18n, toApiError } from '@alvorpay/shared/services';
-import { ERROR_TEXTS } from '@alvorpay/shared/ui';
+import { describeError } from '@alvorpay/shared/ui';
 import { AUTHENTICATION_TEXTS } from './texts';
 
 /** The state that every form on these pages shares: sending, done or failed. */
 export class FormSubmission {
-  private readonly texts = inject(I18n).texts(AUTHENTICATION_TEXTS);
-  private readonly errorTexts = inject(I18n).texts(ERROR_TEXTS);
-  private readonly status = signal<'editing' | 'sending' | 'done' | ApiErrorKind>('editing');
+  private readonly i18n = inject(I18n);
+  private readonly texts = this.i18n.texts(AUTHENTICATION_TEXTS);
+  private readonly status = signal<'editing' | 'sending' | 'done' | ApiError>('editing');
 
   readonly sending = computed(() => this.status() === 'sending');
   readonly done = computed(() => this.status() === 'done');
-  readonly errorKind = computed(() => {
+  readonly failure = computed(() => {
     const status = this.status();
-    return status === 'editing' || status === 'sending' || status === 'done' ? null : status;
+    return status instanceof ApiError ? status : null;
   });
   readonly error = computed(() => {
-    const kind = this.errorKind();
-    return kind && this.errorTexts().kinds[kind];
+    const failure = this.failure();
+    return failure && describeError(failure, this.i18n);
   });
 
   /** Sends a valid form once. An invalid one shows its errors instead. */
@@ -33,7 +33,7 @@ export class FormSubmission {
       await action();
       this.status.set('done');
     } catch (error) {
-      this.status.set(toApiError(error).kind);
+      this.status.set(toApiError(error));
     }
   }
 

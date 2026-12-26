@@ -9,6 +9,7 @@ import {
 import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { Merchant, MerchantAdministrationGateway } from '@alvorpay/administration';
+import { SessionStore } from '@alvorpay/authentication';
 import { Button, Card, Dialog, EmptyState, Toaster } from '@alvorpay/design-system/components';
 import { I18n } from '@alvorpay/shared/services';
 import { Action, ErrorState } from '@alvorpay/shared/ui';
@@ -29,9 +30,11 @@ const SHOWN = 5;
 export class MerchantApplications {
   readonly merchant = input.required<Merchant>();
   private readonly gateway = inject(MerchantAdministrationGateway);
+  private readonly session = inject(SessionStore);
   private readonly toaster = inject(Toaster);
   protected readonly merchantId = computed(() => this.merchant().id);
   protected readonly text = inject(I18n).texts(MERCHANT_APPLICATIONS_TEXTS);
+  protected readonly canWrite = computed(() => this.session.can('platform:merchants:write'));
   protected readonly registration = new Action(this.merchantId);
   protected readonly registering = linkedSignal({
     source: this.merchantId,

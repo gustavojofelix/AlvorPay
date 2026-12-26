@@ -1,24 +1,30 @@
 import { EnvironmentProviders, Provider } from '@angular/core';
 import { Routes } from '@angular/router';
-import { provideDemoApplications } from '@alvorpay/applications/demo';
-import { provideDemoAuthentication } from '@alvorpay/authentication/demo';
-import { provideDemoDeveloperTools } from '@alvorpay/developer-tools/demo';
-import { provideDemoPayments } from '@alvorpay/payments/demo';
+import { provideHttpApplications } from '@alvorpay/applications';
+import { provideHttpAuthentication } from '@alvorpay/authentication';
+import { provideHttpDeveloperTools } from '@alvorpay/developer-tools';
+import { provideHttpMerchant } from '@alvorpay/merchant';
+import { provideHttpPayments } from '@alvorpay/payments';
 import { AppConfig } from '@alvorpay/shared/models';
-import { provideDemoWebhooks } from '@alvorpay/webhooks/demo';
+import { provideHttpWebhooks } from '@alvorpay/webhooks';
 
+/**
+ * The dev server sends `/api` to a backend on this computer (see proxy.conf.mjs), so the pages show
+ * its real data. The `testing` configuration is the one with invented data.
+ */
 export const config: AppConfig = {
   environment: 'development',
   apiBaseUrl: '/api/v1',
-  demonstration: true,
+  demonstration: false,
 };
 
 export const integrations: (Provider | EnvironmentProviders)[] = [
-  provideDemoAuthentication({ delay: 400 }),
-  provideDemoPayments({ delay: 400 }),
-  provideDemoApplications({ delay: 400 }),
-  provideDemoDeveloperTools({ delay: 400 }),
-  provideDemoWebhooks({ delay: 400 }),
+  provideHttpApplications(),
+  provideHttpAuthentication(),
+  provideHttpDeveloperTools(),
+  provideHttpMerchant(),
+  provideHttpPayments(),
+  provideHttpWebhooks(),
 ];
 
 export const developmentRoutes: Routes = [

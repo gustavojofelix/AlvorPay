@@ -75,7 +75,7 @@ export const AUTHENTICATION: DocumentationPage = {
             },
             {
               kind: 'text',
-              text: 'Enquanto o portal não estiver ligado ao serviço, peça estes passos à equipa da Alvor.',
+              text: 'Cada chave tem as permissões que escolher ao criá-la. Um pedido sem a permissão necessária recebe a resposta 403.',
             },
           ],
         },
@@ -170,7 +170,7 @@ export const AUTHENTICATION: DocumentationPage = {
             },
             {
               kind: 'text',
-              text: 'Until the portal is connected to the service, ask Alvor staff for these steps.',
+              text: 'Each key has the permissions that you choose when you create it. A request without the needed permission gets a 403 answer.',
             },
           ],
         },

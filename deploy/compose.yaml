@@ -1,6 +1,7 @@
 # For local use only. Ports are reachable from this computer and nowhere else.
 #   docker compose --env-file .env -f deploy/compose.yaml up -d --wait                  dependencies
 #   docker compose --env-file .env -f deploy/compose.yaml --profile app up -d --build --wait   and the hosts
+# Add --profile web, together with app, for the four web applications.
 # Add --profile monitoring for Grafana.
 name: alvorpay
 
@@ -14,6 +15,13 @@ x-host: &host
   cap_drop: [ALL]
   security_opt: ["no-new-privileges:true"]
 
+x-web: &web
+  <<: *host
+  profiles: [web]
+  depends_on:
+    api:
+      condition: service_healthy
+
 # The settings that the API and the worker share. The account of the owner is not among them.
 x-settings: &settings
   ASPNETCORE_ENVIRONMENT: Development
@@ -25,6 +33,7 @@ x-settings: &settings
   Identity__ActiveEncryptionKey: local
   Identity__EncryptionKeys__local: ${Identity__EncryptionKeys__local:?Generate a key, see .env.example}
   Identity__PortalUrl: ${Identity__PortalUrl:-http://localhost:4200}
+  Identity__AdminPortalUrl: ${Identity__AdminPortalUrl:-http://localhost:4202}
   Payments__CheckoutUrl: ${Payments__CheckoutUrl:-}
   Providers__EnableMock: ${Providers__EnableMock:-true}
   Providers__Routes__MPESA: ${Providers__Routes__MPESA:-MOCK}
@@ -126,6 +135,42 @@ services:
         condition: service_completed_successfully
       rabbitmq:
         condition: service_healthy
+
+  merchant-portal:
+    <<: *web
+    build:
+      context: ..
+      dockerfile: deploy/web.Dockerfile
+      target: merchant-portal
+    ports:
+      - "127.0.0.1:${MERCHANT_PORTAL_PORT:-4200}:8080"
+
+  developer-portal:
+    <<: *web
+    build:
+      context: ..
+      dockerfile: deploy/web.Dockerfile
+      target: developer-portal
+    ports:
+      - "127.0.0.1:${DEVELOPER_PORTAL_PORT:-4201}:8080"
+
+  admin-portal:
+    <<: *web
+    build:
+      context: ..
+      dockerfile: deploy/web.Dockerfile
+      target: admin-portal
+    ports:
+      - "127.0.0.1:${ADMIN_PORTAL_PORT:-4202}:8080"
+
+  checkout:
+    <<: *web
+    build:
+      context: ..
+      dockerfile: deploy/web.Dockerfile
+      target: checkout
+    ports:
+      - "127.0.0.1:${CHECKOUT_PORT:-4203}:8080"
 
   # An OpenTelemetry Collector with Prometheus, Tempo, Loki and Grafana in one image. Not for production.
   # The API and worker send data to it when OTEL_EXPORTER_OTLP_ENDPOINT is set. Open http://localhost:3000.

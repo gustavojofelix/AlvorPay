@@ -1,0 +1,116 @@
+<ds-page-container>
+  <ds-page-header [heading]="heading()" [breadcrumbs]="breadcrumbs()">
+    @if (resource.hasValue()) {
+    <button dsButton type="button" [loading]="resource.isLoading()" (click)="resource.reload()">
+      {{ shared().refresh }}
+    </button>
+    @if (canWrite()) {
+    <bil-invoice-actions [invoice]="resource.value()" (changed)="resource.reload()" />
+    } }
+  </ds-page-header>
+
+  @if (resource.error(); as error) {
+  <ds-card><sh-error-state [error]="error" (retried)="resource.reload()" /></ds-card>
+  } @else if (resource.hasValue()) { @let invoice = resource.value();
+  <ds-alert tone="info" [heading]="shared().notice">{{ shared().noticeText }}</ds-alert>
+  <ds-card [heading]="text().information">
+    <dl class="fields">
+      <div>
+        <dt>{{ shared().merchant }}</dt>
+        <dd>
+          @if (canSeeMerchants()) {
+          <a [routerLink]="['/merchants', invoice.merchant.id]">{{ invoice.merchant.name }}</a>
+          } @else { {{ invoice.merchant.name }} }
+        </dd>
+      </div>
+      <div>
+        <dt>{{ shared().status }}</dt>
+        <dd><adm-status-badge kind="invoice" [status]="invoice.status" /></dd>
+      </div>
+      <div>
+        <dt>{{ text().period }}</dt>
+        <dd>{{ period() }}</dd>
+      </div>
+      <div>
+        <dt>{{ text().dueOn }}</dt>
+        <dd>{{ invoice.dueOn ? format.day(invoice.dueOn, 'long') : '–' }}</dd>
+      </div>
+      <div>
+        <dt>{{ text().origin }}</dt>
+        <dd>{{ invoice.subscriptionId ? text().fromSubscription : text().byHand }}</dd>
+      </div>
+      <div>
+        <dt>{{ text().createdAt }}</dt>
+        <dd>
+          <time [attr.datetime]="invoice.createdAt">{{ format.dateTime(invoice.createdAt) }}</time>
+        </dd>
+      </div>
+      @if (invoice.issuedAt; as issuedAt) {
+      <div>
+        <dt>{{ text().issuedAt }}</dt>
+        <dd>
+          <time [attr.datetime]="issuedAt">{{ format.dateTime(issuedAt) }}</time>
+        </dd>
+      </div>
+      }
+    </dl>
+  </ds-card>
+  <ds-card [heading]="text().lines">
+    @if (canWrite() && invoice.status === 'DRAFT') {
+    <bil-invoice-line-form dsCardActions [invoiceId]="invoice.id" (added)="resource.reload()" />
+    } @if (lines().length > 0) {
+    <ds-data-table [caption]="text().lines" [columns]="lineColumns()" [rows]="lines()">
+      <ng-template dsCell="description" [dsCellOf]="lines()" let-line>
+        <span class="free">{{ line.description }}</span>
+      </ng-template>
+      <ng-template dsCell="quantity" [dsCellOf]="lines()" let-line>
+        {{ format.number(line.quantity) }}
+      </ng-template>
+      <ng-template dsCell="unitPrice" [dsCellOf]="lines()" let-line>
+        {{ format.money(line.unitPrice) }}
+      </ng-template>
+      <ng-template dsCell="net" [dsCellOf]="lines()" let-line>
+        {{ format.money(line.net) }}
+      </ng-template>
+      <ng-template dsCell="tax" [dsCellOf]="lines()" let-line>
+        {{ format.money(line.tax) }}
+      </ng-template>
+    </ds-data-table>
+    } @else {
+    <ds-empty-state icon="billing" [heading]="text().noLines" [description]="text().noLinesHint" />
+    }
+    <dl class="totals">
+      <div>
+        <dt>{{ text().net }}</dt>
+        <dd>{{ format.money(invoice.net) }}</dd>
+      </div>
+      <div>
+        <dt>{{ text().tax }}</dt>
+        <dd>{{ format.money(invoice.tax) }}</dd>
+      </div>
+      <div class="total">
+        <dt>{{ text().total }}</dt>
+        <dd>{{ format.money(invoice.total) }}</dd>
+      </div>
+    </dl>
+  </ds-card>
+  <ds-card [heading]="text().history">
+    <ds-data-table [caption]="text().history" [columns]="historyColumns()" [rows]="history()">
+      <ng-template dsCell="when" [dsCellOf]="history()" let-event>
+        <time [attr.datetime]="event.occurredAt">{{ format.dateTime(event.occurredAt) }}</time>
+      </ng-template>
+      <ng-template dsCell="status" [dsCellOf]="history()" let-event>
+        <adm-status-badge kind="invoice" [status]="event.status" />
+      </ng-template>
+      <ng-template dsCell="actor" [dsCellOf]="history()" let-event>
+        <span class="free">{{ event.actor }}</span>
+      </ng-template>
+      <ng-template dsCell="note" [dsCellOf]="history()" let-event>
+        <span class="free">{{ event.note ?? '–' }}</span>
+      </ng-template>
+    </ds-data-table>
+  </ds-card>
+  } @else {
+  <ds-card aria-busy="true"><ds-skeleton class="placeholder" /></ds-card>
+  }
+</ds-page-container>

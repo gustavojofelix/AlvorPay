@@ -1,0 +1,13 @@
+<ds-card [heading]="text().title" [description]="text().description">
+  <dl class="fields">
+    @for (field of fields(); track field.label) {
+    <div>
+      <dt>{{ field.label }}</dt>
+      <dd class="value">{{ field.value ?? text().missing }}</dd>
+    </div>
+    }
+  </dl>
+  @if (!profile().isComplete) {
+  <p class="incomplete">{{ text().incomplete }}</p>
+  }
+</ds-card>

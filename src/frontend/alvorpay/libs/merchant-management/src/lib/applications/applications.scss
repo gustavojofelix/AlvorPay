@@ -1,7 +1,4 @@
-.active {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--ap-space-1) var(--ap-space-4);
+.filters,
+.clear {
   margin-bottom: var(--ap-space-4);
-  overflow-wrap: anywhere;
 }

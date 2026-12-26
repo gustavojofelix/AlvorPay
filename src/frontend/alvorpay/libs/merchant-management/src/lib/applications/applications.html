@@ -5,17 +5,29 @@
     </button>
   </ds-page-header>
   <ds-card>
-    @if (merchant(); as id) {
-    <p class="active">
-      <span>{{ text().oneMerchant }}: {{ list.rows()[0]?.merchantName ?? id }}</span>
-      <a routerLink="/applications">{{ text().clear }}</a>
-    </p>
+    <div class="filters">
+      <adm-merchant-picker
+        clearable
+        [merchantId]="merchant()"
+        (chosen)="list.filter({ merchant: $event ?? undefined })"
+      />
+    </div>
+    @if (merchant()) {
+    <p class="clear"><a routerLink="/applications">{{ text().clear }}</a></p>
     } @if (list.error(); as error) {
     <sh-error-state [error]="error" (retried)="list.reload()" />
     } @else if (list.loading() || list.rows().length > 0) {
-    <mm-applications-table showMerchant [applications]="list.rows()" [loading]="list.loading()" />
+    <mm-applications-table
+      showMerchant
+      [applications]="list.rows()"
+      [loading]="list.loading()"
+      (changed)="list.reload()"
+    />
     } @else {
-    <ds-empty-state icon="applications" [heading]="text().none" />
+    <ds-empty-state
+      icon="applications"
+      [heading]="merchant() ? text().noneOfMerchant : text().none"
+    />
     }
     <sh-list-pagination [list]="list" />
   </ds-card>

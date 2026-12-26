@@ -1,0 +1,59 @@
+@let current = invoice(); @if (current.status === 'DRAFT' && current.lines.length > 0) {
+<button dsButton variant="primary" type="button" (click)="ask('issue')">{{ text().issue }}</button>
+} @if (current.status === 'ISSUED') {
+<button dsButton variant="primary" type="button" (click)="ask('pay')">{{ text().pay }}</button>
+} @if (current.status === 'DRAFT' || current.status === 'ISSUED') {
+<button dsButton type="button" (click)="ask('cancel')">{{ text().cancel }}</button>
+} @if (question() === 'issue') {
+<ds-confirm-dialog
+  [heading]="text().issueTitle"
+  [confirmLabel]="text().issue"
+  [busy]="action.busy()"
+  [open]="true"
+  (openChange)="close($event)"
+  (confirmed)="issue()"
+>
+  <div class="content">
+    <p>{{ text().issueWarning(format.money(current.total)) }}</p>
+    <ds-field
+      [label]="text().dueOn"
+      [error]="dueOn.touched && dueOn.invalid ? text().dueOnError : null"
+    >
+      <ds-date-picker [formControl]="dueOn" [min]="today" />
+    </ds-field>
+    @if (action.error(); as message) {
+    <ds-alert tone="danger">{{ message }}</ds-alert>
+    }
+  </div>
+</ds-confirm-dialog>
+} @if (question() === 'pay') {
+<adm-note-dialog
+  [heading]="text().payTitle"
+  [label]="text().payNote"
+  [hint]="text().payNoteHint"
+  [confirmLabel]="text().pay"
+  [maxLength]="maxLength"
+  [busy]="action.busy()"
+  [error]="action.error()"
+  [open]="true"
+  (openChange)="close($event)"
+  (confirmed)="pay($event)"
+>
+  <p>{{ text().payWarning(format.money(current.total)) }}</p>
+</adm-note-dialog>
+} @if (question() === 'cancel') {
+<adm-note-dialog
+  destructive
+  [heading]="text().cancelTitle"
+  [label]="text().cancelNote"
+  [confirmLabel]="text().cancel"
+  [maxLength]="maxLength"
+  [busy]="action.busy()"
+  [error]="action.error()"
+  [open]="true"
+  (openChange)="close($event)"
+  (confirmed)="cancel($event)"
+>
+  <p>{{ text().cancelWarning }}</p>
+</adm-note-dialog>
+}

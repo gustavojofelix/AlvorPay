@@ -51,6 +51,9 @@ jobs:
           cache: npm
           cache-dependency-path: src/frontend/alvorpay/package-lock.json
       - run: npm ci
+      # The types must match the contract, which a backend test compares with the API.
+      - run: npm run api:generate
+      - run: git diff --exit-code -- libs/shared/api-contract
       - run: npm run format:check
       - run: npm run lint
       - run: npm test
@@ -77,6 +80,35 @@ jobs:
           curl --fail --silent --show-error http://127.0.0.1:5080/health/ready
       - if: failure()
         run: docker compose --env-file .env -f deploy/compose.yaml --profile app logs --tail 100
+
+  stack:
+    name: Applications with the real API
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      COMPOSE: docker compose --env-file .env -f deploy/compose.yaml -f deploy/compose.test.yaml --profile app --profile web
+      STACK_STAFF_EMAIL: staff@example.com
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: src/frontend/alvorpay/package-lock.json
+      - run: |
+          sed -e "s|replace-with-generated-key|$(openssl rand -base64 32)|" \
+            -e "s|replace-with|ci-$(openssl rand -hex 8)|" .env.example > .env
+          $COMPOSE up -d --build --wait
+          $COMPOSE run --rm admin invite-staff "$STACK_STAFF_EMAIL" ADMINISTRATOR "CI staff"
+      - run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npm run e2e:stack
+        working-directory: src/frontend/alvorpay
+      - if: failure()
+        run: $COMPOSE logs --tail 100
 
   secrets:
     name: Secret scan

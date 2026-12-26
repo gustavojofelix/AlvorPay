@@ -81,7 +81,10 @@ export const OVERVIEW: DocumentationPage = {
               kind: 'text',
               text: 'A API está em desenvolvimento. Reconhece os métodos `MPESA`, `EMOLA`, `VISA` e `MASTERCARD`, mas isso não significa que já os possa usar: cada um depende de um acordo com o operador e tem de estar ativo para a sua empresa.',
             },
-            { kind: 'text', text: 'Os reembolsos ainda não existem na API.' },
+            {
+              kind: 'text',
+              text: 'No [ambiente de testes](/sandbox), todos os pagamentos e reembolsos são simulados. Nenhum operador real está ligado neste momento.',
+            },
           ],
         },
       ],
@@ -164,7 +167,10 @@ export const OVERVIEW: DocumentationPage = {
               kind: 'text',
               text: 'The API is in development. It recognises the methods `MPESA`, `EMOLA`, `VISA` and `MASTERCARD`, but that does not mean that you can use them yet: each one depends on an agreement with the provider and must be enabled for your business.',
             },
-            { kind: 'text', text: 'The API has no refunds yet.' },
+            {
+              kind: 'text',
+              text: 'In the [sandbox](/sandbox), every payment and refund is simulated. No real provider is connected at the moment.',
+            },
           ],
         },
       ],

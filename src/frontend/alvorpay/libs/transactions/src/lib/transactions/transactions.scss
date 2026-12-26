@@ -16,6 +16,14 @@
   font-size: var(--ap-text-sm);
 }
 
+.filters {
+  display: grid;
+  flex-basis: 100%;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: var(--ap-space-3);
+  margin-top: var(--ap-space-2);
+}
+
 .results {
   display: flex;
   flex-wrap: wrap;

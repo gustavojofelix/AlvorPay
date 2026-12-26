@@ -1,0 +1,43 @@
+<button dsButton type="button" class="choose" [attr.aria-label]="buttonLabel()" (click)="start()">
+  <span class="name">{{ label() }}: {{ chosenName() }}</span>
+</button>
+
+<ds-dialog [heading]="text().title" [(open)]="open">
+  @if (open()) {
+  <div class="content">
+    <!-- Not a form, because the picker can be inside one. -->
+    <div class="search" role="search">
+      <ds-search-input
+        class="input"
+        [label]="text().searchLabel"
+        [formControl]="search"
+        (keydown.enter)="$event.preventDefault(); find()"
+      />
+      <button dsButton type="button" (click)="find()">{{ text().search }}</button>
+    </div>
+    @if (found.error(); as error) {
+    <sh-error-state [error]="error" (retried)="found.reload()" />
+    } @else if (found.hasValue()) {
+    <ul class="merchants">
+      @if (clearable() && merchantId()) {
+      <li>
+        <button dsButton variant="ghost" block type="button" (click)="choose(null)">
+          {{ text().all }}
+        </button>
+      </li>
+      } @for (merchant of found.value().items; track merchant.id) {
+      <li>
+        <button dsButton block type="button" (click)="choose(merchant)">{{ merchant.name }}</button>
+      </li>
+      } @empty {
+      <li class="note">{{ text().none }}</li>
+      }
+    </ul>
+    @if (found.value().nextCursor) {
+    <p class="note">{{ text().more }}</p>
+    } } @else {
+    <ds-skeleton class="placeholder" />
+    }
+  </div>
+  }
+</ds-dialog>

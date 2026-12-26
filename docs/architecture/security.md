@@ -69,6 +69,8 @@ This guards against mistakes in AlvorPay's own code. It does not stop an attacke
 
 Every answer forbids caching, framing, content sniffing and any script. The production API refuses requests without https and tells browsers to use nothing else. Requests larger than 1 MB are refused.
 
+The web applications allow scripts, connections and images from their own origin only, and cannot be framed. Inline styles are allowed, because Angular adds the styles of components that way. Each application passes on only the parts of the API that it uses, so the administration is not reachable through the address of a merchant's portal. The access log of the web server leaves out queries, because the links in emails carry a token there.
+
 ## Callbacks
 
 The adapter verifies the exact bytes before anything in them is trusted ([ADR-018](../decisions/ADR/ADR-018.md)). AlvorPay keeps the message ID, the outcome and the time. The raw message is not kept; an adapter for a real provider must decide what evidence it needs. If a provider offers no strong way to verify callbacks, a callback only prompts AlvorPay to query the provider for the true status.

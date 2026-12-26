@@ -11,7 +11,8 @@ export interface ApiExchange {
   readonly responseHeaders: Readonly<Record<string, string>>;
   readonly responseBody: string;
   readonly durationMilliseconds: number;
-  readonly traceId: string;
+  /** Null when the answer named none. */
+  readonly traceId: string | null;
 }
 
 export function isSuccess({ status }: ApiExchange): boolean {

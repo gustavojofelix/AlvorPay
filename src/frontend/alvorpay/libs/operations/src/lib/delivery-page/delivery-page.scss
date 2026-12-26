@@ -1,0 +1,41 @@
+@use 'tokens';
+
+.stack {
+  display: grid;
+  gap: var(--ap-space-5);
+}
+
+.fields {
+  @include tokens.fields;
+}
+
+.attempts {
+  display: grid;
+  gap: var(--ap-space-4);
+}
+
+.attempt {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ap-space-3);
+
+  & + & {
+    padding-top: var(--ap-space-4);
+    border-top: 1px solid var(--ap-border);
+  }
+}
+
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ap-space-2) var(--ap-space-4);
+}
+
+.muted {
+  color: var(--ap-text-muted);
+}
+
+.placeholder {
+  height: 14rem;
+}

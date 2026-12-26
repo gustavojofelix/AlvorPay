@@ -35,7 +35,7 @@ x-settings: &settings
 
 services:
   postgres:
-    image: postgres:18.7-alpine
+    image: postgres:19.0-alpine
     environment:
       POSTGRES_DB: ${POSTGRES_DB:?Copy .env.example to .env}
       POSTGRES_USER: ${POSTGRES_USER:?Copy .env.example to .env}

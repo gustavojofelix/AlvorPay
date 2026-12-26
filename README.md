@@ -37,6 +37,18 @@ AlvorPay connects merchants to licensed payment partners. It must not hold or se
 
 ## Running locally
 
+### With one command
+
+On Windows with Docker Desktop, this starts everything in containers, with a demo merchant and sample payments:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File deploy\run-local.ps1
+```
+
+It creates `.env` with random passwords if there is none, and prints the addresses, a sandbox API key and how to sign in. Run it again after changing the code; the data stays. Add `-Reset` to delete the local data and start again.
+
+### Step by step
+
 You need the .NET 10 SDK and Docker.
 
 1. Copy [.env.example](.env.example) to `.env` and replace the placeholder passwords. The owner and the application each have a database password; use different ones.
